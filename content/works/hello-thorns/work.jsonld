@@ -108,5 +108,21 @@
       "ctaLabel": "READ HUMAN & AI EDITIONS",
       "targetAnchor": "#sec-1"
     }
+  ],
+  "cactus:wildObservations": [
+    {
+      "venue": "Journal of Smooth Editorial Workflows",
+      "year": 2026,
+      "incidentType": "stepped_on",
+      "quote": "Too prickly for our readership; authors refuse to choose a single discipline and insist that AI crawlers deserve chairs at the table.",
+      "fieldNote": "Desk-rejected in 14 hours. Reviewer reportedly hopped across the hallway."
+    },
+    {
+      "venue": "Symposium on Polite Publishing",
+      "year": 2026,
+      "incidentType": "hugged",
+      "quote": "Charming metaphors, regrettably hazardous to handle without committee-approved gloves.",
+      "fieldNote": "Worn with pride."
+    }
   ]
 }

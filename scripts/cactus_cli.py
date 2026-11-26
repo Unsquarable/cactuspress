@@ -215,6 +215,27 @@ def cmd_add_spread(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_add_observation(args: argparse.Namespace) -> int:
+    work_path = WORKS_DIR / args.work / "work.jsonld"
+    if not work_path.exists():
+        print(f"Error: work '{args.work}' not found.", file=sys.stderr)
+        return 1
+    work = load_json(work_path)
+    obs = work.setdefault("cactus:wildObservations", [])
+    obs.append(
+        {
+            "venue": args.venue,
+            "year": args.year,
+            "incidentType": args.incident,
+            "quote": args.quote,
+            "fieldNote": args.note or "",
+        }
+    )
+    write_json(work_path, work)
+    print(f"Recorded Observation in the Wild ({args.incident}) for '{args.work}' -> {work_path}")
+    return 0
+
+
 def cmd_build(_: argparse.Namespace) -> int:
     return subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py")]).returncode
 
@@ -253,6 +274,19 @@ def main() -> int:
     p_sp.add_argument("--metric", default="reads")
     p_sp.add_argument("--source", default="manual", choices=("api", "manual", "none"))
     p_sp.set_defaults(func=cmd_add_spread)
+
+    p_obs = sub.add_parser("add-observation", help="Record a rejection as an Observation in the Wild")
+    p_obs.add_argument("--work", required=True)
+    p_obs.add_argument("--venue", required=True, help="Journal, publisher, or committee name")
+    p_obs.add_argument("--year", type=int, default=date.today().year)
+    p_obs.add_argument(
+        "--incident",
+        default="stepped_on",
+        choices=("stepped_on", "sat_on", "hugged", "dropped_in_lap", "tripped_into"),
+    )
+    p_obs.add_argument("--quote", required=True, help="Rejection quote or summary")
+    p_obs.add_argument("--note", default="", help="Optional field note")
+    p_obs.set_defaults(func=cmd_add_observation)
 
     p_b = sub.add_parser("build", help="Run full Cactus build pipeline")
     p_b.set_defaults(func=cmd_build)

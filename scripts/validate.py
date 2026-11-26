@@ -116,6 +116,16 @@ def validate() -> list[str]:
             if not vig.get("postText"):
                 errors.append(f"{jsonld_path}: cactus:vignettes[{idx}] missing postText")
 
+        valid_incidents = {"stepped_on", "sat_on", "hugged", "dropped_in_lap", "tripped_into"}
+        for idx, obs in enumerate(work.get("cactus:wildObservations", [])):
+            if obs.get("incidentType") not in valid_incidents:
+                errors.append(
+                    f"{jsonld_path}: cactus:wildObservations[{idx}] invalid incidentType {obs.get('incidentType')!r}"
+                )
+            for req in ("venue", "year", "quote"):
+                if not obs.get(req):
+                    errors.append(f"{jsonld_path}: cactus:wildObservations[{idx}] missing {req!r}")
+
     # Validate collections
     for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
         jsonld_path = col_dir / "collection.jsonld"

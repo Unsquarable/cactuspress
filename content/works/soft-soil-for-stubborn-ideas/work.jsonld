@@ -42,5 +42,14 @@
       "growthStage": "seedling",
       "animation": "sway-soft"
     }
+  ],
+  "cactus:wildObservations": [
+    {
+      "venue": "Handbook of Premature Rigour",
+      "year": 2026,
+      "incidentType": "tripped_into",
+      "quote": "Ideas appear suspiciously unpolished and enjoying themselves in loose gravel.",
+      "fieldNote": "Reviewer tripped lightly into a fuzzy spine and survived."
+    }
   ]
 }

@@ -111,6 +111,24 @@
         }
       }
     },
+    "cactus:wildObservations": {
+      "type": "array",
+      "description": "Reported rejections from journals, publishers, or committees recorded as badges of honour characterising the species.",
+      "items": {
+        "type": "object",
+        "required": ["venue", "year", "incidentType", "quote"],
+        "properties": {
+          "venue": { "type": "string", "minLength": 1 },
+          "year": { "type": "integer", "minimum": 1900 },
+          "incidentType": {
+            "type": "string",
+            "enum": ["stepped_on", "sat_on", "hugged", "dropped_in_lap", "tripped_into"]
+          },
+          "quote": { "type": "string", "minLength": 1 },
+          "fieldNote": { "type": "string" }
+        }
+      }
+    },
     "interactionStatistic": {
       "type": "array",
       "items": {

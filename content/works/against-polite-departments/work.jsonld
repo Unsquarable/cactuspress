@@ -42,5 +42,14 @@
       "growthStage": "flowering",
       "animation": "bloom-pop"
     }
+  ],
+  "cactus:wildObservations": [
+    {
+      "venue": "Quarterly Review of Proper Silos",
+      "year": 2026,
+      "incidentType": "sat_on",
+      "quote": "We cannot determine which department should reject this first, so three chairs sat on it simultaneously.",
+      "fieldNote": "All three chairs stood up very quickly."
+    }
   ]
 }

@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Procedural Multi-Species Botanical Cactus SVG Generator.
+"""Procedural 10-Species Botanical Cactus & Wild-Accident SVG Generator.
 
-Generates deterministic, bold woodcut/risograph-styled SVG cacti across 4 species:
-  - barrel             (round ribbed globe cactus)
-  - prickly_pear       (stacked organic opuntia paddles)
-  - pincushion_cluster (cluster of 5 round baby globes)
-  - saguaro            (ribbed column with asymmetric arms)
+Generates deterministic, bold woodcut/risograph-styled SVG cacti across 10 real
+Cactaceae morphologies (see docs/CACTUS_MORPHOLOGY_RESEARCH.md):
+  1. barrel             (Ferocactus — globose ribbed barrel)
+  2. prickly_pear       (Opuntia — branching cladode paddles)
+  3. pincushion_cluster (Mammillaria — cespitose cluster of 5 globes)
+  4. saguaro            (Carnegiea — columnar trunk with curved arms)
+  5. organ_pipe         (Stenocereus — basal multi-stem candelabra)
+  6. star_cactus        (Astrophytum — star-ribbed with white trichome flecks)
+  7. bunny_ears         (Opuntia microdasys — paired cladode ears with glochids)
+  8. spiral_column      (Cereus spiralis — helical twisted ribbed column)
+  9. old_man            (Cephalocereus senilis — woolly white-haired column)
+ 10. crested_brain      (Cristata — fasciated wavy fan/brain ridge)
 
-Each cactus is deterministically seeded by its canonical OAI ID (via SHA-256),
-selecting its species, vibrant non-realistic color + shade pair, flower hue,
-and randomized pot shape & color—while scaling thorn density & length by `thorn_level` (1..4).
+Also renders woodcut field-sketch illustrations for "Observations in the Wild"
+(rejections recorded as badges of honour):
+  stepped_on, sat_on, hugged, dropped_in_lap, tripped_into
 """
 
 from __future__ import annotations
@@ -20,7 +27,26 @@ import math
 import random
 from pathlib import Path
 
-SPECIES = ("barrel", "prickly_pear", "pincushion_cluster", "saguaro")
+SPECIES = (
+    "barrel",
+    "prickly_pear",
+    "pincushion_cluster",
+    "saguaro",
+    "organ_pipe",
+    "star_cactus",
+    "bunny_ears",
+    "spiral_column",
+    "old_man",
+    "crested_brain",
+)
+
+INCIDENT_TYPES = (
+    "stepped_on",
+    "sat_on",
+    "hugged",
+    "dropped_in_lap",
+    "tripped_into",
+)
 
 EDGINESS_TO_THORN_LEVEL = {
     "tickled": 1,
@@ -51,16 +77,15 @@ FLOWER_HUES = (
     ("#F72585", "#4CC9F0"),  # Electric Magenta + Sky
 )
 
-# Varied ceramic & painted pot colors + accent stripe
 POT_PALETTES = (
-    ("#FFFFFF", "#1F6F8B"),  # Crisp White + Blue Stripe
-    ("#E07A5F", "#F2CC8F"),  # Terracotta + Gold Band
-    ("#F4D35E", "#161614"),  # Mustard Yellow + Ink
-    ("#EE6C4D", "#FFFFFF"),  # Coral Clay + White Rim
-    ("#9B5DE5", "#FDE4CF"),  # Lilac Glaze + Cream
-    ("#4EA8DE", "#FFFFFF"),  # Sky Ceramic + White
-    ("#F7B267", "#C81D25"),  # Apricot + Crimson Stripe
-    ("#80ED99", "#22577A"),  # Mint Pot + Navy Band
+    ("#FFFFFF", "#1F6F8B"),
+    ("#E07A5F", "#F2CC8F"),
+    ("#F4D35E", "#161614"),
+    ("#EE6C4D", "#FFFFFF"),
+    ("#9B5DE5", "#FDE4CF"),
+    ("#4EA8DE", "#FFFFFF"),
+    ("#F7B267", "#C81D25"),
+    ("#80ED99", "#22577A"),
 )
 
 POT_SHAPES = ("tapered", "bowl", "cylinder", "scalloped")
@@ -152,7 +177,6 @@ def _open_book_base(cream: str, ink: str) -> str:
 
 
 def _random_pot_base(pot_shape: str, pot_fill: str, pot_accent: str, ink: str) -> str:
-    """Renders 1 of 4 pot shapes, all sitting flush on y=282 so every pot aligns on the table."""
     if pot_shape == "bowl":
         return f"""
       <ellipse cx="0" cy="156" rx="164" ry="20" fill="{ink}"/>
@@ -160,7 +184,6 @@ def _random_pot_base(pot_shape: str, pot_fill: str, pot_accent: str, ink: str) -
             fill="{pot_fill}" stroke="{ink}" stroke-width="8.5" stroke-linejoin="round"/>
       <path d="M -146,204 Q 0,224 146,204" fill="none" stroke="{pot_accent}" stroke-width="14" stroke-linecap="round"/>
       <rect x="-172" y="142" width="344" height="28" rx="12" fill="{pot_fill}" stroke="{ink}" stroke-width="8"/>"""
-
     if pot_shape == "cylinder":
         return f"""
       <ellipse cx="0" cy="148" rx="146" ry="18" fill="{ink}"/>
@@ -168,7 +191,6 @@ def _random_pot_base(pot_shape: str, pot_fill: str, pot_accent: str, ink: str) -
       <rect x="-138" y="196" width="276" height="24" fill="{pot_accent}"/>
       <line x1="-142" y1="196" x2="142" y2="196" stroke="{ink}" stroke-width="4"/>
       <line x1="-142" y1="220" x2="142" y2="220" stroke="{ink}" stroke-width="4"/>"""
-
     if pot_shape == "scalloped":
         return f"""
       <ellipse cx="0" cy="152" rx="156" ry="20" fill="{ink}"/>
@@ -179,8 +201,6 @@ def _random_pot_base(pot_shape: str, pot_fill: str, pot_accent: str, ink: str) -
       <circle cx="86" cy="218" r="14" fill="{pot_accent}" stroke="{ink}" stroke-width="4"/>
       <path d="M -166,140 Q -124,162 -82,140 Q -41,162 0,140 Q 41,162 82,140 Q 124,162 166,140 L 166,166 L -166,166 Z"
             fill="{pot_fill}" stroke="{ink}" stroke-width="7.5" stroke-linejoin="round"/>"""
-
-    # Default: classic tapered nursery pot with painted rim accent
     return f"""
       <ellipse cx="0" cy="148" rx="158" ry="22" fill="{ink}"/>
       <path d="M -144,158 L 144,158 L 112,282 L -112,282 Z"
@@ -190,46 +210,33 @@ def _random_pot_base(pot_shape: str, pot_fill: str, pot_accent: str, ink: str) -
             fill="{pot_fill}" stroke="{ink}" stroke-width="8.5"/>"""
 
 
+# --- 10 Botanical Morphology Drawers ---
+
 def _draw_barrel(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
-    rx = rng.uniform(140, 168)
-    ry = rng.uniform(130, 158)
-    cy = 18.0
-    parts: list[str] = [
+    rx, ry, cy = rng.uniform(140, 168), rng.uniform(130, 158), 18.0
+    parts = [
         f'<ellipse cx="0" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{body}" stroke="{ink}" stroke-width="9"/>',
         f'<ellipse cx="{-rx*0.24:.1f}" cy="{cy-ry*0.1:.1f}" rx="{rx*0.42:.1f}" ry="{ry*0.72:.1f}" fill="{shade}" opacity="0.45"/>',
     ]
     for frac in (-0.65, -0.35, 0.0, 0.35, 0.65):
-        ctrl_x = rx * frac * 1.15
-        parts.append(
-            f'<path d="M 0,{cy-ry+6:.1f} Q {ctrl_x:.1f},{cy:.1f} 0,{cy+ry-6:.1f}" '
-            f'fill="none" stroke="{ink}" stroke-width="4" stroke-dasharray="12 10"/>'
-        )
+        parts.append(f'<path d="M 0,{cy-ry+6:.1f} Q {rx*frac*1.15:.1f},{cy:.1f} 0,{cy+ry-6:.1f}" fill="none" stroke="{ink}" stroke-width="4" stroke-dasharray="12 10"/>')
     spine_count = {1: 8, 2: 14, 3: 20, 4: 28}[level]
     spine_len = {1: (10, 15), 2: (20, 30), 3: (30, 44), 4: (42, 62)}[level]
     for i in range(spine_count):
         ang = -math.pi * 0.94 + i * (math.pi * 0.88 / max(1, spine_count - 1))
-        sx, sy = math.cos(ang) * rx, cy + math.sin(ang) * ry
         ext = rng.uniform(*spine_len)
-        ex, ey = math.cos(ang) * (rx + ext), cy + math.sin(ang) * (ry + ext)
-        parts.append(_thorn_spike(sx, sy, ex, ey, ink, level))
-
-    areole_count = {1: 4, 2: 8, 3: 13, 4: 18}[level]
-    areole_size = {1: 7, 2: 12, 3: 16, 4: 21}[level]
-    for _ in range(areole_count):
-        a = rng.uniform(-math.pi * 0.85, math.pi * 0.85)
-        rad = rng.uniform(0.18, 0.72)
-        parts.append(_spine_star(math.cos(a) * rx * rad, cy + math.sin(a) * ry * rad, areole_size, ink, rng, level))
-
+        parts.append(_thorn_spike(math.cos(ang)*rx, cy+math.sin(ang)*ry, math.cos(ang)*(rx+ext), cy+math.sin(ang)*(ry+ext), ink, level))
+    for _ in range({1: 4, 2: 8, 3: 13, 4: 18}[level]):
+        a, rad = rng.uniform(-math.pi*0.85, math.pi*0.85), rng.uniform(0.18, 0.72)
+        parts.append(_spine_star(math.cos(a)*rx*rad, cy+math.sin(a)*ry*rad, 7+level*3.5, ink, rng, level))
     if show_flower:
-        count = rng.choice([2, 3])
-        for i in range(count):
-            fx = (i - (count - 1) / 2) * 52
-            parts.append(_flower(fx, cy - ry - 6, rng.uniform(20, 26), flower_pair[0], flower_pair[1], ink))
+        for fx in (-32, 32):
+            parts.append(_flower(fx, cy-ry-6, 22, flower_pair[0], flower_pair[1], ink))
     return "\n      ".join(parts)
 
 
 def _draw_prickly_pear(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
-    parts: list[str] = []
+    parts = []
     pads = [
         (0.0, 72.0, rng.uniform(74, 88), rng.uniform(92, 108), rng.uniform(-8, 8)),
         (rng.uniform(-112, -88), rng.uniform(-45, -20), rng.uniform(60, 74), rng.uniform(80, 94), rng.uniform(-32, -18)),
@@ -238,89 +245,209 @@ def _draw_prickly_pear(rng: random.Random, body: str, shade: str, flower_pair: t
     ]
     perim_spines = {1: 3, 2: 6, 3: 10, 4: 14}[level]
     spine_len = {1: 10, 2: 20, 3: 32, 4: 44}[level]
-    stars_per_pad = {1: 2, 2: 4, 3: 6, 4: 8}[level]
-
     for idx, (px, py, rx, ry, rot) in enumerate(pads):
-        fill = body if idx % 2 == 0 else shade
-        pad_bits = [f'<ellipse cx="0" cy="0" rx="{rx:.1f}" ry="{ry:.1f}" fill="{fill}" stroke="{ink}" stroke-width="8.5"/>']
+        bits = [f'<ellipse cx="0" cy="0" rx="{rx:.1f}" ry="{ry:.1f}" fill="{body if idx % 2 == 0 else shade}" stroke="{ink}" stroke-width="8.5"/>']
         for k in range(perim_spines):
             ang = -math.pi * 0.9 + k * (math.pi * 1.8 / max(1, perim_spines))
-            sx, sy = math.cos(ang) * rx, math.sin(ang) * ry
-            ex, ey = math.cos(ang) * (rx + spine_len), math.sin(ang) * (ry + spine_len)
-            pad_bits.append(_thorn_spike(sx, sy, ex, ey, ink, level))
-        for _ in range(stars_per_pad):
-            pad_bits.append(
-                _spine_star(rng.uniform(-rx * 0.55, rx * 0.55), rng.uniform(-ry * 0.55, ry * 0.55), 8 + level * 3, ink, rng, level)
-            )
-        parts.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate({rot:.1f})">{"".join(pad_bits)}</g>')
-
-    top_x, top_y, _, top_ry, _ = pads[3]
+            bits.append(_thorn_spike(math.cos(ang)*rx, math.sin(ang)*ry, math.cos(ang)*(rx+spine_len), math.sin(ang)*(ry+spine_len), ink, level))
+        for _ in range(level * 2):
+            bits.append(_spine_star(rng.uniform(-rx*0.55, rx*0.55), rng.uniform(-ry*0.55, ry*0.55), 8+level*3, ink, rng, level))
+        parts.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate({rot:.1f})">{"".join(bits)}</g>')
     if show_flower:
-        parts.append(_flower(top_x, top_y - top_ry - 4, 24, flower_pair[0], flower_pair[1], ink))
-        parts.append(
-            f'<ellipse cx="{pads[1][0]-26:.1f}" cy="{pads[1][1]-pads[1][3]+4:.1f}" '
-            f'rx="17" ry="22" fill="{flower_pair[0]}" stroke="{ink}" stroke-width="5"/>'
-        )
+        parts.append(_flower(pads[3][0], pads[3][1]-pads[3][3]-4, 24, flower_pair[0], flower_pair[1], ink))
     return "\n      ".join(parts)
 
 
 def _draw_pincushion_cluster(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
-    parts: list[str] = []
-    globes = [
-        (-105.0, 94.0, rng.uniform(60, 72)),
-        (104.0, 90.0, rng.uniform(62, 74)),
-        (-50.0, -8.0, rng.uniform(74, 86)),
-        (66.0, -16.0, rng.uniform(68, 82)),
-        (6.0, 78.0, rng.uniform(84, 96)),
-    ]
-    spikes_per_globe = {1: 3, 2: 5, 3: 8, 4: 12}[level]
-    spike_len = {1: 10, 2: 18, 3: 28, 4: 40}[level]
-
+    parts = []
+    globes = [(-105.0, 94.0, 66.0), (104.0, 90.0, 68.0), (-50.0, -8.0, 80.0), (66.0, -16.0, 75.0), (6.0, 78.0, 90.0)]
+    spikes = {1: 3, 2: 5, 3: 8, 4: 12}[level]
+    slen = {1: 10, 2: 18, 3: 28, 4: 40}[level]
     for idx, (gx, gy, r) in enumerate(globes):
-        fill = body if idx % 2 == 0 else shade
-        parts.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="{r:.1f}" fill="{fill}" stroke="{ink}" stroke-width="8"/>')
-        for k in range(spikes_per_globe):
-            ang = -math.pi * 0.9 + k * (math.pi * 0.8 / max(1, spikes_per_globe - 1))
-            sx, sy = gx + math.cos(ang) * r, gy + math.sin(ang) * r
-            ex, ey = gx + math.cos(ang) * (r + spike_len), gy + math.sin(ang) * (r + spike_len)
-            parts.append(_thorn_spike(sx, sy, ex, ey, ink, level))
+        parts.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="{r:.1f}" fill="{body if idx % 2 == 0 else shade}" stroke="{ink}" stroke-width="8"/>')
+        for k in range(spikes):
+            ang = -math.pi * 0.9 + k * (math.pi * 0.8 / max(1, spikes - 1))
+            parts.append(_thorn_spike(gx+math.cos(ang)*r, gy+math.sin(ang)*r, gx+math.cos(ang)*(r+slen), gy+math.sin(ang)*(r+slen), ink, level))
         for _ in range(level):
-            parts.append(_spine_star(gx + rng.uniform(-r * 0.4, r * 0.4), gy + rng.uniform(-r * 0.4, r * 0.4), 7 + level * 3, ink, rng, level))
-
+            parts.append(_spine_star(gx+rng.uniform(-r*0.35, r*0.35), gy+rng.uniform(-r*0.35, r*0.35), 7+level*3, ink, rng, level))
     if show_flower:
-        parts.append(_flower(globes[2][0], globes[2][1] - globes[2][2] - 4, 23, flower_pair[0], flower_pair[1], ink))
-        parts.append(_flower(globes[3][0], globes[3][1] - globes[3][2] - 4, 19, flower_pair[0], flower_pair[1], ink))
+        parts.append(_flower(-50, -92, 22, flower_pair[0], flower_pair[1], ink))
+        parts.append(_flower(66, -94, 18, flower_pair[0], flower_pair[1], ink))
     return "\n      ".join(parts)
 
 
 def _draw_saguaro(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
-    left_y = rng.uniform(-62, 12)
-    right_y = rng.uniform(-86, -12)
-    parts: list[str] = [
+    left_y, right_y = rng.uniform(-62, 12), rng.uniform(-86, -12)
+    parts = [
         f'<rect x="-56" y="-205" width="112" height="380" rx="56" fill="{body}" stroke="{ink}" stroke-width="9"/>',
         f'<rect x="-34" y="-185" width="28" height="340" rx="14" fill="{shade}" opacity="0.5"/>',
         f'<line x1="-20" y1="-180" x2="-20" y2="160" stroke="{ink}" stroke-width="3.5" stroke-dasharray="14 12"/>',
         f'<line x1="20" y1="-180" x2="20" y2="160" stroke="{ink}" stroke-width="3.5" stroke-dasharray="14 12"/>',
-        f'<path d="M -56,{left_y+55:.1f} L -132,{left_y+55:.1f} Q -176,{left_y+55:.1f} -176,{left_y+12:.1f} '
-        f'L -176,{left_y-92:.1f} Q -176,{left_y-134:.1f} -134,{left_y-134:.1f} Q -92,{left_y-134:.1f} -92,{left_y-92:.1f} '
-        f'L -92,{left_y-8:.1f} L -56,{left_y-8:.1f} Z" fill="{body}" stroke="{ink}" stroke-width="9" stroke-linejoin="round"/>',
-        f'<path d="M 56,{right_y+55:.1f} L 132,{right_y+55:.1f} Q 176,{right_y+55:.1f} 176,{right_y+12:.1f} '
-        f'L 176,{right_y-85:.1f} Q 176,{right_y-127:.1f} 134,{right_y-127:.1f} Q 92,{right_y-127:.1f} 92,{right_y-85:.1f} '
-        f'L 92,{right_y-8:.1f} L 56,{right_y-8:.1f} Z" fill="{shade}" stroke="{ink}" stroke-width="9" stroke-linejoin="round"/>',
+        f'<path d="M -56,{left_y+55:.1f} L -132,{left_y+55:.1f} Q -176,{left_y+55:.1f} -176,{left_y+12:.1f} L -176,{left_y-92:.1f} Q -176,{left_y-134:.1f} -134,{left_y-134:.1f} Q -92,{left_y-134:.1f} -92,{left_y-92:.1f} L -92,{left_y-8:.1f} L -56,{left_y-8:.1f} Z" fill="{body}" stroke="{ink}" stroke-width="9" stroke-linejoin="round"/>',
+        f'<path d="M 56,{right_y+55:.1f} L 132,{right_y+55:.1f} Q 176,{right_y+55:.1f} 176,{right_y+12:.1f} L 176,{right_y-85:.1f} Q 176,{right_y-127:.1f} 134,{right_y-127:.1f} Q 92,{right_y-127:.1f} 92,{right_y-85:.1f} L 92,{right_y-8:.1f} L 56,{right_y-8:.1f} Z" fill="{shade}" stroke="{ink}" stroke-width="9" stroke-linejoin="round"/>',
     ]
-
-    spine_len = {1: 12, 2: 24, 3: 36, 4: 50}[level]
-    step_y = {1: 95, 2: 65, 3: 44, 4: 30}[level]
-    for ny in range(-165, 130, step_y):
-        parts.append(_thorn_spike(-56, ny, -56 - spine_len, ny - 10, ink, level))
-        parts.append(_thorn_spike(56, ny + 8, 56 + spine_len, ny - 2, ink, level))
-    for ay in range(int(left_y - 95), int(left_y + 20), step_y):
-        parts.append(_thorn_spike(-176, ay, -176 - spine_len, ay - 8, ink, level))
-    for ay in range(int(right_y - 90), int(right_y + 20), step_y):
-        parts.append(_thorn_spike(176, ay, 176 + spine_len, ay - 8, ink, level))
-
+    slen = {1: 12, 2: 24, 3: 36, 4: 50}[level]
+    step = {1: 95, 2: 65, 3: 44, 4: 30}[level]
+    for ny in range(-165, 130, step):
+        parts.append(_thorn_spike(-56, ny, -56-slen, ny-10, ink, level))
+        parts.append(_thorn_spike(56, ny+8, 56+slen, ny-2, ink, level))
     if show_flower:
         parts.append(_flower(0, -218, 25, flower_pair[0], flower_pair[1], ink))
+    return "\n      ".join(parts)
+
+
+def _draw_organ_pipe(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
+    """Stenocereus thurberi — 5 slender upright columns fanning from the base."""
+    stems = [
+        (-112, -105, 268, -14),
+        (-56, -172, 336, -6),
+        (0, -206, 370, 0),
+        (56, -162, 326, 6),
+        (112, -96, 260, 14),
+    ]
+    parts = []
+    slen = {1: 10, 2: 20, 3: 30, 4: 42}[level]
+    step = {1: 95, 2: 65, 3: 46, 4: 32}[level]
+    for idx, (x, top_y, h, rot) in enumerate(stems):
+        fill = body if idx % 2 == 0 else shade
+        bits = [
+            f'<rect x="-26" y="{top_y}" width="52" height="{h}" rx="26" fill="{fill}" stroke="{ink}" stroke-width="7.5"/>',
+            f'<line x1="0" y1="{top_y+22}" x2="0" y2="{top_y+h-14}" stroke="{ink}" stroke-width="3" stroke-dasharray="10 10"/>',
+        ]
+        for sy in range(top_y + 28, top_y + h - 30, step):
+            bits.append(_thorn_spike(-26, sy, -26-slen, sy-6, ink, level))
+            bits.append(_thorn_spike(26, sy+8, 26+slen, sy+2, ink, level))
+        if show_flower and idx in (1, 2, 3):
+            bits.append(_flower(0, top_y - 10, 17, flower_pair[0], flower_pair[1], ink))
+        parts.append(f'<g transform="translate({x},0) rotate({rot} 0 155)">{"".join(bits)}</g>')
+    return "\n      ".join(parts)
+
+
+def _draw_star_cactus(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
+    """Astrophytum myriostigma — geometric fluted star-globose with white trichome flecks."""
+    cy = 18.0
+    pts_outer, pts_inner = 7, 7
+    r_out, r_in = 162.0, 118.0
+    coords = []
+    for i in range(pts_outer * 2):
+        ang = -math.pi / 2 + i * (math.pi / pts_outer)
+        r = r_out if i % 2 == 0 else r_in
+        coords.append(f"{math.cos(ang)*r:.1f},{cy + math.sin(ang)*r:.1f}")
+    parts = [
+        f'<polygon points="{" ".join(coords)}" fill="{body}" stroke="{ink}" stroke-width="9" stroke-linejoin="round"/>',
+        f'<circle cx="0" cy="{cy:.1f}" r="96" fill="{shade}" opacity="0.45"/>',
+    ]
+    # Star rib lines + flocculose white trichome flecks
+    for i in range(pts_outer):
+        ang = -math.pi / 2 + i * (2 * math.pi / pts_outer)
+        px, py = math.cos(ang) * r_out, cy + math.sin(ang) * r_out
+        parts.append(f'<line x1="0" y1="{cy:.1f}" x2="{px:.1f}" y2="{py:.1f}" stroke="{ink}" stroke-width="4.5"/>')
+        if level >= 2:
+            ext = {2: 18, 3: 32, 4: 48}[level]
+            parts.append(_thorn_spike(px, py, math.cos(ang)*(r_out+ext), cy+math.sin(ang)*(r_out+ext), ink, level))
+    for _ in range(36):
+        a, rad = rng.uniform(0, math.pi * 2), rng.uniform(18, 128)
+        parts.append(f'<circle cx="{math.cos(a)*rad:.1f}" cy="{cy+math.sin(a)*rad:.1f}" r="3.4" fill="#FFFFFF" opacity="0.9"/>')
+    if show_flower:
+        parts.append(_flower(0, cy - 8, 28, flower_pair[0], flower_pair[1], ink))
+    return "\n      ".join(parts)
+
+
+def _draw_bunny_ears(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
+    """Opuntia microdasys — symmetrical paired rabbit-ear cladodes dotted with glochids."""
+    parts = []
+    # Central base pad + twin tall ears
+    ears = [
+        (0, 74, 68, 86, 0, body),
+        (-74, -64, 52, 114, -22, shade),
+        (74, -64, 52, 114, 22, body),
+    ]
+    slen = {1: 8, 2: 18, 3: 28, 4: 42}[level]
+    for px, py, rx, ry, rot, fill in ears:
+        bits = [f'<ellipse cx="0" cy="0" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{ink}" stroke-width="8.5"/>']
+        # Neat glochid polka-dot rows
+        for gy in range(-ry + 28, ry - 18, 34):
+            for gx in (-rx * 0.45, 0, rx * 0.45):
+                bits.append(f'<circle cx="{gx:.1f}" cy="{gy}" r="4.5" fill="#FFCA3A" stroke="{ink}" stroke-width="2"/>')
+        for k in range({1: 4, 2: 7, 3: 11, 4: 15}[level]):
+            ang = -math.pi * 0.88 + k * (math.pi * 1.76 / max(1, {1: 4, 2: 7, 3: 11, 4: 15}[level] - 1))
+            bits.append(_thorn_spike(math.cos(ang)*rx, math.sin(ang)*ry, math.cos(ang)*(rx+slen), math.sin(ang)*(ry+slen), ink, level))
+        parts.append(f'<g transform="translate({px},{py}) rotate({rot})">{"".join(bits)}</g>')
+    if show_flower:
+        parts.append(_flower(-112, -166, 20, flower_pair[0], flower_pair[1], ink))
+        parts.append(_flower(112, -166, 20, flower_pair[0], flower_pair[1], ink))
+    return "\n      ".join(parts)
+
+
+def _draw_spiral_column(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
+    """Cereus forbesii 'Spiralis' — helical twisted ribbed column."""
+    parts = [
+        f'<rect x="-66" y="-200" width="132" height="370" rx="66" fill="{body}" stroke="{ink}" stroke-width="9"/>'
+    ]
+    # Helical diagonal twist bands
+    for sy in range(-150, 140, 56):
+        parts.append(
+            f'<path d="M -64,{sy} C -22,{sy-28} 22,{sy+28} 64,{sy-6} L 64,{sy+22} C 22,{sy+56} -22,{sy} -64,{sy+28} Z" '
+            f'fill="{shade}" stroke="{ink}" stroke-width="4.5"/>'
+        )
+    slen = {1: 12, 2: 24, 3: 36, 4: 50}[level]
+    step = {1: 80, 2: 56, 3: 40, 4: 28}[level]
+    for ny in range(-165, 130, step):
+        parts.append(_thorn_spike(-66, ny, -66-slen, ny-14, ink, level))
+        parts.append(_thorn_spike(66, ny+14, 66+slen, ny, ink, level))
+    if show_flower:
+        parts.append(_flower(0, -214, 26, flower_pair[0], flower_pair[1], ink))
+    return "\n      ".join(parts)
+
+
+def _draw_old_man(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
+    """Cephalocereus senilis — woolly white-haired column concealing fierce spines."""
+    parts = [
+        f'<rect x="-68" y="-195" width="136" height="365" rx="68" fill="{body}" stroke="{ink}" stroke-width="9"/>',
+        f'<line x1="-24" y1="-170" x2="-24" y2="155" stroke="{ink}" stroke-width="3.5" stroke-dasharray="12 10"/>',
+        f'<line x1="24" y1="-170" x2="24" y2="155" stroke="{ink}" stroke-width="3.5" stroke-dasharray="12 10"/>',
+    ]
+    # Wispy white fibrous cephalium hairs cascading down
+    for hx in range(-62, 66, 16):
+        ctrl = hx + rng.uniform(-22, 22)
+        end_y = rng.uniform(10, 145)
+        parts.append(
+            f'<path d="M {hx},-175 Q {ctrl:.1f},{-60+rng.uniform(-20,20):.1f} {hx+rng.uniform(-14,14):.1f},{end_y:.1f}" '
+            f'fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" opacity="0.88"/>'
+        )
+    # Hidden fierce spines poking out through the white wool
+    slen = {1: 12, 2: 24, 3: 38, 4: 54}[level]
+    step = {1: 90, 2: 60, 3: 42, 4: 28}[level]
+    for ny in range(-155, 130, step):
+        parts.append(_thorn_spike(-68, ny, -68-slen, ny-8, ink, level))
+        parts.append(_thorn_spike(68, ny+10, 68+slen, ny+2, ink, level))
+    if show_flower:
+        parts.append(_flower(0, -206, 24, flower_pair[0], flower_pair[1], ink))
+    return "\n      ".join(parts)
+
+
+def _draw_crested_brain(rng: random.Random, body: str, shade: str, flower_pair: tuple[str, str], ink: str, level: int, show_flower: bool) -> str:
+    """Cristata — surreal fasciated wavy fan / brain-like crested cactus."""
+    parts = [
+        # Wavy sculptural fan silhouette
+        f'<path d="M -52,165 Q -72,80 -158,36 Q -194,-24 -138,-82 Q -98,-146 -32,-124 Q 4,-176 58,-132 Q 134,-154 166,-78 Q 198,-10 144,44 Q 78,86 52,165 Z" '
+        f'fill="{body}" stroke="{ink}" stroke-width="9" stroke-linejoin="round"/>',
+        # Convoluted crest folds
+        f'<path d="M -126,-26 Q -78,-94 -24,-46 T 74,-66 T 134,-14" fill="none" stroke="{shade}" stroke-width="18" stroke-linecap="round"/>',
+        f'<path d="M -126,-26 Q -78,-94 -24,-46 T 74,-66 T 134,-14" fill="none" stroke="{ink}" stroke-width="4.5" stroke-dasharray="10 8"/>',
+        f'<path d="M -92,38 Q -34,-12 18,32 T 106,18" fill="none" stroke="{ink}" stroke-width="4" stroke-dasharray="10 8"/>',
+    ]
+    # Spines bristling along the wavy crest ridge
+    crest_pts = [(-154, -46), (-124, -96), (-68, -128), (-4, -148), (62, -138), (124, -112), (164, -54)]
+    slen = {1: 12, 2: 24, 3: 36, 4: 50}[level]
+    for idx, (cx, cy) in enumerate(crest_pts):
+        if level == 1 and idx % 2 == 1:
+            continue
+        ang = math.atan2(cy + 20, cx)
+        parts.append(_thorn_spike(cx, cy, cx+math.cos(ang)*slen, cy+math.sin(ang)*slen, ink, level))
+    if show_flower:
+        parts.append(_flower(4, -158, 22, flower_pair[0], flower_pair[1], ink))
+        parts.append(_flower(-98, -118, 18, flower_pair[0], flower_pair[1], ink))
     return "\n      ".join(parts)
 
 
@@ -362,6 +489,12 @@ def generate_cactus_group(
         "prickly_pear": _draw_prickly_pear,
         "pincushion_cluster": _draw_pincushion_cluster,
         "saguaro": _draw_saguaro,
+        "organ_pipe": _draw_organ_pipe,
+        "star_cactus": _draw_star_cactus,
+        "bunny_ears": _draw_bunny_ears,
+        "spiral_column": _draw_spiral_column,
+        "old_man": _draw_old_man,
+        "crested_brain": _draw_crested_brain,
     }
     cactus_body = drawers[chosen](rng, body_color, shade_color, flower_pair, ink, level, show_flower)
 
@@ -377,6 +510,92 @@ def generate_cactus_group(
       {layers}
     </g>"""
     return svg, chosen
+
+
+# --- Observations in the Wild: Woodcut Field-Sketch Incident Illustrations ---
+
+def render_wild_accident_svg(incident_type: str, width: int = 120, height: int = 92) -> str:
+    """Renders a humorous woodcut-style field sketch of someone in the wild getting pricked."""
+    ink = "#161614"
+    sage = "#2D6A4F"
+    crimson = "#C81D25"
+    gold = "#FFCA3A"
+
+    if incident_type == "sat_on":
+        scene = f"""
+          <!-- Ground & Spiky Cactus -->
+          <line x1="10" y1="80" x2="110" y2="80" stroke="{ink}" stroke-width="2.5"/>
+          <ellipse cx="62" cy="68" rx="14" ry="13" fill="{sage}" stroke="{ink}" stroke-width="2.5"/>
+          <line x1="52" y1="58" x2="46" y2="50" stroke="{ink}" stroke-width="2"/>
+          <line x1="62" y1="55" x2="62" y2="46" stroke="{ink}" stroke-width="2"/>
+          <line x1="72" y1="58" x2="78" y2="50" stroke="{ink}" stroke-width="2"/>
+          <!-- Person springing straight up in shock -->
+          <circle cx="58" cy="16" r="8" fill="#F5D0A9" stroke="{ink}" stroke-width="2.2"/>
+          <path d="M 50,24 L 66,24 L 72,42 L 48,42 Z" fill="#4EA8DE" stroke="{ink}" stroke-width="2.2"/>
+          <path d="M 52,42 L 38,54 M 66,42 L 82,52" stroke="{ink}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 50,28 L 34,18 M 66,28 L 82,16" stroke="{ink}" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Ouch Burst -->
+          <polygon points="62,42 66,48 73,47 68,52 72,58 64,54 58,59 59,52 52,48 59,48" fill="{crimson}"/>"""
+    elif incident_type == "hugged":
+        scene = f"""
+          <line x1="10" y1="80" x2="110" y2="80" stroke="{ink}" stroke-width="2.5"/>
+          <!-- Tall Saguaro -->
+          <rect x="66" y="28" width="18" height="52" rx="9" fill="{sage}" stroke="{ink}" stroke-width="2.5"/>
+          <path d="M 84,52 L 96,52 L 96,36" fill="none" stroke="{sage}" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 84,52 L 96,52 L 96,36" fill="none" stroke="{ink}" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Enthusiastic Person Hugging It -->
+          <circle cx="44" cy="28" r="8" fill="#F5D0A9" stroke="{ink}" stroke-width="2.2"/>
+          <rect x="36" y="36" width="18" height="24" rx="5" fill="#9B5DE5" stroke="{ink}" stroke-width="2.2"/>
+          <line x1="40" y1="60" x2="38" y2="80" stroke="{ink}" stroke-width="3"/>
+          <line x1="50" y1="60" x2="54" y2="80" stroke="{ink}" stroke-width="3"/>
+          <path d="M 52,42 Q 66,44 74,40" fill="none" stroke="{ink}" stroke-width="3" stroke-linecap="round"/>
+          <!-- Sparks -->
+          <text x="58" y="22" font-family="monospace" font-size="13" font-weight="700" fill="{crimson}">!</text>
+          <text x="86" y="24" font-family="monospace" font-size="13" font-weight="700" fill="{crimson}">*</text>"""
+    elif incident_type == "dropped_in_lap":
+        scene = f"""
+          <line x1="10" y1="80" x2="110" y2="80" stroke="{ink}" stroke-width="2.5"/>
+          <!-- Chair + Seated Reviewer -->
+          <path d="M 28,44 L 28,80 M 28,62 L 58,62 L 58,80" fill="none" stroke="#8C583A" stroke-width="3.5"/>
+          <circle cx="42" cy="24" r="8" fill="#F5D0A9" stroke="{ink}" stroke-width="2.2"/>
+          <path d="M 34,32 L 50,32 L 56,58 L 34,58 Z" fill="#E07A5F" stroke="{ink}" stroke-width="2.2"/>
+          <path d="M 54,58 L 76,58 L 78,80" fill="none" stroke="{ink}" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Spiky Cactus Book Dropping in Lap -->
+          <circle cx="64" cy="44" r="11" fill="{sage}" stroke="{ink}" stroke-width="2.2"/>
+          <line x1="64" y1="14" x2="64" y2="28" stroke="{ink}" stroke-width="2" stroke-dasharray="3 3"/>
+          <polygon points="78,30 82,36 89,35 83,40 86,46 80,42 74,46 76,39 71,35 77,35" fill="{crimson}"/>"""
+    elif incident_type == "tripped_into":
+        scene = f"""
+          <line x1="10" y1="80" x2="110" y2="80" stroke="{ink}" stroke-width="2.5"/>
+          <!-- Cactus Clump on Right -->
+          <circle cx="84" cy="70" r="12" fill="{sage}" stroke="{ink}" stroke-width="2.2"/>
+          <circle cx="98" cy="72" r="10" fill="{sage}" stroke="{ink}" stroke-width="2.2"/>
+          <!-- Person Tumbling Forward -->
+          <g transform="rotate(34 46 54)">
+            <circle cx="52" cy="26" r="8" fill="#F5D0A9" stroke="{ink}" stroke-width="2.2"/>
+            <rect x="44" y="34" width="16" height="24" rx="5" fill="{gold}" stroke="{ink}" stroke-width="2.2"/>
+            <line x1="46" y1="58" x2="36" y2="76" stroke="{ink}" stroke-width="3"/>
+            <line x1="56" y1="58" x2="64" y2="74" stroke="{ink}" stroke-width="3"/>
+          </g>
+          <text x="76" y="42" font-family="monospace" font-size="12" font-weight="700" fill="{crimson}">OUCH!</text>"""
+    else:
+        # Default: stepped_on — barefoot reviewer hopping after stepping on a cactus
+        scene = f"""
+          <line x1="10" y1="80" x2="110" y2="80" stroke="{ink}" stroke-width="2.5"/>
+          <ellipse cx="68" cy="72" rx="12" ry="9" fill="{sage}" stroke="{ink}" stroke-width="2.2"/>
+          <line x1="60" y1="64" x2="55" y2="57" stroke="{ink}" stroke-width="2"/>
+          <line x1="68" y1="63" x2="68" y2="54" stroke="{ink}" stroke-width="2"/>
+          <line x1="76" y1="64" x2="81" y2="57" stroke="{ink}" stroke-width="2"/>
+          <!-- Hopping Person Holding Foot -->
+          <circle cx="44" cy="18" r="8" fill="#F5D0A9" stroke="{ink}" stroke-width="2.2"/>
+          <rect x="36" y="26" width="18" height="24" rx="5" fill="#EE6C4D" stroke="{ink}" stroke-width="2.2"/>
+          <line x1="42" y1="50" x2="40" y2="80" stroke="{ink}" stroke-width="3"/>
+          <path d="M 50,50 L 66,56 L 56,64" fill="none" stroke="{ink}" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="68,48 72,53 79,52 74,57 77,63 70,59 64,63 66,57 60,53 66,53" fill="{crimson}"/>"""
+
+    return f"""<svg viewBox="0 0 120 92" width="{width}" height="{height}" style="border:2px solid {ink};background:#FAF8F2;flex:0 0 auto;" aria-hidden="true">
+      {scene}
+    </svg>"""
 
 
 def generate_standalone_svg(
@@ -405,8 +624,8 @@ def generate_standalone_svg(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Procedural Multi-Species Cactus SVG Generator")
-    parser.add_argument("--count", type=int, default=6, help="Number of cactus SVGs to generate")
+    parser = argparse.ArgumentParser(description="Procedural 10-Species Cactus SVG Generator")
+    parser.add_argument("--count", type=int, default=10, help="Number of cactus SVGs to generate")
     parser.add_argument("--species", choices=SPECIES, default=None, help="Force a specific species")
     parser.add_argument("--thorns", type=int, choices=(1, 2, 3, 4), default=2, help="Thorn edginess level (1-4)")
     parser.add_argument("--base", choices=("book", "pot", "none"), default="pot", help="Base style")
@@ -417,12 +636,8 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     for i in range(1, args.count + 1):
         item_seed = f"{args.seed}-{i}" if args.seed else None
-        svg, chosen = generate_standalone_svg(
-            item_seed,
-            species=args.species,
-            thorn_level=args.thorns,
-            base=args.base,
-        )
+        sp = args.species or (SPECIES[(i - 1) % len(SPECIES)] if not args.seed else None)
+        svg, chosen = generate_standalone_svg(item_seed, species=sp, thorn_level=args.thorns, base=args.base)
         out_file = args.out / f"cactus-{i:02d}-{chosen}-t{args.thorns}.svg"
         out_file.write_text(svg, encoding="utf-8")
         print(f"Generated {out_file.name}")

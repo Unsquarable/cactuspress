@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, thorn_level_from_work
+from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
 
 STALL_STRIPE_PALETTE = (
     "#2D6A4F",  # Forest Green
@@ -273,9 +273,9 @@ body.market-page footer.site-footer {{
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 36px;
+  bottom: 118px;
   width: 100%;
-  height: 52vh;
+  height: 56vh;
   pointer-events: none;
   z-index: 0;
 }}
@@ -442,6 +442,49 @@ body.market-page footer.site-footer {{
 }}
 .stall-open-frame::before {{ left: 0; }}
 .stall-open-frame::after {{ right: 0; }}
+
+/* Optional Proportional Upper Tier Shelf (reduces horizontal scroll on tall/narrow screens) */
+.upper-shelf-wrap {{
+  display: none;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+  margin-bottom: -10px;
+}}
+.stall-panel.two-tier .upper-shelf-wrap {{
+  display: flex;
+}}
+.upper-shelf-wrap .table-scroll {{
+  padding: 0 5.5rem 0 3.5rem;
+  gap: 1.1rem;
+}}
+.upper-shelf-wrap .shop-specimen {{
+  flex: 0 0 172px;
+}}
+.upper-shelf-wrap .shop-specimen .cactus-hit {{
+  width: 156px;
+  height: 148px;
+}}
+.upper-shelf-wrap .plant-label {{
+  width: 158px;
+  height: 48px;
+  margin-top: -12px;
+}}
+.upper-shelf-ledge {{
+  height: 14px;
+  margin: 0 28px;
+  background: #FFFFFF;
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 4px 0 rgba(22, 22, 20, 0.16);
+}}
+.stall-panel.two-tier .table-browse-wrap .shop-specimen .cactus-hit {{
+  width: 175px;
+  height: 166px;
+}}
+.stall-panel.two-tier .table-legs {{
+  height: 46px;
+}}
 
 /* Horizontal Table Browse Track with Left/Right Scroll Arrows */
 .table-browse-wrap {{
@@ -1253,6 +1296,37 @@ body.book-page footer.site-footer {{
 }}
 .book-source-hidden {{ display: none; }}
 
+/* Observations in the Wild (Rejection Field Sketches in Botanical Book) */
+.wild-obs-card {{
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0.65rem;
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
+  margin-bottom: 0.55rem;
+  box-shadow: 3px 3px 0 rgba(22, 22, 20, 0.15);
+}}
+.wild-obs-meta {{
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--crimson);
+  margin-bottom: 0.2rem;
+}}
+.wild-obs-quote {{
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  font-style: italic;
+}}
+.wild-obs-note {{
+  margin: 0.22rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--sage);
+}}
+
 /* 4. LONG SCROLLABLE THERMAL/PAPER NURSERY RECEIPT (Machines, License & Credits) */
 .receipt-wrap {{
   position: relative;
@@ -1880,6 +1954,29 @@ def main() -> int:
         })();
         </script>"""
 
+        obs_list = work.get("cactus:wildObservations", [])
+        wild_obs_blocks = []
+        if obs_list:
+            wild_obs_blocks.append(
+                '<div class="back-section" style="margin-bottom:0.5rem;">'
+                '<h3 style="margin:0 0 0.25rem;">Observations in the Wild</h3>'
+                '<p class="mono" style="font-size:0.7rem;color:var(--sage);margin:0;">'
+                'Reported accidents &amp; rejections — recorded with pride as traits of this species.</p></div>'
+            )
+            for ob in obs_list:
+                sketch = render_wild_accident_svg(ob.get("incidentType", "stepped_on"), width=98, height=76)
+                note_p = (
+                    f'<p class="wild-obs-note">{html.escape(ob["fieldNote"])}</p>'
+                    if ob.get("fieldNote")
+                    else ""
+                )
+                wild_obs_blocks.append(
+                    f'<div class="back-section"><div class="wild-obs-card">{sketch}'
+                    f'<div><div class="wild-obs-meta">{html.escape(ob["venue"])} ({ob["year"]})</div>'
+                    f'<p class="wild-obs-quote">&ldquo;{html.escape(ob["quote"])}&rdquo;</p>'
+                    f'{note_p}</div></div></div>'
+                )
+
         work_body = f"""
         <div class="botanical-book-shell">
           <div class="book-topbar">
@@ -1929,6 +2026,7 @@ def main() -> int:
         </article>
 
         <section id="src-backmatter" class="book-source-hidden">
+          {''.join(wild_obs_blocks)}
           <div class="back-section" style="margin-bottom:0.9rem;">
             <h3 style="margin-top:0;">How hard did this argument prick you?</h3>
             <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Micro-feedback via <code>GET /api/bleed</code> + OAI (AI readers: <code>reader=ai</code>).</p>
@@ -2198,9 +2296,13 @@ def main() -> int:
         stalls_html.append(
             f"""<section class="stall-panel{" active" if is_first else ""}" id="{stall_id}">
               <div class="stall-open-frame">
+                <div class="upper-shelf-wrap">
+                  <div class="table-scroll upper-scroll"></div>
+                  <div class="upper-shelf-ledge" aria-hidden="true"></div>
+                </div>
                 <div class="table-browse-wrap">
                   <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
-                  <div class="table-scroll">{''.join(items_html)}</div>
+                  <div class="table-scroll main-scroll">{''.join(items_html)}</div>
                   <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
                 </div>
                 <div class="market-table-body" aria-hidden="true">
@@ -2227,9 +2329,13 @@ def main() -> int:
     stalls_html.append(
         f"""<section class="stall-panel" id="stall-all">
           <div class="stall-open-frame">
+            <div class="upper-shelf-wrap">
+              <div class="table-scroll upper-scroll"></div>
+              <div class="upper-shelf-ledge" aria-hidden="true"></div>
+            </div>
             <div class="table-browse-wrap">
               <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
-              <div class="table-scroll">{all_pots}</div>
+              <div class="table-scroll main-scroll">{all_pots}</div>
               <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
             </div>
             <div class="market-table-body" aria-hidden="true">
@@ -2596,8 +2702,32 @@ def main() -> int:
         { right: '42%', top: '60px' }
       ];
 
+      function layoutStallShelves(panel) {
+        const mainScroll = panel.querySelector('.main-scroll');
+        const upperScroll = panel.querySelector('.upper-scroll');
+        if (!mainScroll || !upperScroll) return;
+        // Gather all specimens back into mainScroll in original DOM order
+        const allSpecs = [
+          ...Array.from(upperScroll.querySelectorAll('.shop-specimen')),
+          ...Array.from(mainScroll.querySelectorAll('.shop-specimen'))
+        ];
+        allSpecs.forEach(el => mainScroll.appendChild(el));
+
+        // Use 2 stepped shelves when screen height allows AND single row would crowd/overflow
+        const tallEnough = window.innerHeight >= 740;
+        const singleRowWidth = allSpecs.length * 235;
+        const useTwoTier = tallEnough && allSpecs.length >= 4 && singleRowWidth > (window.innerWidth - 180);
+        panel.classList.toggle('two-tier', useTwoTier);
+
+        if (useTwoTier) {
+          const upperCount = Math.floor(allSpecs.length / 2);
+          allSpecs.slice(0, upperCount).forEach(el => upperScroll.appendChild(el));
+        }
+        updateTableArrows(panel);
+      }
+
       function updateTableArrows(panel) {
-        const scroller = panel.querySelector('.table-scroll');
+        const scroller = panel.querySelector('.main-scroll');
         const prevBtn = panel.querySelector('.table-arrow.prev');
         const nextBtn = panel.querySelector('.table-arrow.next');
         if (!scroller || !prevBtn || !nextBtn) return;
@@ -2612,16 +2742,16 @@ def main() -> int:
       }
 
       panels.forEach(panel => {
-        const scroller = panel.querySelector('.table-scroll');
+        const scroller = panel.querySelector('.main-scroll');
         const prevBtn = panel.querySelector('.table-arrow.prev');
         const nextBtn = panel.querySelector('.table-arrow.next');
         if (!scroller) return;
         scroller.addEventListener('scroll', () => updateTableArrows(panel), { passive: true });
         if (prevBtn) prevBtn.addEventListener('click', () => scroller.scrollBy({ left: -260, behavior: 'smooth' }));
         if (nextBtn) nextBtn.addEventListener('click', () => scroller.scrollBy({ left: 260, behavior: 'smooth' }));
-        updateTableArrows(panel);
+        layoutStallShelves(panel);
       });
-      window.addEventListener('resize', () => panels.forEach(updateTableArrows));
+      window.addEventListener('resize', () => panels.forEach(layoutStallShelves));
 
       function showStall(btn) {
         const id = btn.dataset.target;
@@ -2634,7 +2764,7 @@ def main() -> int:
         panels.forEach(p => {
           const isActive = p.id === id;
           p.classList.toggle('active', isActive);
-          if (isActive) requestAnimationFrame(() => updateTableArrows(p));
+          if (isActive) requestAnimationFrame(() => layoutStallShelves(p));
         });
         slats.forEach(b => b.classList.toggle('active', b === btn));
         scenes.forEach(sc => sc.classList.toggle('active', sc.dataset.scene === sceneIdx));

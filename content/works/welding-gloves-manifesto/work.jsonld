@@ -42,5 +42,14 @@
       "growthStage": "bleeding-cluster",
       "animation": "bleed-drip"
     }
+  ],
+  "cactus:wildObservations": [
+    {
+      "venue": "International Paywall Consortium",
+      "year": 2026,
+      "incidentType": "dropped_in_lap",
+      "quote": "Unacceptable: manuscript actively invites both humans and AI agents to read for free with zero login walls.",
+      "fieldNote": "Dropped straight onto the licensing committee's lap; immediately escaped into the wild."
+    }
   ]
 }
