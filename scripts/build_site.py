@@ -616,6 +616,44 @@ body.market-page footer.site-footer {{
 }}
 .shop-specimen:active {{ cursor: grabbing; }}
 .shop-specimen.dragging {{ opacity: 0.45; transform: scale(0.94); }}
+.shop-specimen.domesticated .cactus-hit {{
+  filter: grayscale(0.72) contrast(0.92);
+  opacity: 0.85;
+}}
+.sold-out-stamp {{
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-10deg);
+  background: rgba(255, 255, 255, 0.94);
+  border: 3px dashed var(--crimson);
+  color: var(--crimson);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.55rem;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: 2px 2px 0 var(--ink);
+}}
+.domesticated-banner {{
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  background: #FFF0F0;
+  border: 2.5px dashed var(--crimson);
+  margin: 0.45rem 0;
+  font-size: 0.78rem;
+  line-height: 1.38;
+}}
+.domesticated-banner strong {{
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--crimson);
+  margin-bottom: 0.2rem;
+}}
 .shop-specimen .cactus-hit {{
   width: 205px;
   height: 200px;
@@ -752,7 +790,7 @@ body.market-page footer.site-footer {{
   transform: translateX(-50%);
   z-index: 28;
   transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: auto;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -785,6 +823,7 @@ body.market-page footer.site-footer {{
 }}
 .walker-avatar {{
   cursor: pointer;
+  pointer-events: auto;
   filter: drop-shadow(3px 3px 0 rgba(22, 22, 20, 0.22));
 }}
 @keyframes walkerTickle {{
@@ -1977,6 +2016,18 @@ def main() -> int:
                     f'{note_p}</div></div></div>'
                 )
 
+        dom_info = work.get("cactus:domesticated")
+        dom_banner_html = ""
+        if dom_info:
+            dom_banner_html = (
+                f'<div class="domesticated-banner">'
+                f'<strong>SOLD OUT · DOMESTICATED ({dom_info["year"]})</strong>'
+                f'Acquired by <em>{html.escape(dom_info["acquirer"])}</em>: {html.escape(dom_info["badEnding"])}<br/>'
+                f'<a class="paper-btn" style="margin-top:0.4rem;display:inline-block;" '
+                f'href="{html.escape(dom_info["newUrl"])}" target="_blank" rel="noopener">'
+                f'Visit Domesticated Edition &rarr;</a></div>'
+            )
+
         work_body = f"""
         <div class="botanical-book-shell">
           <div class="book-topbar">
@@ -2019,6 +2070,7 @@ def main() -> int:
         </div>
 
         <article id="src-manuscript" class="book-source-hidden">
+          {dom_banner_html}
           <h1 style="margin:0 0 0.4rem;font-size:1.45rem;">{html.escape(work['name'])}</h1>
           <p style="font-style:italic;color:var(--sage);font-size:0.9rem;margin-top:0;">{html.escape(work['description'])}</p>
           <hr class="book-section-rule"/>
@@ -2246,10 +2298,21 @@ def main() -> int:
         )
         stall_qs = f"?stall={stall_id}" if stall_id else ""
         work_href = f"works/{slug}/index.html{stall_qs}"
+        dom = w.get("cactus:domesticated")
+        dom_cls = " domesticated" if dom else ""
+        draggable_attr = "false" if dom else "true"
+        stamp_html = '<span class="sold-out-stamp">SOLD OUT · DOMESTICATED</span>' if dom else ""
+        dom_attrs = (
+            f' data-domesticated="true" data-acquirer="{html.escape(dom["acquirer"])}" '
+            f'data-ending="{html.escape(dom["badEnding"])}" data-new-url="{html.escape(dom["newUrl"])}"'
+            if dom
+            else ""
+        )
         return (
-            f'<div class="shop-specimen" draggable="true" data-slug="{slug}" data-oai="{html.escape(w["@id"])}" '
+            f'<div class="shop-specimen{dom_cls}" draggable="{draggable_attr}" data-slug="{slug}" data-oai="{html.escape(w["@id"])}" '
             f'data-title="{html.escape(title)}" data-desc="{html.escape(blurb)}" '
-            f'data-thorns="{t_level}" data-url="{work_href}" data-epub="works/{slug}/{slug}.epub">'
+            f'data-thorns="{t_level}" data-url="{work_href}" data-epub="works/{slug}/{slug}.epub"{dom_attrs}>'
+            f'{stamp_html}'
             f'<svg class="cactus-hit" viewBox="0 0 500 470" role="button" tabindex="0" '
             f'aria-label="Touch or drag {html.escape(title)}">{grp}</svg>'
             f'<a class="plant-label" href="{work_href}" title="Open Botanical Field Guide for {html.escape(title)}" style="--tag-size:{tag_size};">'
@@ -2314,7 +2377,10 @@ def main() -> int:
             </section>"""
         )
 
-    sorted_all = sorted(works.items(), key=lambda kv: kv[1].get("cactus:edginess", {}).get("score", 2.0))
+    wild_works = [(s, w) for s, w in works.items() if not w.get("cactus:domesticated")]
+    dom_works = [(s, w) for s, w in works.items() if w.get("cactus:domesticated")]
+
+    sorted_all = sorted(wild_works, key=lambda kv: kv[1].get("cactus:edginess", {}).get("score", 2.0))
     all_pot_style = POT_SHAPES[len(collections) % len(POT_SHAPES)]
     all_tier = stall_edginess_tier([w for _, w in sorted_all])
     all_pots = "".join(render_specimen_pot(s, w, pot_shape=all_pot_style, stall_id="stall-all") for s, w in sorted_all)
@@ -2346,6 +2412,40 @@ def main() -> int:
           </div>
         </section>"""
     )
+
+    if dom_works:
+        dom_pot_style = "scalloped"
+        dom_pots = "".join(
+            render_specimen_pot(s, w, pot_shape=dom_pot_style, stall_id="stall-sold-out")
+            for s, w in dom_works
+        )
+        dom_accent = "#4A4E69"
+        stall_nav_buttons.append(
+            f'<button type="button" class="signpost-slat" style="--slat-accent:{dom_accent};" '
+            f'data-target="stall-sold-out" data-accent="{dom_accent}" data-scene="2" '
+            f'data-tier="1" data-pot="{dom_pot_style}" '
+            f'data-title="Sold Out (Domesticated)" data-href="feeds/all.xml" data-feed="feeds/all.xml">Sold Out &rarr;</button>'
+        )
+        stalls_html.append(
+            f"""<section class="stall-panel" id="stall-sold-out">
+              <div class="stall-open-frame">
+                <div class="upper-shelf-wrap">
+                  <div class="table-scroll upper-scroll"></div>
+                  <div class="upper-shelf-ledge" aria-hidden="true"></div>
+                </div>
+                <div class="table-browse-wrap">
+                  <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
+                  <div class="table-scroll main-scroll">{dom_pots}</div>
+                  <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
+                </div>
+                <div class="market-table-body" aria-hidden="true">
+                  <div class="table-surface"></div>
+                  <div class="table-apron"></div>
+                  <div class="table-legs"></div>
+                </div>
+              </div>
+            </section>"""
+        )
 
     landscape_svg = """<svg class="market-landscape" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <!-- Scene 0: Palm Beach Cove -->
@@ -2853,13 +2953,22 @@ def main() -> int:
       });
 
       function reactAt(specimenEl, clientX) {
-        const thorns = Math.max(1, Math.min(4, parseInt(specimenEl.dataset.thorns || '2', 10)));
         const rect = specimenEl.getBoundingClientRect();
         const targetX = Math.max(180, Math.min(window.innerWidth - 220, clientX || (rect.left + rect.width / 2)));
         walker.style.left = targetX + 'px';
 
         walker.classList.remove('hurt-1', 'hurt-2', 'hurt-3', 'hurt-4');
         void walker.offsetWidth;
+
+        if (specimenEl.dataset.domesticated === 'true') {
+          walker.classList.add('hurt-1');
+          const acq = specimenEl.dataset.acquirer || 'a proper publisher';
+          const ending = specimenEl.dataset.ending || 'Professionally de-thorned and relocated.';
+          say(ending, `Sigh… SOLD OUT / Domesticated by ${acq}:`, specimenEl.dataset.newUrl || specimenEl.dataset.url);
+          return;
+        }
+
+        const thorns = Math.max(1, Math.min(4, parseInt(specimenEl.dataset.thorns || '2', 10)));
         walker.classList.add('hurt-' + thorns);
 
         const prefix = HURT_PREFIXES[thorns] || HURT_PREFIXES[2];

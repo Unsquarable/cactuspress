@@ -129,6 +129,18 @@
         }
       }
     },
+    "cactus:domesticated": {
+      "type": "object",
+      "description": "Marks a work that was accepted by a proper/corporate publisher ('Sold Out / Domesticated') with its tragic bad ending and link to the new home.",
+      "required": ["acquirer", "year", "badEnding", "newUrl"],
+      "properties": {
+        "status": { "type": "string", "enum": ["sold-out", "domesticated"] },
+        "acquirer": { "type": "string", "minLength": 1 },
+        "year": { "type": "integer", "minimum": 1900 },
+        "badEnding": { "type": "string", "minLength": 1 },
+        "newUrl": { "type": "string", "format": "uri" }
+      }
+    },
     "interactionStatistic": {
       "type": "array",
       "items": {

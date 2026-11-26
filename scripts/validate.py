@@ -126,6 +126,12 @@ def validate() -> list[str]:
                 if not obs.get(req):
                     errors.append(f"{jsonld_path}: cactus:wildObservations[{idx}] missing {req!r}")
 
+        dom_info = work.get("cactus:domesticated")
+        if dom_info:
+            for req in ("acquirer", "year", "badEnding", "newUrl"):
+                if not dom_info.get(req):
+                    errors.append(f"{jsonld_path}: cactus:domesticated missing {req!r}")
+
     # Validate collections
     for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
         jsonld_path = col_dir / "collection.jsonld"

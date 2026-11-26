@@ -236,6 +236,24 @@ def cmd_add_observation(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_domesticate(args: argparse.Namespace) -> int:
+    work_path = WORKS_DIR / args.work / "work.jsonld"
+    if not work_path.exists():
+        print(f"Error: work '{args.work}' not found.", file=sys.stderr)
+        return 1
+    work = load_json(work_path)
+    work["cactus:domesticated"] = {
+        "status": "sold-out",
+        "acquirer": args.acquirer,
+        "year": args.year,
+        "badEnding": args.ending,
+        "newUrl": args.url,
+    }
+    write_json(work_path, work)
+    print(f"Marked '{args.work}' as SOLD OUT / DOMESTICATED by {args.acquirer} -> {work_path}")
+    return 0
+
+
 def cmd_build(_: argparse.Namespace) -> int:
     return subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py")]).returncode
 
@@ -287,6 +305,14 @@ def main() -> int:
     p_obs.add_argument("--quote", required=True, help="Rejection quote or summary")
     p_obs.add_argument("--note", default="", help="Optional field note")
     p_obs.set_defaults(func=cmd_add_observation)
+
+    p_dom = sub.add_parser("domesticate", help="Mark a work as Sold Out / Domesticated by a proper publisher")
+    p_dom.add_argument("--work", required=True)
+    p_dom.add_argument("--acquirer", required=True, help="Publisher, journal, or corporation name")
+    p_dom.add_argument("--year", type=int, default=date.today().year)
+    p_dom.add_argument("--ending", required=True, help="Tragic/corny bad ending description")
+    p_dom.add_argument("--url", required=True, help="URL to the domesticated edition")
+    p_dom.set_defaults(func=cmd_domesticate)
 
     p_b = sub.add_parser("build", help="Run full Cactus build pipeline")
     p_b.set_defaults(func=cmd_build)
