@@ -1,0 +1,49 @@
+{
+  "brand": "Cactus",
+  "theme": "Books-Cactus: prickly, tactile, makes you bleed, yet funny and corny",
+  "colors": {
+    "newsprintCream": "#F5F0E1",
+    "inkBlack": "#161614",
+    "pricklySage": "#2D5A3D",
+    "bloodCrimson": "#C81D25",
+    "bandAidTan": "#E0B589",
+    "desertOchre": "#D9822B",
+    "paperShadow": "#E5DEC9"
+  },
+  "typography": {
+    "display": "'Fraunces', 'Georgia', 'Times New Roman', serif",
+    "body": "'Newsreader', 'Iowan Old Style', 'Georgia', serif",
+    "mono": "'JetBrains Mono', 'SFMono-Regular', 'Menlo', monospace"
+  },
+  "cover": {
+    "webWidth": 1600,
+    "webHeight": 2400,
+    "printTrimMm": {
+      "width": 148,
+      "height": 210,
+      "bleed": 3,
+      "paperThicknessMmPerPage": 0.09
+    },
+    "safeArtBox": {
+      "x": 180,
+      "y": 540,
+      "width": 1240,
+      "height": 1180
+    }
+  },
+  "vignette": {
+    "size": 1080,
+    "safeArtBox": {
+      "x": 140,
+      "y": 210,
+      "width": 800,
+      "height": 500
+    }
+  },
+  "edginessBadges": {
+    "tickled": "CAUTION: FUZZY SPINE",
+    "scratched": "WARNING: PAPER CUT RISK",
+    "bled": "HANDLE WITH BAND-AIDS",
+    "impaled": "WELDING GLOVES REQUIRED"
+  }
+}

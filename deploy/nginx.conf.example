@@ -1,0 +1,32 @@
+# Simple Webserver Config for Cactus Press (Nginx)
+# Serves static files from dist/site/ and proxies GET /api/bleed to bleed_api.py
+
+server {
+    listen 80;
+    server_name cactus.press;
+
+    root /var/www/cactus/site;
+    index index.html;
+
+    access_log /var/log/nginx/cactus-access.log combined;
+
+    location /api/bleed {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location ~* \.jsonld$ {
+        default_type application/ld+json;
+        add_header Access-Control-Allow-Origin "*";
+    }
+
+    location ~* \.md$ {
+        default_type text/markdown;
+        add_header Access-Control-Allow-Origin "*";
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

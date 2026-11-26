@@ -1,0 +1,29 @@
+{
+  "publisher": {
+    "name": "Cactus",
+    "tagline": "Bespoke, human-driven publishing for non-disciplinary works — hard to touch, makes you bleed, yet funny and corny.",
+    "domain": "cactus.press",
+    "baseUrl": "https://cactus.press",
+    "oaiPrefix": "oai:cactus.press",
+    "namespace": "https://cactus.press/ns#",
+    "aiReadersWelcome": true
+  },
+  "license": {
+    "name": "Cactus License (CC BY 4.0 + Handle With Caution)",
+    "spdx": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "rider": "Free to share, fork, and transplant—keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos."
+  },
+  "bleedScale": [
+    { "level": 1, "code": "tickled", "label": "Fuzzy Spine", "interactionType": "cactus:BleedTickled" },
+    { "level": 2, "code": "scratched", "label": "Paper Cut", "interactionType": "cactus:BleedScratched" },
+    { "level": 3, "code": "bled", "label": "Properly Pricked", "interactionType": "cactus:BleedBled" },
+    { "level": 4, "code": "impaled", "label": "Full Saguaro", "interactionType": "cactus:BleedImpaled" }
+  ],
+  "spreadGrowthStages": [
+    { "stage": "seedling", "minAudience": 0, "animation": "sway-soft" },
+    { "stage": "pad", "minAudience": 50, "animation": "pad-pulse" },
+    { "stage": "flowering", "minAudience": 250, "animation": "bloom-pop" },
+    { "stage": "bleeding-cluster", "minAudience": 1000, "animation": "bleed-drip" }
+  ]
+}

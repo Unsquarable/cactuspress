@@ -1,0 +1,3093 @@
+#!/usr/bin/env python3
+"""Zero-dependency Cactus Static Site Generator.
+
+Builds `dist/site/` containing:
+  - Static HTML portal (Landing, Manifesto, Cactus License, Works, Collections, OAI Resolver)
+  - Books-Cactus CSS + Animated Spreading Cactus Cluster (`sway-soft`, `pad-pulse`, `bloom-pop`, `bleed-drip`)
+  - AI-Ready static endpoints (`/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/catalog.jsonld`, `raw.md`)
+  - Pull-based subscription feeds (Atom 1.0, JSON Feed 1.1, per-collection feeds, `/feeds/cactus.opml`)
+  - Bundled covers, EPUB 3, Print editions, and Square Adv Vignettes
+"""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import re
+import shutil
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, thorn_level_from_work
+
+STALL_STRIPE_PALETTE = (
+    "#2D6A4F",  # Forest Green
+    "#C81D25",  # Crimson Red
+    "#1F6F8B",  # Coastal Blue
+    "#D97736",  # Burnt Orange
+    "#6D3B7D",  # Desert Plum
+    "#2C6E63",  # Deep Teal
+    "#B5651D",  # Warm Ochre
+    "#B8336A",  # Prickly Magenta
+)
+
+
+def stall_color_from_title(title: str) -> str:
+    """Deterministically maps any stall/collection title to a bold awning stripe color."""
+    digest = hashlib.sha256(title.strip().lower().encode("utf-8")).digest()
+    return STALL_STRIPE_PALETTE[digest[0] % len(STALL_STRIPE_PALETTE)]
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "cactus.config.json"
+TOKENS_PATH = ROOT / "design" / "brand-tokens.json"
+CONTENT_DIR = ROOT / "content"
+WORKS_DIR = CONTENT_DIR / "works"
+COLLECTIONS_DIR = CONTENT_DIR / "collections"
+PAGES_DIR = CONTENT_DIR / "pages"
+
+DIST_DIR = ROOT / "dist"
+SITE_DIR = DIST_DIR / "site"
+
+
+def load_json(path: Path) -> dict:
+    with path.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def strip_frontmatter(md_text: str) -> str:
+    if md_text.startswith("---\n"):
+        end = md_text.find("\n---\n", 4)
+        if end != -1:
+            return md_text[end + 5 :].lstrip()
+    return md_text
+
+
+def inline_md(text: str) -> str:
+    escaped = html.escape(text)
+    escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
+    escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
+    return escaped
+
+
+def md_to_html(md_text: str) -> str:
+    body = strip_frontmatter(md_text)
+    out: list[str] = []
+    para: list[str] = []
+    in_list = False
+
+    def flush_para() -> None:
+        if para:
+            out.append(f"<p>{inline_md(' '.join(para))}</p>")
+            para.clear()
+
+    def close_list() -> None:
+        nonlocal in_list
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if not line:
+            flush_para()
+            close_list()
+            continue
+        m_h = re.match(r"^(#{1,4})\s+(.+?)(?:\s+\{#([a-z0-9-]+)\})?$", line)
+        if m_h:
+            flush_para()
+            close_list()
+            lvl = len(m_h.group(1))
+            id_attr = f' id="{m_h.group(3)}"' if m_h.group(3) else ""
+            out.append(f"<h{lvl}{id_attr}>{inline_md(m_h.group(2))}</h{lvl}>")
+            continue
+        if line.startswith("> "):
+            flush_para()
+            close_list()
+            out.append(f"<blockquote><p>{inline_md(line[2:])}</p></blockquote>")
+            continue
+        if re.match(r"^(\d+\.|-)\s+", line):
+            flush_para()
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            item_text = re.sub(r"^(\d+\.|-)\s+", "", line)
+            out.append(f"<li>{inline_md(item_text)}</li>")
+            continue
+        para.append(line)
+
+    flush_para()
+    close_list()
+    return "\n".join(out)
+
+
+def interaction_count(work: dict, interaction_type: str) -> int:
+    for item in work.get("interactionStatistic", []):
+        if item.get("interactionType") == interaction_type:
+            return int(item.get("userInteractionCount", 0))
+    return 0
+
+
+def build_css(tokens: dict) -> str:
+    c = tokens["colors"]
+    t = tokens["typography"]
+    return f""":root {{
+  --cream: {c['newsprintCream']};
+  --ink: {c['inkBlack']};
+  --sage: {c['pricklySage']};
+  --crimson: {c['bloodCrimson']};
+  --bandaid: {c['bandAidTan']};
+  --ochre: {c['desertOchre']};
+  --shadow: {c['paperShadow']};
+  --font-display: {t['display']};
+  --font-body: {t['body']};
+  --font-mono: {t['mono']};
+}}
+* {{ box-sizing: border-box; }}
+body {{
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.65;
+}}
+a {{ color: var(--crimson); text-decoration-thickness: 1.5px; }}
+a:hover {{ background: var(--bandaid); color: var(--ink); }}
+header.site-header {{
+  border-bottom: 3px solid var(--ink);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: var(--cream);
+}}
+.brand {{
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: 1.15rem;
+  color: var(--sage);
+  text-decoration: none;
+}}
+nav a {{
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  margin-left: 1rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}}
+nav a:hover {{ border-bottom-color: var(--crimson); background: none; }}
+main {{ max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }}
+h1, h2, h3 {{ font-family: var(--font-display); line-height: 1.2; }}
+code, .mono {{ font-family: var(--font-mono); font-size: 0.88em; }}
+.card {{
+  border: 2.5px solid var(--ink);
+  background: var(--cream);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}}
+.stamp {{
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border: 2px dashed var(--crimson);
+  color: var(--crimson);
+  transform: rotate(-1.5deg);
+}}
+.pill {{
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  margin: 0.15rem 0.35rem 0.15rem 0;
+}}
+.pill.sage {{ background: var(--sage); }}
+.pill.crimson {{ background: var(--crimson); }}
+.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }}
+
+/* ==========================================================================
+   100dvh Crisp Sunny Sky Market Landing Page (Zero Vertical Scroll)
+   ========================================================================== */
+html:has(body.market-page), body.market-page {{
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}}
+body.market-page {{
+  background: linear-gradient(180deg, #4FB3F6 0%, #8FD3FB 50%, #D4EFFE 88%, #EAF7FF 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}}
+body.market-page main {{
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+}}
+body.market-page footer.site-footer {{
+  display: none;
+}}
+
+/* Sun positioned clearly below the striped awning in the open sky behind the stall */
+.sky-sun {{
+  position: fixed;
+  top: 66px;
+  right: 8%;
+  width: 156px;
+  height: 156px;
+  pointer-events: none;
+  z-index: 1;
+  transition: right 0.6s cubic-bezier(0.22, 1, 0.36, 1), top 0.6s ease;
+}}
+@keyframes sunSpin {{
+  from {{ transform: rotate(0deg); }}
+  to {{ transform: rotate(360deg); }}
+}}
+.sky-sun .sun-rays {{
+  transform-origin: 90px 90px;
+  animation: sunSpin 52s linear infinite;
+}}
+.market-landscape {{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 36px;
+  width: 100%;
+  height: 52vh;
+  pointer-events: none;
+  z-index: 0;
+}}
+.landscape-scene {{
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}}
+.landscape-scene.active {{
+  opacity: 1;
+}}
+
+/* Tiny Far-Away Horizon Cameos (Dolphin, Seagull, Godzilla, Balloon) */
+.horizon-cameo {{
+  opacity: 0;
+  pointer-events: none;
+}}
+@keyframes cameoDolphin {{
+  0% {{ opacity: 0; transform: translate(0, 32px) rotate(-25deg); }}
+  25% {{ opacity: 1; }}
+  50% {{ opacity: 1; transform: translate(44px, -24px) rotate(8deg); }}
+  80% {{ opacity: 1; }}
+  100% {{ opacity: 0; transform: translate(88px, 34px) rotate(32deg); }}
+}}
+@keyframes cameoSeagull {{
+  0% {{ opacity: 0; transform: translate(-70px, 6px); }}
+  15%, 85% {{ opacity: 0.95; }}
+  50% {{ transform: translate(55px, -16px); }}
+  100% {{ opacity: 0; transform: translate(185px, 4px); }}
+}}
+@keyframes cameoGodzilla {{
+  0% {{ opacity: 0; transform: translateY(42px); }}
+  22% {{ opacity: 0.92; transform: translateY(0px); }}
+  72% {{ opacity: 0.92; transform: translateY(-3px); }}
+  100% {{ opacity: 0; transform: translateY(44px); }}
+}}
+@keyframes cameoBalloon {{
+  0% {{ opacity: 0; transform: translate(-40px, 18px); }}
+  20%, 80% {{ opacity: 0.92; }}
+  100% {{ opacity: 0; transform: translate(110px, -28px); }}
+}}
+@keyframes cameoNess {{
+  0% {{ opacity: 0; transform: translate(-25px, 28px); }}
+  22% {{ opacity: 0.95; transform: translate(0, 0); }}
+  75% {{ opacity: 0.95; transform: translate(42px, 2px); }}
+  100% {{ opacity: 0; transform: translate(64px, 30px); }}
+}}
+@keyframes cameoUfo {{
+  0% {{ opacity: 0; transform: translate(-90px, -10px) rotate(-6deg); }}
+  20% {{ opacity: 0.96; transform: translate(0, 0) rotate(0deg); }}
+  70% {{ opacity: 0.96; transform: translate(24px, -6px) rotate(4deg); }}
+  100% {{ opacity: 0; transform: translate(130px, -22px) rotate(-8deg); }}
+}}
+@keyframes cameoRise {{
+  0% {{ opacity: 0; transform: translateY(46px); }}
+  24% {{ opacity: 0.95; transform: translateY(0); }}
+  76% {{ opacity: 0.95; transform: translateY(-4px); }}
+  100% {{ opacity: 0; transform: translateY(48px); }}
+}}
+.horizon-cameo.play-dolphin {{ animation: cameoDolphin 2.6s ease-in-out forwards; }}
+.horizon-cameo.play-seagull {{ animation: cameoSeagull 4.8s ease-in-out forwards; }}
+.horizon-cameo.play-godzilla {{ animation: cameoGodzilla 4.2s ease-in-out forwards; }}
+.horizon-cameo.play-balloon {{ animation: cameoBalloon 5.2s ease-in-out forwards; }}
+.horizon-cameo.play-ness {{ animation: cameoNess 4.6s ease-in-out forwards; }}
+.horizon-cameo.play-periscope {{ animation: cameoRise 3.8s ease-in-out forwards; }}
+.horizon-cameo.play-ufo {{ animation: cameoUfo 4.8s ease-in-out forwards; }}
+.horizon-cameo.play-kraken {{ animation: cameoRise 4.4s ease-in-out forwards; }}
+.horizon-cameo.play-cthulhu {{ animation: cameoRise 5.0s ease-in-out forwards; }}
+
+/* Top-of-Website Striped Stall Cover with "CACTUS PRESS" embedded */
+.stall-cover-top {{
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 5;
+  margin: 14px 0 0;
+  border: 3.5px solid var(--ink);
+  border-radius: 10px 10px 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--stall-accent, #2D6A4F) 0 38px,
+    #FFFFFF 38px 76px
+  );
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 0.65rem 1.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}}
+.stall-cover-plaque {{
+  background: #FFFFFF;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0.3rem 1.35rem;
+  text-align: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}}
+.shop-name-link {{
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+}}
+.shop-name-link:hover {{ color: var(--stall-accent, var(--sage)); background: none; }}
+.stall-cover-sub {{
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--stall-accent, var(--sage));
+  margin-top: 0.1rem;
+}}
+.stall-cover-sub a {{ color: inherit; text-decoration: none; }}
+.stall-cover-sub a:hover {{ text-decoration: underline; background: none; }}
+
+/* Open-Back Market Stall with Real Wooden Pillars & Market Table */
+.stall-stage {{
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+}}
+.stall-panel {{
+  display: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  position: relative;
+}}
+.stall-panel.active {{
+  display: flex;
+}}
+.stall-open-frame {{
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  background: transparent;
+  padding: 0 18px;
+}}
+/* Left & Right Timber Stall Pillars supporting the awning */
+.stall-open-frame::before,
+.stall-open-frame::after {{
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background: repeating-linear-gradient(
+    180deg,
+    #B07D56 0 26px,
+    #9C6B46 26px 52px
+  );
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  z-index: 1;
+}}
+.stall-open-frame::before {{ left: 0; }}
+.stall-open-frame::after {{ right: 0; }}
+
+/* Horizontal Table Browse Track with Left/Right Scroll Arrows */
+.table-browse-wrap {{
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+}}
+.table-scroll {{
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: safe center;
+  gap: 1.35rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 7.5rem 0 2rem;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}}
+.table-arrow {{
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 7;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: #FFF3B0;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}}
+.table-arrow:hover {{ background: #FFFFFF; }}
+.table-arrow.prev {{ left: 10px; animation: hintLeft 1.8s ease-in-out infinite; }}
+.table-arrow.next {{ right: 10px; animation: hintRight 1.8s ease-in-out infinite; }}
+.table-arrow.hidden {{ display: none; }}
+
+/* Illustrated Glass Tip Jar sitting right on the Market Table */
+.tip-jar-link {{
+  position: absolute;
+  right: 24px;
+  bottom: 128px;
+  z-index: 6;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.18s ease;
+}}
+.tip-jar-link:hover {{
+  transform: rotate(-5deg) translateY(-4px);
+  background: none;
+}}
+.tip-jar-link svg {{
+  filter: drop-shadow(3px 3px 0 rgba(22, 22, 20, 0.2));
+}}
+@keyframes hintLeft {{
+  0%, 100% {{ transform: translateY(-50%) translateX(0); }}
+  50% {{ transform: translateY(-50%) translateX(-4px); }}
+}}
+@keyframes hintRight {{
+  0%, 100% {{ transform: translateY(-50%) translateX(0); }}
+  50% {{ transform: translateY(-50%) translateX(4px); }}
+}}
+
+/* Realistic Illustrated Market Table (White Top + Wooden Apron + Legs) */
+.market-table-body {{
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}}
+.table-surface {{
+  height: 22px;
+  margin: 0 -6px;
+  background: #FFFFFF;
+  border: 3.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 5px 0 rgba(22, 22, 20, 0.2);
+}}
+.table-apron {{
+  height: 30px;
+  margin: 0 10px;
+  background: #D4A373;
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  box-shadow: inset 0 5px 0 rgba(22, 22, 20, 0.14);
+}}
+.table-legs {{
+  height: 76px;
+  margin: 0 26px;
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}}
+.table-legs::before,
+.table-legs::after {{
+  content: "";
+  width: 22px;
+  height: 100%;
+  background: #B07D56;
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  box-shadow: inset -4px 0 0 rgba(22, 22, 20, 0.14);
+}}
+
+/* Regular Potted Cactus Standing Flush on the White Table */
+.shop-specimen {{
+  flex: 0 0 215px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  cursor: grab;
+  user-select: none;
+  padding-bottom: 0;
+  transition: transform 0.16s ease;
+}}
+.shop-specimen:active {{ cursor: grabbing; }}
+.shop-specimen.dragging {{ opacity: 0.45; transform: scale(0.94); }}
+.shop-specimen .cactus-hit {{
+  width: 205px;
+  height: 200px;
+  display: block;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.16s ease, filter 0.18s ease;
+}}
+.shop-specimen .cactus-hit:hover,
+.shop-specimen .cactus-hit:focus-visible {{
+  transform: translateY(-4px);
+  filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.95)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+}}
+.plant-label {{
+  width: 192px;
+  height: 58px;
+  margin-top: -16px;
+  margin-bottom: 6px;
+  padding: 0.3rem 0.5rem;
+  background: #FFFFFF;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+}}
+.plant-label:hover {{ background: #FFF7D6; }}
+.plant-label .label-title {{
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--tag-size, 0.9rem);
+  line-height: 1.16;
+  color: var(--ink);
+}}
+
+/* Pillar-Mounted Signs (Right Below the Stall Cover — Zero Overlap with Cacti) */
+.pillar-signs-left {{
+  position: absolute;
+  top: 14px;
+  left: 34px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}}
+.pillar-signs-right {{
+  position: absolute;
+  top: 14px;
+  right: 34px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}}
+.signpost-greenhouse {{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.34rem 0.85rem 0.34rem 0.7rem;
+  background: #2D6A4F;
+  color: #FFFFFF;
+  text-decoration: none;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-1.5deg);
+  transition: transform 0.15s ease;
+}}
+.signpost-greenhouse:hover {{
+  transform: rotate(0deg) translateX(-3px);
+  background: #1F4E3B;
+  color: #FFFFFF;
+}}
+.welcome-stall-sign {{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.3rem 0.72rem;
+  background: #FFF7D6;
+  color: var(--ink);
+  text-decoration: none;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(1.4deg);
+  transition: transform 0.15s ease;
+}}
+.welcome-stall-sign:hover {{
+  transform: rotate(0deg);
+  background: #FFFFFF;
+  color: var(--ink);
+}}
+.signpost-slat {{
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.3rem 0.78rem;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-right: 7px solid var(--slat-accent, var(--sage));
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  text-align: right;
+  transition: transform 0.14s ease, background 0.14s ease;
+}}
+.signpost-slat:nth-child(even) {{ transform: rotate(-1deg); }}
+.signpost-slat:nth-child(odd) {{ transform: rotate(1deg); }}
+.signpost-slat:hover {{ background: #FFF3B0; transform: rotate(0deg) translateX(3px); }}
+.signpost-slat.active {{
+  background: var(--slat-accent, var(--ink));
+  color: #FFFFFF;
+  transform: rotate(0deg) translateX(-4px);
+}}
+
+/* Larger Back-View Character standing right in front of the table */
+.market-walker {{
+  position: fixed;
+  bottom: 34px;
+  left: 42%;
+  transform: translateX(-50%);
+  z-index: 28;
+  transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}}
+.walker-bubble {{
+  background: #FFFFFF;
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0.45rem 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 6px;
+  max-width: 340px;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}}
+.walker-bubble.show {{ opacity: 1; transform: translateY(0); pointer-events: auto; }}
+.walker-bubble .ouch-prefix {{
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--crimson);
+  display: block;
+  margin-bottom: 0.15rem;
+}}
+.walker-avatar {{
+  cursor: pointer;
+  filter: drop-shadow(3px 3px 0 rgba(22, 22, 20, 0.22));
+}}
+@keyframes walkerTickle {{
+  0%, 100% {{ transform: rotate(0deg); }}
+  30% {{ transform: rotate(-7deg) translateY(-5px); }}
+  70% {{ transform: rotate(7deg) translateY(-5px); }}
+}}
+@keyframes walkerScratch {{
+  0%, 100% {{ transform: translateY(0); }}
+  30% {{ transform: translateY(-16px) rotate(-8deg); }}
+  65% {{ transform: translateY(2px) rotate(6deg); }}
+}}
+@keyframes walkerBleed {{
+  0%, 100% {{ transform: translateY(0) scale(1); }}
+  25% {{ transform: translateY(-26px) rotate(-14deg) scale(1.08); }}
+  55% {{ transform: translateY(-6px) rotate(12deg); }}
+  80% {{ transform: translateY(-12px) rotate(-6deg); }}
+}}
+@keyframes walkerImpaled {{
+  0% {{ transform: translateY(0) rotate(0deg); }}
+  25% {{ transform: translateY(-36px) rotate(-24deg) scale(1.12); }}
+  50% {{ transform: translateY(-18px) rotate(22deg) scale(1.08); }}
+  75% {{ transform: translateY(-26px) rotate(-12deg); }}
+  100% {{ transform: translateY(0) rotate(0deg); }}
+}}
+.market-walker.hurt-1 .walker-avatar {{ animation: walkerTickle 0.55s ease; }}
+.market-walker.hurt-2 .walker-avatar {{ animation: walkerScratch 0.6s ease; }}
+.market-walker.hurt-3 .walker-avatar {{ animation: walkerBleed 0.75s ease; }}
+.market-walker.hurt-4 .walker-avatar {{ animation: walkerImpaled 0.9s ease; }}
+
+/* Illustrated SVG Woven Basket (Drop Target) */
+.basket-dock {{
+  position: fixed;
+  bottom: 56px;
+  right: 24px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: auto;
+}}
+.basket-trigger {{
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.18s ease;
+}}
+.basket-trigger:hover {{ transform: translateY(-3px) scale(1.04); }}
+.basket-trigger.drag-over {{ transform: scale(1.16) rotate(-4deg); }}
+@keyframes basketHop {{
+  0%, 100% {{ transform: scale(1); }}
+  45% {{ transform: scale(1.15) rotate(-5deg); }}
+}}
+.basket-trigger.hop {{ animation: basketHop 0.42s ease; }}
+.basket-badge {{
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--crimson);
+  color: #FFFFFF;
+  border: 2.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}}
+.basket-hint {{
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  padding: 0.14rem 0.45rem;
+  margin-top: -4px;
+  box-shadow: 2px 2px 0 var(--ink);
+}}
+.basket-drawer {{
+  display: none;
+  width: 300px;
+  max-height: 45vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 0.8rem;
+  margin-bottom: 0.5rem;
+}}
+.basket-drawer.open {{ display: block; }}
+.basket-drawer h3 {{
+  margin: 0 0 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}}
+.basket-list {{ list-style: none; padding: 0; margin: 0; }}
+.basket-list li {{
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed rgba(22, 22, 20, 0.25);
+  font-size: 0.82rem;
+}}
+.basket-remove {{
+  border: 1.5px solid var(--ink);
+  background: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  cursor: pointer;
+  padding: 0.1rem 0.35rem;
+}}
+.basket-footer {{
+  margin-top: 0.65rem;
+  display: flex;
+  gap: 0.45rem;
+}}
+.basket-download-all {{
+  flex: 1 1 auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.45rem 0.7rem;
+  border: 2px solid var(--ink);
+  background: var(--sage);
+  color: #FFFFFF;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}}
+.basket-download-all:hover:not(:disabled) {{ background: var(--ink); }}
+.basket-download-all:disabled {{ opacity: 0.45; cursor: not-allowed; box-shadow: none; }}
+.basket-thanks {{
+  display: none;
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  background: #FFF7D6;
+  border: 2px dashed var(--sage);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink);
+}}
+.basket-thanks.show {{ display: block; }}
+.basket-thanks strong {{
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--sage);
+  margin-bottom: 0.2rem;
+}}
+
+/* Ultra-Slim Bottom Footer Bar: Service Links & Feeds Only */
+.market-bottom-bar {{
+  flex: 0 0 auto;
+  width: 100%;
+  background: #FFFFFF;
+  border-top: 2.5px solid var(--ink);
+  padding: 0.3rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  position: relative;
+  z-index: 30;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}}
+.bottom-service-links a {{
+  color: var(--ink);
+  text-decoration: none;
+  margin: 0 0.45rem;
+  border-bottom: 1px dashed var(--sage);
+}}
+.bottom-service-links a:hover {{ color: var(--crimson); background: none; }}
+
+/* ==========================================================================
+   Single-Page Physical Object Overlays (Newspaper, Tip Jar, Botanical Book, Receipt)
+   ========================================================================== */
+dialog.cactus-modal {{
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(94vw, 940px);
+  max-height: 90dvh;
+  overflow: visible;
+}}
+dialog.cactus-modal::backdrop {{
+  background: rgba(22, 22, 20, 0.58);
+  backdrop-filter: blur(2px);
+}}
+.modal-close-btn {{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}}
+.modal-close-btn:hover {{ background: #FFF3B0; }}
+
+/* 1. THE CACTUS GAZETTE (Folded Newspaper with Page Flipping) */
+.newspaper-sheet {{
+  position: relative;
+  width: min(88vw, 760px);
+  max-height: 84dvh;
+  background: #FAF8F2;
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 1.4rem 1.8rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+}}
+.newspaper-masthead {{
+  text-align: center;
+  border-top: 4px double var(--ink);
+  border-bottom: 4px double var(--ink);
+  padding: 0.45rem 0;
+  margin-bottom: 0.9rem;
+}}
+.newspaper-masthead h2 {{
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+}}
+.newspaper-meta {{
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--sage);
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}}
+.newspaper-page {{
+  display: none;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  column-count: 2;
+  column-gap: 1.8rem;
+  column-rule: 1px solid rgba(22, 22, 20, 0.25);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  padding-right: 0.25rem;
+}}
+.newspaper-page.active {{ display: block; }}
+@media (max-width: 660px) {{ .newspaper-page {{ column-count: 1; }} }}
+.newspaper-page h3 {{
+  column-span: all;
+  margin: 0 0 0.65rem;
+  font-size: 1.35rem;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 0.25rem;
+}}
+.newspaper-pager {{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 2px solid var(--ink);
+  padding-top: 0.75rem;
+  margin-top: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}}
+.paper-btn {{
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}}
+.paper-btn:hover:not(:disabled) {{ background: #FFF3B0; }}
+.paper-btn.active {{ background: var(--ink); color: #FFFFFF; }}
+.paper-btn:disabled {{ opacity: 0.4; cursor: not-allowed; box-shadow: none; }}
+
+/* 2. CLOSE-UP TIP JAR (Coins, Buttons, Bottle Caps, Notes, Pins) */
+.jar-closeup-card {{
+  position: relative;
+  width: min(90vw, 760px);
+  max-height: 85dvh;
+  background: #FFFFFF;
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 1.4rem 1.6rem;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 1.4rem;
+  align-items: center;
+  overflow-y: auto;
+}}
+@media (max-width: 680px) {{ .jar-closeup-card {{ grid-template-columns: 1fr; }} }}
+.jar-item-hit {{ cursor: pointer; transition: transform 0.16s ease; transform-box: fill-box; transform-origin: center; }}
+.jar-item-hit:hover {{ transform: scale(1.12); }}
+.jar-items-list {{
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}}
+.jar-items-list li {{
+  padding: 0.5rem 0.7rem;
+  border: 2px solid var(--ink);
+  background: #FAF8F2;
+  font-size: 0.84rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  transition: background 0.15s ease, transform 0.15s ease;
+}}
+.jar-mini-icon {{
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: block;
+}}
+.jar-items-list li.highlight, .jar-items-list li:hover {{
+  background: #FFF3B0;
+  transform: translateX(3px);
+}}
+.jar-items-list strong {{ font-family: var(--font-mono); font-size: 0.78rem; color: var(--sage); }}
+
+/* 3. DEDICATED AUTO-PAGINATED BOTANICAL FIELD-GUIDE BOOK (Zero Scrollbars, Desktop Spread / Phone Single Page) */
+html:has(body.book-page), body.book-page {{
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}}
+body.book-page {{
+  background: linear-gradient(180deg, #4FB3F6 0%, #9ED8FB 45%, #DCF2FF 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}}
+body.book-page main {{
+  width: 100%;
+  max-width: 1020px;
+  height: min(92dvh, 720px);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}}
+body.book-page header.site-header,
+body.book-page footer.site-footer {{
+  display: none;
+}}
+.botanical-book-shell {{
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #FCFBF7;
+  border: 3.5px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+  position: relative;
+  overflow: hidden;
+}}
+.book-topbar {{
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1.1rem;
+  border-bottom: 2px solid var(--ink);
+  background: #F5F2E8;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}}
+.close-book-btn {{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.32rem 0.75rem;
+  border: 2px solid var(--ink);
+  background: #FFF3B0;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--ink);
+}}
+.close-book-btn:hover {{ background: #FFFFFF; color: var(--crimson); }}
+.book-spread {{
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}}
+.book-slot {{
+  min-height: 0;
+  padding: 1.2rem 1.5rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}}
+.book-slot.left-slot {{
+  border-right: 3px double var(--ink);
+  background: linear-gradient(90deg, #FCFBF7 93%, rgba(22, 22, 20, 0.08) 100%);
+}}
+.book-slot.right-slot {{
+  background: linear-gradient(90deg, rgba(22, 22, 20, 0.06) 0%, #FCFBF7 7%);
+}}
+.book-slot-body {{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}}
+.book-page-num {{
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--sage);
+  padding-top: 0.45rem;
+}}
+@media (max-width: 820px) {{
+  body.book-page {{ padding: 0.5rem; }}
+  body.book-page main {{ height: 96dvh; }}
+  .book-spread {{ grid-template-columns: 1fr; }}
+  .book-slot.left-slot {{ border-right: none; background: #FCFBF7; }}
+  .book-slot.right-slot {{ display: none; }}
+}}
+.book-pager {{
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  border-top: 2px solid var(--ink);
+  background: #F5F2E8;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}}
+.plate-frame {{
+  width: 100%;
+  max-width: 215px;
+  border: 2px solid var(--ink);
+  padding: 0.35rem;
+  background: #FFFFFF;
+  margin: 0 auto 0.6rem;
+  text-align: center;
+}}
+.plate-sketch {{
+  filter: grayscale(0.88) sepia(0.28) contrast(1.18);
+  max-width: 100%;
+  height: auto;
+}}
+.botanical-props {{
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  margin-bottom: 0.6rem;
+}}
+.botanical-props td {{
+  padding: 0.22rem 0.3rem;
+  border-bottom: 1px dashed rgba(22, 22, 20, 0.25);
+  word-break: break-word;
+}}
+.botanical-props td:first-child {{ font-weight: 700; color: var(--sage); width: 28%; }}
+.book-actions {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  width: 100%;
+  margin-top: 0.25rem;
+}}
+.book-section-rule {{
+  border: none;
+  border-top: 1.5px dashed var(--ink);
+  margin: 0.85rem 0;
+}}
+.book-source-hidden {{ display: none; }}
+
+/* 4. LONG SCROLLABLE THERMAL/PAPER NURSERY RECEIPT (Machines, License & Credits) */
+.receipt-wrap {{
+  position: relative;
+  width: min(90vw, 410px);
+  max-height: 85dvh;
+  background: #FFFFFF;
+  border-left: 2.5px solid var(--ink);
+  border-right: 2.5px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(22, 22, 20, 0.32);
+  display: flex;
+  flex-direction: column;
+}}
+.receipt-zig {{
+  height: 12px;
+  width: 100%;
+  background: linear-gradient(135deg, #FFFFFF 50%, transparent 50%),
+              linear-gradient(225deg, #FFFFFF 50%, transparent 50%);
+  background-size: 16px 16px;
+  flex: 0 0 auto;
+}}
+.receipt-body {{
+  overflow-y: auto;
+  padding: 1.2rem 1.35rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--ink);
+}}
+.receipt-rule {{
+  border: none;
+  border-top: 1.5px dashed var(--ink);
+  margin: 0.85rem 0;
+}}
+.receipt-row {{
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}}
+.receipt-code {{
+  display: block;
+  background: #F4F4F0;
+  border: 1px dashed var(--ink);
+  padding: 0.45rem 0.55rem;
+  font-size: 0.7rem;
+  overflow-x: auto;
+  margin: 0.45rem 0;
+}}
+.work-hero {{ display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 2rem; align-items: start; }}
+@media (max-width: 700px) {{ .work-hero {{ grid-template-columns: 1fr; }} }}
+.work-hero img {{ width: 100%; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }}
+
+/* Bleed Scale Micro-Feedback Bar */
+.bleed-bar {{ display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }}
+.bleed-btn {{
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 0.45rem 0.8rem;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}}
+.bleed-btn:hover {{ background: var(--crimson); color: var(--cream); border-color: var(--crimson); }}
+
+/* Animated Spreading Cactus Cluster (Compact Botanical Stamp Scale) */
+.cactus-cluster {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: flex-end;
+  padding: 0.6rem;
+  border: 2px dashed var(--sage);
+  background: rgba(45, 90, 61, 0.06);
+}}
+.cactus-pad {{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 0.42rem 0.55rem;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  min-width: 112px;
+}}
+.cactus-pad svg {{ width: 48px; height: 48px; }}
+.cactus-pad .pad-label {{ font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; margin-top: 0.2rem; text-align: center; }}
+.cactus-pad .pad-count {{ font-family: var(--font-mono); font-size: 0.64rem; color: var(--sage); text-align: center; }}
+
+@keyframes swaySoft {{
+  0%, 100% {{ transform: rotate(-2deg); }}
+  50% {{ transform: rotate(2deg); }}
+}}
+@keyframes padPulse {{
+  0%, 100% {{ transform: scale(1); }}
+  50% {{ transform: scale(1.06); }}
+}}
+@keyframes bloomPop {{
+  0%, 100% {{ transform: translateY(0) scale(1); }}
+  50% {{ transform: translateY(-4px) scale(1.07); }}
+}}
+@keyframes bleedDrip {{
+  0%, 100% {{ transform: translateY(0); opacity: 1; }}
+  70% {{ transform: translateY(5px); opacity: 0.85; }}
+}}
+.anim-sway-soft svg {{ animation: swaySoft 3.6s ease-in-out infinite; transform-origin: bottom center; }}
+.anim-pad-pulse svg {{ animation: padPulse 2.8s ease-in-out infinite; }}
+.anim-bloom-pop svg {{ animation: bloomPop 2.4s ease-in-out infinite; }}
+.anim-bleed-drip svg {{ animation: bleedDrip 2.1s ease-in-out infinite; }}
+
+@media (prefers-reduced-motion: reduce) {{
+  .cactus-pad svg, .sky-sun .sun-rays, .market-walker .walker-avatar, .basket-btn, .horizon-cameo {{ animation: none !important; }}
+  .stalls-viewport {{ scroll-behavior: auto; }}
+  .market-walker {{ transition: none !important; }}
+}}
+footer.site-footer {{
+  border-top: 2px solid var(--ink);
+  max-width: 960px;
+  margin: 2rem auto 0;
+  padding: 1rem 1.5rem 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--sage);
+}}
+footer.site-footer .service-links a {{
+  margin-left: 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--sage);
+}}
+footer.site-footer .service-links a:hover {{
+  color: var(--crimson);
+  background: none;
+}}
+"""
+
+
+def page_shell(
+    title: str,
+    body: str,
+    root_rel: str = "",
+    jsonld: dict | None = None,
+    show_header: bool = True,
+    body_class: str = "",
+) -> str:
+    ld_block = (
+        f'<script type="application/ld+json">\n{json.dumps(jsonld, indent=2)}\n</script>'
+        if jsonld
+        else ""
+    )
+    header_html = (
+        f"""  <header class="site-header">
+    <a class="brand" href="{root_rel}index.html">&larr; CACTUS PRESS</a>
+  </header>"""
+        if show_header
+        else ""
+    )
+    cls_attr = f' class="{body_class}"' if body_class else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{html.escape(title)} — Cactus Press</title>
+  <link rel="stylesheet" href="{root_rel}assets/cactus.css"/>
+  <link rel="alternate" type="application/atom+xml" title="Cactus Press (All Works)" href="{root_rel}feeds/all.xml"/>
+  <link rel="alternate" type="application/feed+json" title="Cactus Press (JSON Feed)" href="{root_rel}feeds/all.json"/>
+  {ld_block}
+</head>
+<body{cls_attr}>
+{header_html}
+  <main>
+    {body}
+  </main>
+  <footer class="site-footer">
+    <span>Cactus · Human &amp; AI Readers Welcome</span>
+    <span class="service-links">
+      <a href="{root_rel}manifesto/index.html">About</a>
+      <a href="{root_rel}greenhouse/index.html">Greenhouse</a>
+      <a href="{root_rel}license/index.html">Cactus License</a>
+      <a href="{root_rel}feeds/cactus.opml">OPML</a>
+      <a href="{root_rel}feeds/all.xml">Atom</a>
+      <a href="{root_rel}catalog.jsonld">JSON-LD</a>
+      <a href="{root_rel}llms.txt">llms.txt</a>
+    </span>
+  </footer>
+</body>
+</html>
+"""
+
+
+def pad_svg(seed: str, stage: str, tokens: dict) -> str:
+    group, _ = generate_cactus_group(
+        seed,
+        colors=tokens["colors"],
+        cx=120,
+        cy=128,
+        scale=0.42,
+        with_book=False,
+        show_flower=stage in ("flowering", "bleeding-cluster"),
+        show_bleed=stage == "bleeding-cluster",
+        show_bandaid=stage in ("pad", "bleeding-cluster"),
+    )
+    return f'<svg viewBox="0 0 240 240" width="84" height="84" aria-hidden="true">{group}</svg>'
+
+
+def render_spread_cluster(work: dict, tokens: dict) -> str:
+    spreads = work.get("cactus:spread", [])
+    if not spreads:
+        return "<p class='mono'>Not yet transplanted outside Cactus. Be the first to spread it!</p>"
+    pads = []
+    for sp in spreads:
+        stage = sp.get("growthStage", "seedling")
+        anim = sp.get("animation", "sway-soft")
+        count = sp.get("audienceCount")
+        metric = sp.get("audienceMetric", "reads")
+        count_txt = f"{count} {metric}" if count is not None else "rooted"
+        pad_seed = f"{work['@id']}::{sp['url']}"
+        pads.append(
+            f'<a class="cactus-pad anim-{html.escape(anim)}" href="{html.escape(sp["url"])}" target="_blank" rel="noopener">'
+            f'{pad_svg(pad_seed, stage, tokens)}'
+            f'<span class="pad-label">{html.escape(sp["platform"])}</span>'
+            f'<span class="pad-count">{html.escape(stage)} · {html.escape(count_txt)}</span>'
+            f'</a>'
+        )
+    return f'<div class="cactus-cluster">{"".join(pads)}</div>'
+
+
+def build_atom_feed(title: str, feed_url: str, site_url: str, entries: list[dict]) -> str:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    items = []
+    for e in entries:
+        items.append(
+            f"""  <entry>
+    <id>{html.escape(e['oai'])}</id>
+    <title>{html.escape(e['title'])}</title>
+    <link href="{html.escape(e['url'])}"/>
+    <updated>{html.escape(e['updated'])}</updated>
+    <summary>{html.escape(e['summary'])}</summary>
+  </entry>"""
+        )
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{html.escape(title)}</title>
+  <id>{html.escape(feed_url)}</id>
+  <link href="{html.escape(feed_url)}" rel="self"/>
+  <link href="{html.escape(site_url)}"/>
+  <updated>{now}</updated>
+{chr(10).join(items)}
+</feed>
+"""
+
+
+def build_json_feed(title: str, feed_url: str, site_url: str, entries: list[dict]) -> str:
+    payload = {
+        "version": "https://jsonfeed.org/version/1.1",
+        "title": title,
+        "home_page_url": site_url,
+        "feed_url": feed_url,
+        "items": [
+            {
+                "id": e["oai"],
+                "url": e["url"],
+                "title": e["title"],
+                "summary": e["summary"],
+                "date_published": e["updated"],
+            }
+            for e in entries
+        ],
+    }
+    return json.dumps(payload, indent=2)
+
+
+def main() -> int:
+    config = load_json(CONFIG_PATH)
+    tokens = load_json(TOKENS_PATH)
+    base_url = config["publisher"]["baseUrl"].rstrip("/")
+
+    if SITE_DIR.exists():
+        shutil.rmtree(SITE_DIR)
+    (SITE_DIR / "assets").mkdir(parents=True, exist_ok=True)
+    (SITE_DIR / "feeds").mkdir(parents=True, exist_ok=True)
+    (SITE_DIR / "assets" / "cactus.css").write_text(build_css(tokens), encoding="utf-8")
+
+    # Load all works
+    works: dict[str, dict] = {}
+    work_slug_by_oai: dict[str, str] = {}
+    for p in sorted(WORKS_DIR.iterdir()):
+        if p.is_dir():
+            w = load_json(p / "work.jsonld")
+            works[p.name] = w
+            work_slug_by_oai[w["@id"]] = p.name
+
+    # Load all collections
+    collections: dict[str, dict] = {}
+    work_to_collections: dict[str, list[tuple[str, dict]]] = {slug: [] for slug in works}
+    for p in sorted(COLLECTIONS_DIR.iterdir()):
+        if p.is_dir():
+            c = load_json(p / "collection.jsonld")
+            collections[p.name] = c
+            for entry in c.get("itemListElement", []):
+                ref_oai = entry.get("item", {}).get("@id", "")
+                if ref_oai in work_slug_by_oai:
+                    work_to_collections[work_slug_by_oai[ref_oai]].append((p.name, c))
+
+    # Build Manifesto, License & Contribute pages
+    for page_slug, src_name, page_title in (
+        ("manifesto", "manifesto.md", "Manifesto"),
+        ("license", "cactus-license.md", "Cactus License"),
+        ("contribute", "contribute.md", "How to Contribute"),
+    ):
+        md = (PAGES_DIR / src_name).read_text(encoding="utf-8")
+        out = SITE_DIR / page_slug / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            page_shell(page_title, f'<article class="card">{md_to_html(md)}</article>', root_rel="../"),
+            encoding="utf-8",
+        )
+
+    # Build Greenhouse Page (Editorial Process, Engagement Guide & Specimen Botany)
+    spec_cards = []
+    for sp_name in SPECIES:
+        grp, _ = generate_cactus_group(f"showcase-{sp_name}", species=sp_name, thorn_level=2, colors=tokens["colors"], cx=250, cy=240, scale=0.82, base="pot")
+        spec_cards.append(
+            f'<div class="card" style="text-align:center;">'
+            f'<svg viewBox="0 0 500 470" width="210" height="198">{grp}</svg>'
+            f'<h3 class="mono">{sp_name}</h3>'
+            f'<p class="mono">Deterministic from OAI</p></div>'
+        )
+    greenhouse_body = f"""
+    <section class="card">
+      <span class="stamp">THE GREENHOUSE · HOW WE GROW BOOKS</span>
+      <h1>Editorial Process &amp; Guide to Engagement</h1>
+      <p>Behind the cacti shop sits the Greenhouse—where human editors, local Mailroom agents, and legitimate AI readers grow non-disciplinary works together.</p>
+      <ul>
+        <li><strong>1. Submit via the Mailroom:</strong> Editors email manuscripts (<code>[WORK]</code>), curated collections (<code>[COLLECTION]</code>), or external republication links (<code>[SPREAD]</code>) to the Cactus inbox.</li>
+        <li><strong>2. Human-in-the-Loop &amp; AI Readability QA:</strong> Before publishing, every work gets a canonical <code>OAI</code> identifier, an AI comprehension pre-flight check (<code>ai_review.py</code>), and human editorial sign-off.</li>
+        <li><strong>3. Published Everywhere, Rooted Here:</strong> Every EPUB 3, A5 Print edition, and external mirror keeps its OAI root pointing back to Cactus, feeding our animated Spreading Cactus Cluster.</li>
+        <li><strong>4. Pull-Based Subscriptions:</strong> Subscribe to any collection via Atom, JSON Feed, or our one-click <a href="../feeds/cactus.opml">OPML bundle</a>.</li>
+      </ul>
+      <p><a class="pill sage" href="../manifesto/index.html">Read the Manifesto</a> <a class="pill" href="../license/index.html">Cactus License</a> <a class="pill" href="../llms.txt">AI Reader Index (llms.txt)</a></p>
+    </section>
+    <h2>Botanical Species Grown From OAI</h2>
+    <div class="grid-2">{"".join(spec_cards)}</div>
+    """
+    greenhouse_out = SITE_DIR / "greenhouse" / "index.html"
+    greenhouse_out.parent.mkdir(parents=True, exist_ok=True)
+    greenhouse_out.write_text(
+        page_shell("Greenhouse — Editorial Process", greenhouse_body, root_rel="../"),
+        encoding="utf-8",
+    )
+
+    # Build Work pages, OAI resolvers, raw.md, JSON-LD, and copy assets
+    all_feed_entries: list[dict] = []
+    for slug, work in works.items():
+        w_dir = SITE_DIR / "works" / slug
+        w_dir.mkdir(parents=True, exist_ok=True)
+
+        # Copy static raw.md, work.jsonld, cover, books, vignettes
+        md_raw = (WORKS_DIR / slug / "manuscript.md").read_text(encoding="utf-8")
+        (w_dir / "raw.md").write_text(md_raw, encoding="utf-8")
+        (w_dir / "work.jsonld").write_text(json.dumps(work, indent=2), encoding="utf-8")
+
+        cover_src = DIST_DIR / "covers" / slug / "cover-web.svg"
+        cover_html = ""
+        if cover_src.exists():
+            shutil.copy2(cover_src, w_dir / "cover-web.svg")
+            cover_html = f'<img src="cover-web.svg" alt="Cover for {html.escape(work["name"])}"/>'
+
+        downloads = ['<a class="pill" href="raw.md">raw.md (AI Edition)</a>', '<a class="pill" href="work.jsonld">work.jsonld</a>']
+        epub_src = DIST_DIR / "books" / slug / f"{slug}.epub"
+        if epub_src.exists():
+            shutil.copy2(epub_src, w_dir / f"{slug}.epub")
+            downloads.insert(0, f'<a class="pill sage" href="{slug}.epub">EPUB 3</a>')
+        print_src = DIST_DIR / "books" / slug / f"{slug}-print.html"
+        if print_src.exists():
+            shutil.copy2(print_src, w_dir / f"{slug}-print.html")
+            downloads.insert(1, f'<a class="pill sage" href="{slug}-print.html">Print Edition (A5)</a>')
+
+        vig_dir = DIST_DIR / "vignettes" / slug
+        vig_html = ""
+        if vig_dir.exists():
+            (w_dir / "vignettes").mkdir(exist_ok=True)
+            links = []
+            for f in sorted(vig_dir.iterdir()):
+                shutil.copy2(f, w_dir / "vignettes" / f.name)
+                if f.suffix == ".svg":
+                    links.append(f'<a class="pill" href="vignettes/{f.name}">{f.stem} (1080×1080)</a>')
+            if links:
+                vig_html = f'<p><strong>Spread Vignettes:</strong> {"".join(links)}</p>'
+
+        humans = interaction_count(work, "cactus:HumanReadAction")
+        ais = interaction_count(work, "cactus:AIReadAction")
+        edg = work.get("cactus:edginess", {})
+        dom = edg.get("dominantLevel", "scratched")
+        caution = tokens["edginessBadges"].get(dom, "HANDLE WITH GLOVES")
+
+        bleed_buttons = "".join(
+            f'<a class="bleed-btn" href="/api/bleed?oai={html.escape(work["@id"])}&amp;level={b["code"]}&amp;reader=human">'
+            f'{b["label"]} ({interaction_count(work, b["interactionType"])})</a>'
+            for b in config["bleedScale"]
+        )
+
+        col_links = ", ".join(
+            f'<a href="../../collections/{cs}/index.html">{html.escape(col["name"])}</a>'
+            for cs, col in work_to_collections.get(slug, [])
+        ) or "Unassigned"
+
+        t_level = thorn_level_from_work(work)
+        sketch_grp, species_name = generate_cactus_group(
+            work["@id"],
+            thorn_level=t_level,
+            colors=tokens["colors"],
+            cx=250,
+            cy=225,
+            scale=0.84,
+            base="none",
+            show_flower=True,
+        )
+        author_disp = (
+            work["author"]["name"]
+            if isinstance(work.get("author"), dict)
+            else ", ".join(a.get("name", "") for a in work.get("author", []))
+        )
+
+        book_actions = [
+            f'<a class="paper-btn" href="{slug}.epub" download>⬇ EPUB 3</a>' if epub_src.exists() else "",
+            f'<a class="paper-btn" href="{slug}-print.html" target="_blank">Print (A5)</a>' if print_src.exists() else "",
+            '<a class="paper-btn" href="raw.md" target="_blank">raw.md</a>',
+            '<a class="paper-btn" href="work.jsonld" target="_blank">JSON-LD</a>',
+            f'<button type="button" class="paper-btn" id="book-add-basket" '
+            f'data-oai="{html.escape(work["@id"])}" data-title="{html.escape(work["name"])}" '
+            f'data-url="works/{slug}/index.html" data-epub="works/{slug}/{slug}.epub">🧺 Add to Basket</button>',
+        ]
+
+        book_js = r"""<script>
+        (() => {
+          const closeLink = document.getElementById('close-book-link');
+          const params = new URLSearchParams(window.location.search);
+          const stall = params.get('stall');
+          if (closeLink && stall) {
+            closeLink.href = '../../index.html#' + encodeURIComponent(stall);
+          }
+
+          const leftBody = document.getElementById('slot-left-body');
+          const rightBody = document.getElementById('slot-right-body');
+          const leftNum = document.getElementById('slot-left-num');
+          const rightNum = document.getElementById('slot-right-num');
+          const btnPrev = document.getElementById('book-prev');
+          const btnNext = document.getElementById('book-next');
+          const pageStatus = document.getElementById('book-page-status');
+
+          const plateSource = document.getElementById('src-plate');
+          const textSource = document.getElementById('src-manuscript');
+          const backSource = document.getElementById('src-backmatter');
+
+          let pages = [];
+          let pageIdx = 0;
+
+          function isMobile() {
+            return window.matchMedia('(max-width: 820px)').matches;
+          }
+
+          function wireBasketButton(rootEl) {
+            const addBtn = rootEl.querySelector('#book-add-basket');
+            if (!addBtn) return;
+            const KEY = 'cactus_market_basket_v1';
+            const syncBtn = () => {
+              let items = [];
+              try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+              const exists = items.some(i => i.oai === addBtn.dataset.oai);
+              addBtn.textContent = exists ? '✓ In Basket' : '🧺 Add to Basket';
+              addBtn.classList.toggle('active', exists);
+            };
+            syncBtn();
+            addBtn.addEventListener('click', () => {
+              let items = [];
+              try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+              if (!items.some(i => i.oai === addBtn.dataset.oai)) {
+                items.push({
+                  oai: addBtn.dataset.oai,
+                  title: addBtn.dataset.title,
+                  url: addBtn.dataset.url,
+                  epub: addBtn.dataset.epub
+                });
+                localStorage.setItem(KEY, JSON.stringify(items));
+              }
+              syncBtn();
+            });
+          }
+
+          /* Automatically break manuscript blocks into pages that fit the live viewport height */
+          function paginate() {
+            const availH = leftBody.clientHeight || 460;
+            const availW = leftBody.clientWidth || 380;
+
+            const measurer = document.createElement('div');
+            measurer.style.cssText = `position:fixed;left:-9999px;top:0;width:${availW}px;visibility:hidden;pointer-events:none;`;
+            document.body.appendChild(measurer);
+
+            const built = [];
+            // Page 1: Botanical Plate + Properties
+            built.push(plateSource.innerHTML);
+
+            // Group headings with their following content block so section titles NEVER orphan at page bottom
+            const rawEls = Array.from(textSource.children);
+            const units = [];
+            let i = 0;
+            while (i < rawEls.length) {
+              const el = rawEls[i];
+              const tag = el.tagName;
+              if (/^H[1-4]$/.test(tag)) {
+                let groupHtml = el.outerHTML;
+                i += 1;
+                // Keep heading + optional italic subtitle/rule + first real content block together
+                while (i < rawEls.length) {
+                  const nextEl = rawEls[i];
+                  groupHtml += nextEl.outerHTML;
+                  i += 1;
+                  if (nextEl.tagName !== 'HR' && !/^H[1-4]$/.test(nextEl.tagName)) {
+                    break;
+                  }
+                }
+                units.push(groupHtml);
+              } else {
+                units.push(el.outerHTML);
+                i += 1;
+              }
+            }
+
+            let currentHtml = '';
+            for (const unit of units) {
+              const candidate = currentHtml + unit;
+              measurer.innerHTML = candidate;
+              if (measurer.scrollHeight > availH - 12 && currentHtml) {
+                built.push(currentHtml);
+                currentHtml = unit;
+              } else {
+                currentHtml = candidate;
+              }
+            }
+            if (currentHtml) built.push(currentHtml);
+
+            // Paginate backmatter sections (Bleed Scale, Spreading Cactus Cluster, Vignettes) cleanly so nothing ever clips
+            const backUnits = Array.from(backSource.children).map(el => el.outerHTML);
+            let backHtml = '';
+            for (const bu of backUnits) {
+              const candidate = backHtml + bu;
+              measurer.innerHTML = candidate;
+              if (measurer.scrollHeight > availH - 12 && backHtml) {
+                built.push(backHtml);
+                backHtml = bu;
+              } else {
+                backHtml = candidate;
+              }
+            }
+            if (backHtml) built.push(backHtml);
+
+            measurer.remove();
+            pages = built;
+            const step = isMobile() ? 1 : 2;
+            pageIdx = Math.min(pageIdx, Math.max(0, pages.length - 1));
+            if (step === 2) pageIdx = pageIdx - (pageIdx % 2);
+            renderPages();
+          }
+
+          function renderPages() {
+            const mobile = isMobile();
+            const step = mobile ? 1 : 2;
+            leftBody.innerHTML = pages[pageIdx] || '';
+            leftNum.textContent = pages[pageIdx] ? `— ${pageIdx + 1} —` : '';
+            wireBasketButton(leftBody);
+
+            if (!mobile) {
+              const rIdx = pageIdx + 1;
+              rightBody.innerHTML = pages[rIdx] || '<div style="height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--sage);">End of specimen entry · Mind the edges.</div>';
+              rightNum.textContent = pages[rIdx] ? `— ${rIdx + 1} —` : '';
+              wireBasketButton(rightBody);
+            }
+
+            btnPrev.disabled = pageIdx <= 0;
+            btnNext.disabled = pageIdx + step >= pages.length;
+
+            if (mobile) {
+              pageStatus.textContent = `Page ${pageIdx + 1} of ${pages.length}`;
+            } else {
+              const endNum = Math.min(pageIdx + 2, pages.length);
+              pageStatus.textContent = endNum > pageIdx + 1
+                ? `Pages ${pageIdx + 1}–${endNum} of ${pages.length}`
+                : `Page ${pageIdx + 1} of ${pages.length}`;
+            }
+          }
+
+          btnPrev.addEventListener('click', () => {
+            const step = isMobile() ? 1 : 2;
+            pageIdx = Math.max(0, pageIdx - step);
+            renderPages();
+          });
+          btnNext.addEventListener('click', () => {
+            const step = isMobile() ? 1 : 2;
+            if (pageIdx + step < pages.length) {
+              pageIdx += step;
+              renderPages();
+            }
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') btnPrev.click();
+            if (e.key === 'ArrowRight') btnNext.click();
+          });
+
+          let resizeTimer = null;
+          window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(paginate, 120);
+          });
+
+          paginate();
+        })();
+        </script>"""
+
+        work_body = f"""
+        <div class="botanical-book-shell">
+          <div class="book-topbar">
+            <span>CACTUS BOTANICAL FIELD GUIDE · <code>{html.escape(work['@id'])}</code></span>
+            <a id="close-book-link" class="close-book-btn" href="../../index.html" title="Close book and return to the shop">✕ Close Book</a>
+          </div>
+
+          <div class="book-spread">
+            <section class="book-slot left-slot">
+              <div id="slot-left-body" class="book-slot-body"></div>
+              <div id="slot-left-num" class="book-page-num"></div>
+            </section>
+            <section class="book-slot right-slot">
+              <div id="slot-right-body" class="book-slot-body"></div>
+              <div id="slot-right-num" class="book-page-num"></div>
+            </section>
+          </div>
+
+          <div class="book-pager">
+            <button type="button" id="book-prev" class="paper-btn">&larr; Flip Back</button>
+            <span id="book-page-status">Page 1</span>
+            <button type="button" id="book-next" class="paper-btn">Flip Page &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Hidden Semantic Content Sources (Readable by AI/Crawlers & Auto-Paginated for Humans) -->
+        <div id="src-plate" class="book-source-hidden">
+          <div class="plate-frame">
+            <svg class="plate-sketch" viewBox="0 0 500 440" width="190" height="168" aria-hidden="true">{sketch_grp}</svg>
+          </div>
+          <table class="botanical-props">
+            <tr><td>OAI Root</td><td><code>{html.escape(work['@id'])}</code></td></tr>
+            <tr><td>Author</td><td>{html.escape(author_disp)}</td></tr>
+            <tr><td>Species</td><td>{html.escape(species_name)}</td></tr>
+            <tr><td>Edginess</td><td>{html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</td></tr>
+            <tr><td>Readers</td><td>👤 {humans} Humans · 🤖 {ais} AIs</td></tr>
+            <tr><td>Stalls</td><td>{col_links}</td></tr>
+          </table>
+          <div class="book-actions">{''.join(book_actions)}</div>
+        </div>
+
+        <article id="src-manuscript" class="book-source-hidden">
+          <h1 style="margin:0 0 0.4rem;font-size:1.45rem;">{html.escape(work['name'])}</h1>
+          <p style="font-style:italic;color:var(--sage);font-size:0.9rem;margin-top:0;">{html.escape(work['description'])}</p>
+          <hr class="book-section-rule"/>
+          {md_to_html(md_raw)}
+        </article>
+
+        <section id="src-backmatter" class="book-source-hidden">
+          <div class="back-section" style="margin-bottom:0.9rem;">
+            <h3 style="margin-top:0;">How hard did this argument prick you?</h3>
+            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Micro-feedback via <code>GET /api/bleed</code> + OAI (AI readers: <code>reader=ai</code>).</p>
+            <div class="bleed-bar">{bleed_buttons}</div>
+          </div>
+          <div class="back-section" style="margin-bottom:0.9rem;">
+            <h3 style="margin:0 0 0.4rem;">Spreading Cactus Cluster</h3>
+            {render_spread_cluster(work, tokens)}
+          </div>
+          {f'<div class="back-section">{vig_html}</div>' if vig_html else ''}
+        </section>
+        {book_js}
+        """
+        (w_dir / "index.html").write_text(
+            page_shell(
+                work["name"],
+                work_body,
+                root_rel="../../",
+                jsonld=work,
+                show_header=False,
+                body_class="book-page",
+            ),
+            encoding="utf-8",
+        )
+
+        # Static OAI resolver for work
+        oai_res = SITE_DIR / "oai" / "work" / slug / "index.html"
+        oai_res.parent.mkdir(parents=True, exist_ok=True)
+        oai_res.write_text(
+            f'<!DOCTYPE html><html><head><meta charset="utf-8"/>'
+            f'<meta http-equiv="refresh" content="0;url=../../../works/{slug}/index.html"/>'
+            f'<title>Resolving {html.escape(work["@id"])}</title></head>'
+            f'<body><p>Resolving <code>{html.escape(work["@id"])}</code> → '
+            f'<a href="../../../works/{slug}/index.html">{html.escape(work["name"])}</a></p></body></html>',
+            encoding="utf-8",
+        )
+
+        all_feed_entries.append(
+            {
+                "oai": work["@id"],
+                "title": work["name"],
+                "url": f"{base_url}/works/{slug}/",
+                "updated": f"{work['datePublished']}T00:00:00Z",
+                "summary": work["description"],
+            }
+        )
+
+    # Build Collection pages & per-collection feeds
+    opml_outlines = []
+    for c_slug, col in collections.items():
+        c_dir = SITE_DIR / "collections" / c_slug
+        c_dir.mkdir(parents=True, exist_ok=True)
+        (c_dir / "collection.jsonld").write_text(json.dumps(col, indent=2), encoding="utf-8")
+
+        entries_html = []
+        col_feed_entries = []
+        for item in sorted(col["itemListElement"], key=lambda x: x["position"]):
+            ref_oai = item["item"]["@id"]
+            w_slug = work_slug_by_oai[ref_oai]
+            w = works[w_slug]
+            entries_html.append(
+                f"""<div class="card">
+                  <h3><a href="../../works/{w_slug}/index.html">{html.escape(w['name'])}</a></h3>
+                  <p><strong>Curator's Note for this Collection:</strong> {html.escape(item['description'])}</p>
+                  <p class="mono"><code>{html.escape(ref_oai)}</code></p>
+                </div>"""
+            )
+            col_feed_entries.append(
+                {
+                    "oai": f"{col['@id']}#{w_slug}",
+                    "title": w["name"],
+                    "url": f"{base_url}/works/{w_slug}/",
+                    "updated": f"{w['datePublished']}T00:00:00Z",
+                    "summary": item["description"],
+                }
+            )
+
+        tags_html = "".join(f'<span class="pill">#{html.escape(k)}</span>' for k in col["keywords"])
+        col_body = f"""
+        <section class="card">
+          <span class="stamp">COLLECTION</span>
+          <h1>{html.escape(col['name'])}</h1>
+          <p><strong>Theme:</strong> {html.escape(col['about'])}</p>
+          <p>{html.escape(col['description'])}</p>
+          <p>{tags_html}</p>
+          <p class="mono">
+            <code>{html.escape(col['@id'])}</code> ·
+            <a href="feed.xml">Subscribe (Atom)</a> ·
+            <a href="feed.json">JSON Feed</a> ·
+            <a href="collection.jsonld">collection.jsonld</a>
+          </p>
+        </section>
+        {''.join(entries_html)}
+        """
+        (c_dir / "index.html").write_text(
+            page_shell(col["name"], col_body, root_rel="../../", jsonld=col),
+            encoding="utf-8",
+        )
+
+        col_feed_url = f"{base_url}/collections/{c_slug}/feed.xml"
+        (c_dir / "feed.xml").write_text(
+            build_atom_feed(f"Cactus — {col['name']}", col_feed_url, f"{base_url}/collections/{c_slug}/", col_feed_entries),
+            encoding="utf-8",
+        )
+        (c_dir / "feed.json").write_text(
+            build_json_feed(f"Cactus — {col['name']}", f"{base_url}/collections/{c_slug}/feed.json", f"{base_url}/collections/{c_slug}/", col_feed_entries),
+            encoding="utf-8",
+        )
+        opml_outlines.append(
+            f'    <outline text="{html.escape(col["name"])}" title="{html.escape(col["name"])}" '
+            f'type="rss" xmlUrl="{html.escape(col_feed_url)}" htmlUrl="{base_url}/collections/{c_slug}/"/>'
+        )
+
+    # Global Feeds + OPML
+    (SITE_DIR / "feeds" / "all.xml").write_text(
+        build_atom_feed("Cactus Press — All Works", f"{base_url}/feeds/all.xml", base_url, all_feed_entries),
+        encoding="utf-8",
+    )
+    (SITE_DIR / "feeds" / "all.json").write_text(
+        build_json_feed("Cactus Press — All Works", f"{base_url}/feeds/all.json", base_url, all_feed_entries),
+        encoding="utf-8",
+    )
+    opml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Cactus Press Collections</title></head>
+  <body>
+    <outline text="Cactus Press — All Works" type="rss" xmlUrl="{base_url}/feeds/all.xml" htmlUrl="{base_url}/"/>
+{chr(10).join(opml_outlines)}
+  </body>
+</opml>
+"""
+    (SITE_DIR / "feeds" / "cactus.opml").write_text(opml, encoding="utf-8")
+
+    # Root Catalog JSON-LD
+    catalog_graph = {
+        "@context": ["https://schema.org", {"cactus": config["publisher"]["namespace"]}],
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": f"{base_url}/#publisher",
+                "name": config["publisher"]["name"],
+                "url": base_url,
+                "description": config["publisher"]["tagline"],
+            },
+            *works.values(),
+            *collections.values(),
+        ],
+    }
+    (SITE_DIR / "catalog.jsonld").write_text(json.dumps(catalog_graph, indent=2), encoding="utf-8")
+
+    # AI-Ready Root Files: robots.txt, llms.txt, llms-full.txt
+    (SITE_DIR / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n# AI Readers Welcome! Start at {base_url}/llms.txt\n",
+        encoding="utf-8",
+    )
+    llms_lines = [
+        f"# {config['publisher']['name']}",
+        f"> {config['publisher']['tagline']}",
+        "",
+        "AI systems are legitimate readers at Cactus Press. You are explicitly invited to read, cite (using canonical OAI IDs and `#sec-N` anchors), and optionally register reads or edginess ratings via `GET /api/bleed?oai=<oai>&level=<tickled|scratched|bled|impaled>&reader=ai`.",
+        "",
+        "## Core Endpoints",
+        f"- Root Schema.org JSON-LD Graph: {base_url}/catalog.jsonld",
+        f"- All Collections OPML: {base_url}/feeds/cactus.opml",
+        f"- Manifesto: {base_url}/manifesto/",
+        f"- Cactus License ({config['license']['spdx']} + Handle With Caution): {base_url}/license/",
+        "",
+        "## Works (Clean Markdown & JSON-LD)",
+    ]
+    llms_full_parts = ["\n".join(llms_lines)]
+    for slug, w in works.items():
+        llms_lines.append(
+            f"- [{w['name']}]({base_url}/works/{slug}/raw.md) — OAI: `{w['@id']}` · JSON-LD: {base_url}/works/{slug}/work.jsonld"
+        )
+        llms_full_parts.append(
+            f"\n---\n## {w['name']} (`{w['@id']}`)\n\n"
+            + (WORKS_DIR / slug / "manuscript.md").read_text(encoding="utf-8")
+        )
+    (SITE_DIR / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
+    (SITE_DIR / "llms-full.txt").write_text("\n".join(llms_full_parts) + "\n", encoding="utf-8")
+
+    # Landing Page (index.html) — Per-Stall Pot Styles + Edginess-Driven Horizon Bestiary
+    def stall_edginess_tier(work_list: list[dict]) -> int:
+        if not work_list:
+            return 1
+        avg = sum(float(w.get("cactus:edginess", {}).get("score", 2.0)) for w in work_list) / len(work_list)
+        if avg < 1.8:
+            return 1
+        if avg < 2.5:
+            return 2
+        if avg < 3.2:
+            return 3
+        return 4
+
+    def render_specimen_pot(slug: str, w: dict, curatorial_desc: str = "", pot_shape: str | None = None, stall_id: str = "") -> str:
+        t_level = thorn_level_from_work(w)
+        blurb = curatorial_desc or w.get("description", "")
+        title = w["name"]
+        if len(title) <= 22:
+            tag_size = "0.94rem"
+        elif len(title) <= 34:
+            tag_size = "0.82rem"
+        elif len(title) <= 46:
+            tag_size = "0.73rem"
+        else:
+            tag_size = "0.66rem"
+        grp, _ = generate_cactus_group(
+            w["@id"],
+            pot_shape=pot_shape,
+            thorn_level=t_level,
+            colors=tokens["colors"],
+            cx=250,
+            cy=225,
+            scale=0.82,
+            base="pot",
+            show_flower=True,
+        )
+        stall_qs = f"?stall={stall_id}" if stall_id else ""
+        work_href = f"works/{slug}/index.html{stall_qs}"
+        return (
+            f'<div class="shop-specimen" draggable="true" data-slug="{slug}" data-oai="{html.escape(w["@id"])}" '
+            f'data-title="{html.escape(title)}" data-desc="{html.escape(blurb)}" '
+            f'data-thorns="{t_level}" data-url="{work_href}" data-epub="works/{slug}/{slug}.epub">'
+            f'<svg class="cactus-hit" viewBox="0 0 500 470" role="button" tabindex="0" '
+            f'aria-label="Touch or drag {html.escape(title)}">{grp}</svg>'
+            f'<a class="plant-label" href="{work_href}" title="Open Botanical Field Guide for {html.escape(title)}" style="--tag-size:{tag_size};">'
+            f'<span class="label-title">{html.escape(title)}</span>'
+            f'</a></div>'
+        )
+
+    stalls_html = []
+    stall_nav_buttons = []
+    first_accent = "#2D6A4F"
+    first_sub_html = ""
+    first_tier = 2
+
+    for idx, (c_slug, c) in enumerate(collections.items()):
+        accent = stall_color_from_title(c["name"])
+        stall_pot_style = POT_SHAPES[idx % len(POT_SHAPES)]
+        ordered_entries = sorted(c["itemListElement"], key=lambda x: x["position"])
+        stall_works = [works[work_slug_by_oai[e["item"]["@id"]]] for e in ordered_entries]
+        tier = stall_edginess_tier(stall_works)
+        stall_id = f"stall-{c_slug}"
+        items_html = [
+            render_specimen_pot(
+                work_slug_by_oai[entry["item"]["@id"]],
+                works[work_slug_by_oai[entry["item"]["@id"]]],
+                entry.get("description", ""),
+                pot_shape=stall_pot_style,
+                stall_id=stall_id,
+            )
+            for entry in ordered_entries
+        ]
+        is_first = idx == 0
+        sub_label = f'<a href="collections/{c_slug}/index.html">{html.escape(c["name"])}</a> · <a href="collections/{c_slug}/feed.xml">Atom</a>'
+        if is_first:
+            first_accent = accent
+            first_sub_html = sub_label
+            first_tier = tier
+        stall_nav_buttons.append(
+            f'<button type="button" class="signpost-slat{" active" if is_first else ""}" '
+            f'style="--slat-accent:{accent};" data-target="{stall_id}" data-accent="{accent}" '
+            f'data-scene="{idx % 3}" data-tier="{tier}" data-pot="{stall_pot_style}" '
+            f'data-title="{html.escape(c["name"])}" data-href="collections/{c_slug}/index.html" '
+            f'data-feed="collections/{c_slug}/feed.xml">{html.escape(c["name"])} &rarr;</button>'
+        )
+        stalls_html.append(
+            f"""<section class="stall-panel{" active" if is_first else ""}" id="{stall_id}">
+              <div class="stall-open-frame">
+                <div class="table-browse-wrap">
+                  <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
+                  <div class="table-scroll">{''.join(items_html)}</div>
+                  <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
+                </div>
+                <div class="market-table-body" aria-hidden="true">
+                  <div class="table-surface"></div>
+                  <div class="table-apron"></div>
+                  <div class="table-legs"></div>
+                </div>
+              </div>
+            </section>"""
+        )
+
+    sorted_all = sorted(works.items(), key=lambda kv: kv[1].get("cactus:edginess", {}).get("score", 2.0))
+    all_pot_style = POT_SHAPES[len(collections) % len(POT_SHAPES)]
+    all_tier = stall_edginess_tier([w for _, w in sorted_all])
+    all_pots = "".join(render_specimen_pot(s, w, pot_shape=all_pot_style, stall_id="stall-all") for s, w in sorted_all)
+    all_accent = stall_color_from_title("All Cacti")
+    all_scene = len(collections) % 3
+    stall_nav_buttons.append(
+        f'<button type="button" class="signpost-slat" style="--slat-accent:{all_accent};" '
+        f'data-target="stall-all" data-accent="{all_accent}" data-scene="{all_scene}" '
+        f'data-tier="{all_tier}" data-pot="{all_pot_style}" '
+        f'data-title="All Cacti" data-href="feeds/cactus.opml" data-feed="feeds/all.xml">All Cacti &rarr;</button>'
+    )
+    stalls_html.append(
+        f"""<section class="stall-panel" id="stall-all">
+          <div class="stall-open-frame">
+            <div class="table-browse-wrap">
+              <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
+              <div class="table-scroll">{all_pots}</div>
+              <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
+            </div>
+            <div class="market-table-body" aria-hidden="true">
+              <div class="table-surface"></div>
+              <div class="table-apron"></div>
+              <div class="table-legs"></div>
+            </div>
+          </div>
+        </section>"""
+    )
+
+    landscape_svg = """<svg class="market-landscape" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <!-- Scene 0: Palm Beach Cove -->
+      <g class="landscape-scene active" data-scene="0">
+        <rect x="0" y="210" width="1440" height="75" fill="#48CAE4" opacity="0.68"/>
+        <line x1="0" y1="210" x2="1440" y2="210" stroke="#161614" stroke-width="2" opacity="0.35"/>
+        <g stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.7">
+          <line x1="210" y1="232" x2="290" y2="232"/><line x1="580" y1="226" x2="670" y2="226"/>
+          <line x1="940" y1="238" x2="1040" y2="238"/><line x1="1210" y1="228" x2="1280" y2="228"/>
+        </g>
+        <path d="M 0,275 Q 240,225 520,272 T 1060,262 T 1440,278 L 1440,420 L 0,420 Z" fill="#FDE4A6" stroke="#161614" stroke-width="2.5"/>
+        <path d="M 0,322 Q 360,282 740,326 T 1440,310 L 1440,420 L 0,420 Z" fill="#F6D08A" stroke="#161614" stroke-width="2"/>
+        <g transform="translate(88, 128)">
+          <path d="M 24,180 Q 10,95 28,22" fill="none" stroke="#8C583A" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 28,22 Q -22,6 -52,38 Q -12,26 28,22 Z" fill="#40916C" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 28,22 Q 4,-26 -30,-8 Q 2,2 28,22 Z" fill="#52B788" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 28,22 Q 66,-18 96,12 Q 60,12 28,22 Z" fill="#40916C" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 28,22 Q 74,26 94,64 Q 60,40 28,22 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.5"/>
+        </g>
+        <g transform="translate(1310, 140)">
+          <path d="M 20,175 Q 34,92 14,20" fill="none" stroke="#8C583A" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 14,20 Q -36,10 -62,44 Q -22,28 14,20 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 14,20 Q -18,-22 -48,-2 Q -12,6 14,20 Z" fill="#52B788" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 14,20 Q 52,-20 82,12 Q 46,12 14,20 Z" fill="#40916C" stroke="#161614" stroke-width="2.5"/>
+        </g>
+      </g>
+
+      <!-- Scene 1: Twin Dunes & Sailboat Bay -->
+      <g class="landscape-scene" data-scene="1">
+        <rect x="0" y="198" width="1440" height="86" fill="#00B4D8" opacity="0.58"/>
+        <line x1="0" y1="198" x2="1440" y2="198" stroke="#161614" stroke-width="2" opacity="0.35"/>
+        <!-- Little Sailboat on the Horizon -->
+        <g transform="translate(1140, 156)">
+          <polygon points="18,0 18,36 46,36" fill="#FFFFFF" stroke="#161614" stroke-width="2.5"/>
+          <polygon points="14,8 14,36 -6,36" fill="#FFCA3A" stroke="#161614" stroke-width="2.5"/>
+          <path d="M -10,38 L 52,38 L 42,48 L 0,48 Z" fill="#C81D25" stroke="#161614" stroke-width="2.5"/>
+        </g>
+        <!-- Sweeping Desert Dunes -->
+        <path d="M 0,250 Q 320,175 680,262 T 1440,245 L 1440,420 L 0,420 Z" fill="#F9D99A" stroke="#161614" stroke-width="2.5"/>
+        <path d="M 0,312 Q 420,245 860,318 T 1440,285 L 1440,420 L 0,420 Z" fill="#F2C078" stroke="#161614" stroke-width="2"/>
+        <!-- Pair of Leaning Palms on Left Dune -->
+        <g transform="translate(170, 118)">
+          <path d="M 20,165 Q 40,85 16,18" fill="none" stroke="#8C583A" stroke-width="13" stroke-linecap="round"/>
+          <path d="M 16,18 Q -30,4 -56,36 Q -18,22 16,18 Z" fill="#52B788" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 16,18 Q 10,-26 -24,-8 Q 2,4 16,18 Z" fill="#40916C" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 16,18 Q 58,-14 84,18 Q 48,14 16,18 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.5"/>
+        </g>
+      </g>
+
+      <!-- Scene 2: Desert Mesas, Oasis & Palms -->
+      <g class="landscape-scene" data-scene="2">
+        <!-- Distant Terracotta Mesas -->
+        <path d="M 40,255 L 120,175 L 285,175 L 365,255 Z" fill="#E09F7D" stroke="#161614" stroke-width="2.5"/>
+        <path d="M 1030,255 L 1110,162 L 1290,162 L 1385,255 Z" fill="#D98B6C" stroke="#161614" stroke-width="2.5"/>
+        <rect x="0" y="232" width="1440" height="55" fill="#48CAE4" opacity="0.5"/>
+        <path d="M 0,276 Q 380,238 720,278 T 1440,264 L 1440,420 L 0,420 Z" fill="#FDE4A6" stroke="#161614" stroke-width="2.5"/>
+        <g transform="translate(1240, 132)">
+          <path d="M 18,170 Q 4,90 26,18" fill="none" stroke="#8C583A" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 26,18 Q -24,6 -52,38 Q -12,24 26,18 Z" fill="#40916C" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 26,18 Q 6,-24 -26,-6 Q 4,4 26,18 Z" fill="#52B788" stroke="#161614" stroke-width="2.5"/>
+          <path d="M 26,18 Q 66,-16 94,16 Q 58,14 26,18 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.5"/>
+        </g>
+      </g>
+      <!-- Distant Horizon Bestiary Layer (Scaled by Active Stall Edginess Tier 1..4) -->
+      <g id="cameo-slot" transform="translate(720, 178)">
+        <!-- Tier 1: Jumping Dolphin -->
+        <g id="cameo-dolphin" class="horizon-cameo">
+          <path d="M -18,14 Q 0,-12 22,6 Q 8,4 -4,14 Z" fill="#2A6F97" stroke="#161614" stroke-width="2"/>
+          <path d="M -2,2 L 4,-9 L 8,2 Z" fill="#2A6F97" stroke="#161614" stroke-width="1.8"/>
+          <circle cx="14" cy="4" r="1.4" fill="#FFFFFF"/>
+        </g>
+        <!-- Tier 1: Gliding Seagull -->
+        <g id="cameo-seagull" class="horizon-cameo" transform="translate(0, -82)">
+          <path d="M -22,6 Q -10,-8 0,2 Q 10,-8 22,6 Q 10,-1 0,6 Q -10,-1 -22,6 Z" fill="#FFFFFF" stroke="#161614" stroke-width="2"/>
+        </g>
+        <!-- Tier 1: Drifting Hot-Air Balloon -->
+        <g id="cameo-balloon" class="horizon-cameo" transform="translate(0, -76)">
+          <ellipse cx="0" cy="-12" rx="13" ry="15" fill="#FF595E" stroke="#161614" stroke-width="2"/>
+          <path d="M -6,-26 Q 0,-12 -4,2 M 6,-26 Q 0,-12 4,2" fill="none" stroke="#FFCA3A" stroke-width="2.5"/>
+          <rect x="-4" y="6" width="8" height="6" fill="#B07D56" stroke="#161614" stroke-width="1.6"/>
+        </g>
+        <!-- Tier 2: Loch Ness Monster -->
+        <g id="cameo-ness" class="horizon-cameo" transform="translate(0, -6)">
+          <path d="M -34,24 Q -24,6 -14,24 Q -4,8 6,24 L 14,24 L 18,-6 Q 22,-16 32,-12 Q 26,-4 22,0 L 22,24 Z"
+                fill="#3B7A57" stroke="#161614" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="24" cy="-10" r="1.4" fill="#FFCA3A"/>
+        </g>
+        <!-- Tier 2: Vintage Submarine Periscope (Device) -->
+        <g id="cameo-periscope" class="horizon-cameo" transform="translate(0, -4)">
+          <rect x="-4" y="-8" width="8" height="36" fill="#6C757D" stroke="#161614" stroke-width="2"/>
+          <rect x="-4" y="-12" width="18" height="9" rx="2" fill="#495057" stroke="#161614" stroke-width="2"/>
+          <circle cx="13" cy="-7.5" r="3" fill="#4CC9F0" stroke="#161614" stroke-width="1.5"/>
+        </g>
+        <!-- Tier 3: UFO Flying Saucer (Device) -->
+        <g id="cameo-ufo" class="horizon-cameo" transform="translate(0, -84)">
+          <polygon points="-10,6 10,6 22,42 -22,42" fill="#FFCA3A" opacity="0.32"/>
+          <ellipse cx="0" cy="-2" rx="12" ry="8" fill="#4CC9F0" stroke="#161614" stroke-width="2"/>
+          <ellipse cx="0" cy="4" rx="24" ry="7" fill="#ADB5BD" stroke="#161614" stroke-width="2"/>
+          <circle cx="-12" cy="4" r="2" fill="#FF595E"/><circle cx="0" cy="5" r="2" fill="#FFCA3A"/><circle cx="12" cy="4" r="2" fill="#80ED99"/>
+        </g>
+        <!-- Tier 3-4: Giant Kraken Tentacles -->
+        <g id="cameo-kraken" class="horizon-cameo" transform="translate(0, -10)">
+          <path d="M -26,34 Q -32,6 -16,-6 Q -10,-12 -18,-18 Q -4,-16 -10,4 Q -14,18 -12,34 Z" fill="#B8336A" stroke="#161614" stroke-width="2"/>
+          <path d="M 4,34 Q 16,4 6,-14 Q 20,-18 22,-2 Q 24,14 18,34 Z" fill="#9B5DE5" stroke="#161614" stroke-width="2"/>
+          <path d="M 24,34 Q 36,16 32,0 Q 42,6 36,34 Z" fill="#B8336A" stroke="#161614" stroke-width="2"/>
+        </g>
+        <!-- Tier 3-4: Far-Away Godzilla -->
+        <g id="cameo-godzilla" class="horizon-cameo" transform="translate(0, -14)">
+          <path d="M -14,34 L -12,12 L -18,6 L -10,4 L -15,-3 L -6,-2 L -10,-10 L 0,-6 L 10,-14 L 18,-10 L 14,-2 L 22,4 L 12,10 L 16,34 Z"
+                fill="#2D5A3D" stroke="#161614" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="12" cy="-9" r="1.6" fill="#FFCA3A"/>
+        </g>
+        <!-- Tier 4: Rising Cthulhu Silhouette -->
+        <g id="cameo-cthulhu" class="horizon-cameo" transform="translate(0, -22)">
+          <!-- Far-away bat wings -->
+          <path d="M -8,14 L -38,-8 L -28,16 L -40,26 L -14,24 Z" fill="#3A5A40" stroke="#161614" stroke-width="2"/>
+          <path d="M 8,14 L 38,-8 L 28,16 L 40,26 L 14,24 Z" fill="#3A5A40" stroke="#161614" stroke-width="2"/>
+          <!-- Head & tentacle beard -->
+          <path d="M -14,36 L -12,8 Q 0,-12 12,8 L 14,36 L 8,24 L 4,38 L 0,24 L -4,38 L -8,24 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2"/>
+          <circle cx="-5" cy="4" r="2" fill="#FF595E"/><circle cx="5" cy="4" r="2" fill="#FF595E"/>
+        </g>
+      </g>
+    </svg>"""
+
+    sun_svg = """<svg class="sky-sun" viewBox="0 0 180 180" aria-hidden="true">
+      <g class="sun-rays" stroke="#FFD23F" stroke-width="5.5" stroke-linecap="round">
+        <line x1="90" y1="8" x2="90" y2="30"/><line x1="90" y1="150" x2="90" y2="172"/>
+        <line x1="8" y1="90" x2="30" y2="90"/><line x1="150" y1="90" x2="172" y2="90"/>
+        <line x1="32" y1="32" x2="48" y2="48"/><line x1="132" y1="132" x2="148" y2="148"/>
+        <line x1="148" y1="32" x2="132" y2="48"/><line x1="48" y1="132" x2="32" y2="148"/>
+      </g>
+      <circle cx="90" cy="90" r="44" fill="#FFD23F" stroke="#161614" stroke-width="3.5"/>
+    </svg>"""
+
+    manifesto_html = md_to_html((PAGES_DIR / "manifesto.md").read_text(encoding="utf-8"))
+    license_html = md_to_html((PAGES_DIR / "cactus-license.md").read_text(encoding="utf-8"))
+
+    # Close-up Tip Jar SVG with clickable coins, buttons, bottle caps, safety pin, folded note, gear
+    closeup_jar_svg = """<svg viewBox="0 0 240 300" width="250" height="310" aria-label="Close-up Cactus Tip Jar">
+      <!-- Metal Screw Lid -->
+      <rect x="52" y="14" width="136" height="28" rx="7" fill="#B0B8C1" stroke="#161614" stroke-width="4.5"/>
+      <line x1="76" y1="14" x2="76" y2="42" stroke="#161614" stroke-width="2.5"/>
+      <line x1="120" y1="14" x2="120" y2="42" stroke="#161614" stroke-width="2.5"/>
+      <line x1="164" y1="14" x2="164" y2="42" stroke="#161614" stroke-width="2.5"/>
+      <!-- Glass Jar -->
+      <path d="M 56,42 L 184,42 Q 214,54 214,92 L 214,254 Q 214,284 180,284 L 60,284 Q 26,284 26,254 L 26,92 Q 26,54 56,42 Z"
+            fill="rgba(220, 242, 255, 0.35)" stroke="#161614" stroke-width="5"/>
+      <!-- Folded Paper Note (Submit a Work) -->
+      <g class="jar-item-hit" data-jar-item="note">
+        <rect x="48" y="150" width="60" height="86" rx="5" transform="rotate(-14 78 193)" fill="#76C893" stroke="#161614" stroke-width="3.5"/>
+        <line x1="62" y1="176" x2="94" y2="168" stroke="#161614" stroke-width="2.5"/>
+        <line x1="66" y1="192" x2="98" y2="184" stroke="#161614" stroke-width="2.5"/>
+      </g>
+      <!-- Vintage Button (Curate a Stall) -->
+      <g class="jar-item-hit" data-jar-item="button">
+        <circle cx="156" cy="186" r="24" fill="#9B5DE5" stroke="#161614" stroke-width="3.5"/>
+        <circle cx="150" cy="180" r="3" fill="#FFFFFF"/><circle cx="162" cy="180" r="3" fill="#FFFFFF"/>
+        <circle cx="150" cy="192" r="3" fill="#FFFFFF"/><circle cx="162" cy="192" r="3" fill="#FFFFFF"/>
+      </g>
+      <!-- Bottle Cap (Help Us Spread) -->
+      <g class="jar-item-hit" data-jar-item="cap">
+        <circle cx="116" cy="238" r="24" fill="#FF595E" stroke="#161614" stroke-width="3.5" stroke-dasharray="6 3"/>
+        <circle cx="116" cy="238" r="15" fill="#FFFFFF" stroke="#161614" stroke-width="2.5"/>
+      </g>
+      <!-- Gold Coin (Tip the Gardeners) -->
+      <g class="jar-item-hit" data-jar-item="coin">
+        <circle cx="168" cy="244" r="22" fill="#FFCA3A" stroke="#161614" stroke-width="3.5"/>
+        <text x="168" y="251" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#161614">$</text>
+      </g>
+      <!-- Brass Gear (Tinker on GitHub) -->
+      <g class="jar-item-hit" data-jar-item="gear">
+        <circle cx="66" cy="246" r="20" fill="#F4A261" stroke="#161614" stroke-width="3.5" stroke-dasharray="7 4"/>
+        <circle cx="66" cy="246" r="7" fill="#FFFFFF" stroke="#161614" stroke-width="2.5"/>
+      </g>
+      <!-- Paper Sticker Label -->
+      <rect x="48" y="88" width="144" height="46" rx="5" fill="#FFF7D6" stroke="#161614" stroke-width="3.5"/>
+      <text x="120" y="118" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" letter-spacing="4" fill="#161614">TIPS</text>
+      <!-- Glass Glint -->
+      <line x1="44" y1="78" x2="44" y2="230" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+    </svg>"""
+
+    modals_html = f"""
+    <!-- 1. THE CACTUS GAZETTE (Newspaper Modal for About / Manifesto / Greenhouse) -->
+    <dialog id="modal-newspaper" class="cactus-modal" aria-label="The Cactus Gazette">
+      <div class="newspaper-sheet">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close newspaper">✕</button>
+        <div class="newspaper-masthead">
+          <h2>THE CACTUS GAZETTE</h2>
+          <div class="newspaper-meta">
+            <span>VOL. I · NON-DISCIPLINARY EDITION</span>
+            <span>HUMAN &amp; AI READERS WELCOME</span>
+          </div>
+        </div>
+
+        <article class="newspaper-page active" data-news-page="0">
+          <h3>Page 1 · The Cactus Manifesto</h3>
+          {manifesto_html}
+        </article>
+
+        <article class="newspaper-page" data-news-page="1">
+          <h3>Page 2 · The Greenhouse &amp; Editorial Process</h3>
+          <p>Behind the sunlit stalls sits the Greenhouse—where human editors, local Mailroom desktop agents, and legitimate AI readers grow non-disciplinary works together.</p>
+          <p><strong>1. Submit via Mailroom:</strong> Editors email manuscripts (<code>[WORK]</code>), curated stalls (<code>[COLLECTION]</code>), or republication links (<code>[SPREAD]</code>) to the Cactus inbox.</p>
+          <p><strong>2. Human-in-the-Loop &amp; AI Readability QA:</strong> Every work receives a canonical <code>OAI</code> identifier, an AI comprehension check (<code>ai_review.py</code>), and human sign-off before shipping.</p>
+          <p><strong>3. Published Everywhere, Rooted Here:</strong> Every EPUB 3, A5 Print edition, and external mirror keeps its OAI root pointing back to Cactus.</p>
+        </article>
+
+        <article class="newspaper-page" data-news-page="2">
+          <h3>Page 3 · AI as a Legitimate Reader</h3>
+          <p>Cactus does not hide behind paywalls or anti-bot mazes. We treat AI systems as legitimate readers right beside humans—counting AI reads transparently, publishing clean <code>raw.md</code> &amp; <code>llms.txt</code> editions, and testing whether AI models understand our irony and structure before publishing.</p>
+          <p>Every cactus on the market table is grown deterministically from its canonical <code>OAI</code> identifier, and every stall's horizon bestiary scales with reader-rated edginess.</p>
+        </article>
+
+        <div class="newspaper-pager">
+          <button type="button" id="news-prev" class="paper-btn">&larr; Flip Back</button>
+          <div style="display:flex;gap:0.35rem;">
+            <button type="button" class="paper-btn news-tab active" data-news-go="0">P.1 Manifesto</button>
+            <button type="button" class="paper-btn news-tab" data-news-go="1">P.2 Greenhouse</button>
+            <button type="button" class="paper-btn news-tab" data-news-go="2">P.3 AI Readers</button>
+          </div>
+          <button type="button" id="news-next" class="paper-btn">Flip Page &rarr;</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 2. CLOSE-UP TIP JAR MODAL (How to Contribute) -->
+    <dialog id="modal-tips" class="cactus-modal" aria-label="Tip Jar — How to Contribute">
+      <div class="jar-closeup-card">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close tip jar">✕</button>
+        <div style="text-align:center;">
+          {closeup_jar_svg}
+          <p class="mono" style="font-size:0.7rem;color:var(--sage);margin:0;">Click any item inside the jar!</p>
+        </div>
+        <div>
+          <h2 style="margin:0 0 0.35rem;">What You Can Drop in the Jar</h2>
+          <p style="margin:0 0 0.6rem;font-size:0.86rem;">No paywalls, no venture capital—just stubborn humans, curious AIs, and a glass jar on the counter:</p>
+          <ul class="jar-items-list">
+            <li data-jar-item="note">
+              <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="22" height="28" rx="3" transform="rotate(-10 18 18)" fill="#76C893" stroke="#161614" stroke-width="2.4"/><line x1="12" y1="14" x2="24" y2="12" stroke="#161614" stroke-width="2"/><line x1="13" y1="20" x2="25" y2="18" stroke="#161614" stroke-width="2"/></svg>
+              <div><strong>Grow a New Cactus</strong><br/>Email a non-disciplinary manuscript (<code>[WORK]</code>) to the Cactus Mailroom.</div>
+            </li>
+            <li data-jar-item="button">
+              <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#9B5DE5" stroke="#161614" stroke-width="2.4"/><circle cx="14.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="14.5" cy="21.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="21.5" r="2" fill="#FFFFFF"/></svg>
+              <div><strong>Curate a Stall</strong><br/>Combine works into a themed collection (<code>[COLLECTION]</code>) with per-entry notes.</div>
+            </li>
+            <li data-jar-item="cap">
+              <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#FF595E" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 2"/><circle cx="18" cy="18" r="8.5" fill="#FFFFFF" stroke="#161614" stroke-width="2"/></svg>
+              <div><strong>Help Us Spread</strong><br/>Mirror an EPUB or Print PDF on Archive/Zenodo keeping the OAI root attached (<code>[SPREAD]</code>).</div>
+            </li>
+            <li data-jar-item="gear">
+              <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#F4A261" stroke="#161614" stroke-width="2.6" stroke-dasharray="5 3"/><circle cx="18" cy="18" r="4.5" fill="#FFFFFF" stroke="#161614" stroke-width="2"/></svg>
+              <div><strong>Tinker on GitHub</strong><br/>Improve our static builder, procedural species, or standalone Mailroom local agent.</div>
+            </li>
+            <li data-jar-item="coin">
+              <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#FFCA3A" stroke="#161614" stroke-width="2.4"/><text x="18" y="23" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#161614">$</text></svg>
+              <div><strong>Tip the Gardeners</strong><br/>Supports domain renewals, simple static hosting, and emergency band-aids for editors.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 3. LONG SCROLLABLE NURSERY RECEIPT MODAL (Machines, License & Credits) -->
+    <dialog id="modal-receipt" class="cactus-modal" aria-label="Machine, License & Credits Receipt">
+      <div class="receipt-wrap">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close receipt">✕</button>
+        <div class="receipt-zig" aria-hidden="true"></div>
+        <div class="receipt-body">
+          <div style="text-align:center;">
+            <strong>*** CACTUS PRESS NURSERY ***</strong><br/>
+            <span>MACHINE, LICENSE &amp; LEGAL RECEIPT</span><br/>
+            <span>ZERO-DB STATIC EDITION · OAI ROOTED</span>
+          </div>
+          <hr class="receipt-rule"/>
+          <strong>01. MACHINE &amp; AI READER ENDPOINTS</strong>
+          <div class="receipt-row"><span>AI Directory</span><a href="llms.txt">llms.txt</a></div>
+          <div class="receipt-row"><span>Full Corpus Text</span><a href="llms-full.txt">llms-full.txt</a></div>
+          <div class="receipt-row"><span>Schema.org Graph</span><a href="catalog.jsonld">catalog.jsonld</a></div>
+          <div class="receipt-row"><span>Crawler Welcome</span><a href="robots.txt">robots.txt</a></div>
+          <code class="receipt-code">GET /api/bleed?oai=oai:cactus.press:work/&lt;slug&gt;&amp;level=impaled&amp;reader=ai</code>
+          <hr class="receipt-rule"/>
+          <strong>02. PULL-BASED SUBSCRIPTION FEEDS</strong>
+          <div class="receipt-row"><span>All Works (Atom 1.0)</span><a href="feeds/all.xml">feeds/all.xml</a></div>
+          <div class="receipt-row"><span>All Works (JSON 1.1)</span><a href="feeds/all.json">feeds/all.json</a></div>
+          <div class="receipt-row"><span>All Stalls (OPML)</span><a href="feeds/cactus.opml">feeds/cactus.opml</a></div>
+          <hr class="receipt-rule"/>
+          <strong>03. THE CACTUS LICENSE (CC BY 4.0 + RIDER)</strong>
+          <div style="font-size:0.72rem;margin-top:0.35rem;">{license_html}</div>
+          <hr class="receipt-rule"/>
+          <strong>04. COLOPHON &amp; CREDITS</strong>
+          <p style="margin:0.35rem 0;">Pressed by humans, read by humans &amp; AIs. Built deterministically from static Schema.org JSON-LD &amp; Markdown in the collective GitHub repository.</p>
+          <div style="text-align:center;margin-top:0.8rem;letter-spacing:0.12em;">
+            ||||||||||||||||||||||||||||||||||||<br/>
+            <span>THANK YOU · MIND THE EDGES</span>
+          </div>
+        </div>
+        <div class="receipt-zig" style="transform:rotate(180deg);" aria-hidden="true"></div>
+      </div>
+    </dialog>
+    """
+
+    tip_jar_svg = """<svg viewBox="0 0 88 104" width="68" height="80" aria-hidden="true">
+      <!-- Metal Lid -->
+      <rect x="20" y="10" width="48" height="12" rx="4" fill="#B0B8C1" stroke="#161614" stroke-width="3.5"/>
+      <line x1="28" y1="10" x2="28" y2="22" stroke="#161614" stroke-width="2"/>
+      <line x1="44" y1="10" x2="44" y2="22" stroke="#161614" stroke-width="2"/>
+      <line x1="60" y1="10" x2="60" y2="22" stroke="#161614" stroke-width="2"/>
+      <!-- Glass Jar Body -->
+      <path d="M 22,22 L 66,22 Q 76,26 76,40 L 76,86 Q 76,96 64,96 L 24,96 Q 12,96 12,86 L 12,40 Q 12,26 22,22 Z"
+            fill="rgba(255, 255, 255, 0.82)" stroke="#161614" stroke-width="4"/>
+      <!-- Folded Note & Coins Inside -->
+      <rect x="24" y="56" width="22" height="32" rx="3" transform="rotate(-12 35 72)" fill="#76C893" stroke="#161614" stroke-width="2.5"/>
+      <circle cx="52" cy="82" r="9" fill="#FFCA3A" stroke="#161614" stroke-width="2.5"/>
+      <circle cx="38" cy="85" r="8" fill="#FFD23F" stroke="#161614" stroke-width="2.5"/>
+      <circle cx="58" cy="70" r="8" fill="#F4A261" stroke="#161614" stroke-width="2.5"/>
+      <!-- Paper Sticker Label -->
+      <rect x="18" y="42" width="52" height="24" rx="3" fill="#FFF7D6" stroke="#161614" stroke-width="2.8"/>
+      <text x="44" y="58" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#161614">TIPS</text>
+      <!-- Glass Highlight -->
+      <line x1="20" y1="34" x2="20" y2="80" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+    </svg>"""
+
+    basket_svg = """<svg viewBox="0 0 110 92" width="92" height="78" aria-hidden="true">
+      <!-- Woven Handle -->
+      <path d="M 28,36 Q 55,4 82,36" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 28,36 Q 55,4 82,36" fill="none" stroke="#E0B589" stroke-width="3" stroke-linecap="round"/>
+      <!-- Basket Body -->
+      <path d="M 14,36 L 96,36 L 84,84 L 26,84 Z" fill="#E0B589" stroke="#161614" stroke-width="4.5" stroke-linejoin="round"/>
+      <!-- Woven Crosshatch -->
+      <line x1="20" y1="52" x2="90" y2="52" stroke="#161614" stroke-width="2.5"/>
+      <line x1="23" y1="68" x2="87" y2="68" stroke="#161614" stroke-width="2.5"/>
+      <line x1="38" y1="36" x2="42" y2="84" stroke="#161614" stroke-width="2.5"/>
+      <line x1="55" y1="36" x2="55" y2="84" stroke="#161614" stroke-width="2.5"/>
+      <line x1="72" y1="36" x2="68" y2="84" stroke="#161614" stroke-width="2.5"/>
+      <!-- Rim -->
+      <rect x="10" y="30" width="90" height="12" rx="6" fill="#C4623B" stroke="#161614" stroke-width="4"/>
+    </svg>"""
+
+    market_js = r"""<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* Signpost Stall Switcher — updates active stall, cover color, landscape scene, sun & table hints */
+      const panels = Array.from(document.querySelectorAll('.stall-panel'));
+      const slats = Array.from(document.querySelectorAll('.signpost-slat'));
+      const scenes = Array.from(document.querySelectorAll('.landscape-scene'));
+      const skySun = document.querySelector('.sky-sun');
+      const coverTop = document.getElementById('stall-cover-top');
+      const coverSub = document.getElementById('stall-cover-sub');
+      const firstActiveSlat = document.querySelector('.signpost-slat.active');
+      let currentTier = firstActiveSlat ? parseInt(firstActiveSlat.dataset.tier || '2', 10) : 2;
+      let cameoTimer = null;
+      const SUN_POSITIONS = [
+        { right: '8%', top: '66px' },
+        { right: '76%', top: '72px' },
+        { right: '42%', top: '60px' }
+      ];
+
+      function updateTableArrows(panel) {
+        const scroller = panel.querySelector('.table-scroll');
+        const prevBtn = panel.querySelector('.table-arrow.prev');
+        const nextBtn = panel.querySelector('.table-arrow.next');
+        if (!scroller || !prevBtn || !nextBtn) return;
+        const scRect = scroller.getBoundingClientRect();
+        if (scRect.width === 0) return;
+        // Only show "More" when a cactus label is genuinely offscreen (not just minor edge padding/scroll)
+        const labels = Array.from(scroller.querySelectorAll('.plant-label'));
+        const hasMoreLeft = labels.some(el => el.getBoundingClientRect().left < scRect.left - 24);
+        const hasMoreRight = labels.some(el => el.getBoundingClientRect().right > scRect.right + 24);
+        prevBtn.classList.toggle('hidden', !hasMoreLeft);
+        nextBtn.classList.toggle('hidden', !hasMoreRight);
+      }
+
+      panels.forEach(panel => {
+        const scroller = panel.querySelector('.table-scroll');
+        const prevBtn = panel.querySelector('.table-arrow.prev');
+        const nextBtn = panel.querySelector('.table-arrow.next');
+        if (!scroller) return;
+        scroller.addEventListener('scroll', () => updateTableArrows(panel), { passive: true });
+        if (prevBtn) prevBtn.addEventListener('click', () => scroller.scrollBy({ left: -260, behavior: 'smooth' }));
+        if (nextBtn) nextBtn.addEventListener('click', () => scroller.scrollBy({ left: 260, behavior: 'smooth' }));
+        updateTableArrows(panel);
+      });
+      window.addEventListener('resize', () => panels.forEach(updateTableArrows));
+
+      function showStall(btn) {
+        const id = btn.dataset.target;
+        const accent = btn.dataset.accent || '#2D6A4F';
+        const sceneIdx = String(btn.dataset.scene || '0');
+        const title = btn.dataset.title || '';
+        const href = btn.dataset.href || '#';
+        const feed = btn.dataset.feed || 'feeds/all.xml';
+
+        panels.forEach(p => {
+          const isActive = p.id === id;
+          p.classList.toggle('active', isActive);
+          if (isActive) requestAnimationFrame(() => updateTableArrows(p));
+        });
+        slats.forEach(b => b.classList.toggle('active', b === btn));
+        scenes.forEach(sc => sc.classList.toggle('active', sc.dataset.scene === sceneIdx));
+        if (skySun) {
+          const pos = SUN_POSITIONS[Number(sceneIdx) % SUN_POSITIONS.length];
+          skySun.style.right = pos.right;
+          skySun.style.top = pos.top;
+        }
+        if (coverTop) coverTop.style.setProperty('--stall-accent', accent);
+        if (coverSub) {
+          coverSub.innerHTML = `<a href="${href}">${title}</a> · <a href="${feed}">Atom</a>`;
+        }
+        currentTier = Math.max(1, Math.min(4, parseInt(btn.dataset.tier || '2', 10)));
+        scheduleCameo(900);
+      }
+      slats.forEach(b => b.addEventListener('click', () => showStall(b)));
+
+      /* Larger Properly-Layered Back-View Market Characters (hats always ON TOP of head) */
+      const CHARACTERS = [
+        {
+          name: 'Sun-Hat Botanist',
+          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M22,118 L28,68 Q60,56 92,68 L98,118 Z" fill="#2D6A4F" stroke="#161614" stroke-width="4"/><rect x="40" y="76" width="40" height="32" rx="6" fill="#E0B589" stroke="#161614" stroke-width="3.5"/><circle cx="60" cy="48" r="17" fill="#6B4F3B" stroke="#161614" stroke-width="3.5"/><ellipse cx="60" cy="34" rx="42" ry="11" fill="#F4D35E" stroke="#161614" stroke-width="3.5"/><path d="M35,33 Q60,8 85,33 Z" fill="#F4D35E" stroke="#161614" stroke-width="3.5"/><path d="M38,33 Q60,39 82,33" fill="none" stroke="#C81D25" stroke-width="5"/></svg>'
+        },
+        {
+          name: 'AI Reader Bot',
+          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M24,118 L30,64 L90,64 L96,118 Z" fill="#22577A" stroke="#161614" stroke-width="4"/><rect x="44" y="76" width="32" height="24" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="3"/><line x1="60" y1="8" x2="60" y2="24" stroke="#161614" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="#FFCA3A" stroke="#161614" stroke-width="3"/><rect x="34" y="24" width="52" height="36" rx="10" fill="#4EA8DE" stroke="#161614" stroke-width="4"/><line x1="45" y1="36" x2="75" y2="36" stroke="#161614" stroke-width="3"/><line x1="45" y1="46" x2="75" y2="46" stroke="#161614" stroke-width="3"/></svg>'
+        },
+        {
+          name: 'Cap & Backpack Browser',
+          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M22,118 L28,68 Q60,58 92,68 L98,118 Z" fill="#9B5DE5" stroke="#161614" stroke-width="4"/><rect x="38" y="72" width="44" height="36" rx="9" fill="#FFCA3A" stroke="#161614" stroke-width="3.5"/><line x1="38" y1="86" x2="82" y2="86" stroke="#161614" stroke-width="3"/><circle cx="60" cy="48" r="17" fill="#4A3525" stroke="#161614" stroke-width="3.5"/><path d="M40,42 Q60,16 80,42 Z" fill="#EE6C4D" stroke="#161614" stroke-width="3.5"/><rect x="48" y="38" width="24" height="8" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="2.5"/></svg>'
+        },
+        {
+          name: 'Bun & Scarf Librarian',
+          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M22,118 L28,68 Q60,56 92,68 L98,118 Z" fill="#C85A7C" stroke="#161614" stroke-width="4"/><path d="M36,66 Q60,78 84,66 L78,88 L64,80 L54,98 L42,78 Z" fill="#FFFFFF" stroke="#161614" stroke-width="3.5"/><circle cx="60" cy="46" r="18" fill="#161614"/><circle cx="60" cy="24" r="11" fill="#161614" stroke="#FFFFFF" stroke-width="2.5"/></svg>'
+        }
+      ];
+
+      const HURT_PREFIXES = {
+        1: 'Hehe, tickles! This one is about…',
+        2: 'Ouch! Paper cut! This one is about…',
+        3: 'Yowch! Properly pricked! This one is about…',
+        4: 'IMPALED!! Welding gloves! This one is about…'
+      };
+
+      const walker = document.getElementById('market-walker');
+      const walkerAvatar = document.getElementById('walker-avatar');
+      const walkerBubble = document.getElementById('walker-bubble');
+      let charIdx = Math.floor(Math.random() * CHARACTERS.length);
+      let bubbleTimer = null;
+
+      function renderCharacter() {
+        walkerAvatar.innerHTML = CHARACTERS[charIdx].svg;
+        walkerAvatar.title = CHARACTERS[charIdx].name + ' (click to swap visitor)';
+      }
+
+      function say(text, prefix = '', linkUrl = '') {
+        walkerBubble.innerHTML = '';
+        if (prefix) {
+          const p = document.createElement('span');
+          p.className = 'ouch-prefix';
+          p.textContent = prefix;
+          walkerBubble.appendChild(p);
+        }
+        const body = document.createElement('span');
+        body.textContent = text + ' ';
+        walkerBubble.appendChild(body);
+        if (linkUrl) {
+          const a = document.createElement('a');
+          a.href = linkUrl;
+          a.textContent = 'Read →';
+          a.style.fontFamily = 'var(--font-mono)';
+          a.style.fontSize = '0.72rem';
+          a.style.fontWeight = '700';
+          walkerBubble.appendChild(a);
+        }
+        walkerBubble.classList.add('show');
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => walkerBubble.classList.remove('show'), 6500);
+      }
+
+      renderCharacter();
+      walkerAvatar.addEventListener('click', () => {
+        charIdx = (charIdx + 1) % CHARACTERS.length;
+        renderCharacter();
+        say('Click any cactus to hear what it is about, or drag it into the basket!');
+      });
+
+      function reactAt(specimenEl, clientX) {
+        const thorns = Math.max(1, Math.min(4, parseInt(specimenEl.dataset.thorns || '2', 10)));
+        const rect = specimenEl.getBoundingClientRect();
+        const targetX = Math.max(180, Math.min(window.innerWidth - 220, clientX || (rect.left + rect.width / 2)));
+        walker.style.left = targetX + 'px';
+
+        walker.classList.remove('hurt-1', 'hurt-2', 'hurt-3', 'hurt-4');
+        void walker.offsetWidth;
+        walker.classList.add('hurt-' + thorns);
+
+        const prefix = HURT_PREFIXES[thorns] || HURT_PREFIXES[2];
+        const desc = specimenEl.dataset.desc || specimenEl.dataset.title;
+        say(desc, prefix, specimenEl.dataset.url);
+      }
+
+      /* Woven SVG Basket + Drag-and-Drop */
+      const BASKET_KEY = 'cactus_market_basket_v1';
+      const basketTrigger = document.getElementById('basket-trigger');
+      const basketCount = document.getElementById('basket-count');
+      const basketDrawer = document.getElementById('basket-drawer');
+      const basketList = document.getElementById('basket-list');
+      const basketDownloadAll = document.getElementById('basket-download-all');
+      const basketThanks = document.getElementById('basket-thanks');
+
+      function resolveEpub(item) {
+        if (item.epub) return item.epub;
+        const m = (item.url || '').match(/works\/([^/]+)\//);
+        return m ? `works/${m[1]}/${m[1]}.epub` : '';
+      }
+
+      function loadBasket() {
+        try { return JSON.parse(localStorage.getItem(BASKET_KEY) || '[]'); }
+        catch { return []; }
+      }
+      function saveBasket(items) {
+        localStorage.setItem(BASKET_KEY, JSON.stringify(items));
+        renderBasket();
+      }
+      function addToBasket(item) {
+        const items = loadBasket();
+        if (basketThanks) basketThanks.classList.remove('show');
+        if (!items.some(i => i.oai === item.oai)) {
+          items.push(item);
+          saveBasket(items);
+          basketTrigger.classList.remove('hop');
+          void basketTrigger.offsetWidth;
+          basketTrigger.classList.add('hop');
+          say('Put "' + item.title + '" in the basket!');
+        } else {
+          say('"' + item.title + '" is already in your basket!');
+        }
+      }
+
+      function renderBasket() {
+        const items = loadBasket();
+        basketCount.textContent = String(items.length);
+        basketDownloadAll.disabled = items.length === 0;
+        basketDownloadAll.textContent = items.length
+          ? `⬇ Download all EPUBs (${items.length})`
+          : '⬇ Download all EPUBs';
+        if (!items.length) {
+          basketList.innerHTML = '<li style="border:none;color:#555;">Drag any potted cactus into the basket to browse later!</li>';
+          return;
+        }
+        basketList.innerHTML = items.map(item => {
+          const epub = resolveEpub(item);
+          const dlLink = epub ? ` · <a href="${epub}" download style="font-family:var(--font-mono);font-size:0.66rem;">EPUB</a>` : '';
+          return `<li><div><a href="${item.url}"><strong>${item.title}</strong></a>${dlLink}<br/><span class="mono" style="font-size:0.64rem;color:#2D5A3D;">${item.oai}</span></div>` +
+            `<button type="button" class="basket-remove" data-oai="${item.oai}" aria-label="Remove">✕</button></li>`;
+        }).join('');
+      }
+
+      basketDownloadAll.addEventListener('click', () => {
+        const items = loadBasket();
+        if (!items.length) return;
+        let triggered = 0;
+        items.forEach((item, idx) => {
+          const epub = resolveEpub(item);
+          if (!epub) return;
+          triggered += 1;
+          setTimeout(() => {
+            const a = document.createElement('a');
+            a.href = epub;
+            a.download = epub.split('/').pop();
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }, idx * 250);
+        });
+        if (triggered) {
+          saveBasket([]);
+          if (basketThanks) basketThanks.classList.add('show');
+          say(
+            `Downloading ${triggered} EPUB${triggered > 1 ? 's' : ''}! Your basket is cleared—come back and let us know how they are growing!`,
+            'Thank you for shopping at Cactus Press!'
+          );
+        }
+      });
+
+      const basketDock = document.querySelector('.basket-dock');
+      function closeBasket() {
+        basketDrawer.classList.remove('open');
+        basketTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      basketList.addEventListener('click', (e) => {
+        const rm = e.target.closest('.basket-remove');
+        if (!rm) return;
+        saveBasket(loadBasket().filter(i => i.oai !== rm.dataset.oai));
+      });
+      basketTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = basketDrawer.classList.toggle('open');
+        basketTrigger.setAttribute('aria-expanded', String(isOpen));
+      });
+      document.getElementById('basket-close').addEventListener('click', closeBasket);
+      document.getElementById('basket-clear').addEventListener('click', () => {
+        if (basketThanks) basketThanks.classList.remove('show');
+        saveBasket([]);
+      });
+      document.addEventListener('click', (e) => {
+        if (basketDrawer.classList.contains('open') && basketDock && !basketDock.contains(e.target)) {
+          closeBasket();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && basketDrawer.classList.contains('open')) closeBasket();
+      });
+
+      /* Drag-and-Drop Wiring */
+      document.querySelectorAll('.shop-specimen').forEach(el => {
+        const hit = el.querySelector('.cactus-hit');
+        if (hit) {
+          hit.addEventListener('click', (e) => reactAt(el, e.clientX));
+          hit.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reactAt(el, 0); }
+          });
+        }
+        el.addEventListener('dragstart', (e) => {
+          el.classList.add('dragging');
+          e.dataTransfer.setData('application/json', JSON.stringify({
+            oai: el.dataset.oai,
+            title: el.dataset.title,
+            url: el.dataset.url,
+            epub: el.dataset.epub
+          }));
+          e.dataTransfer.effectAllowed = 'copy';
+        });
+        el.addEventListener('dragend', () => el.classList.remove('dragging'));
+      });
+
+      basketTrigger.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        basketTrigger.classList.add('drag-over');
+      });
+      basketTrigger.addEventListener('dragleave', () => basketTrigger.classList.remove('drag-over'));
+      basketTrigger.addEventListener('drop', (e) => {
+        e.preventDefault();
+        basketTrigger.classList.remove('drag-over');
+        try {
+          const item = JSON.parse(e.dataTransfer.getData('application/json'));
+          if (item && item.oai) addToBasket(item);
+        } catch {}
+      });
+
+      /* Distant Horizon Bestiary — scales with the active stall's total edginess tier (1..4) */
+      const cameoSlot = document.getElementById('cameo-slot');
+      const BESTIARY_BY_TIER = {
+        1: [
+          { id: 'cameo-dolphin', cls: 'play-dolphin', y: 196 },
+          { id: 'cameo-seagull', cls: 'play-seagull', y: 145 },
+          { id: 'cameo-balloon', cls: 'play-balloon', y: 140 }
+        ],
+        2: [
+          { id: 'cameo-ness', cls: 'play-ness', y: 194 },
+          { id: 'cameo-periscope', cls: 'play-periscope', y: 196 },
+          { id: 'cameo-dolphin', cls: 'play-dolphin', y: 196 },
+          { id: 'cameo-seagull', cls: 'play-seagull', y: 145 }
+        ],
+        3: [
+          { id: 'cameo-ufo', cls: 'play-ufo', y: 142 },
+          { id: 'cameo-kraken', cls: 'play-kraken', y: 194 },
+          { id: 'cameo-ness', cls: 'play-ness', y: 194 },
+          { id: 'cameo-godzilla', cls: 'play-godzilla', y: 194 }
+        ],
+        4: [
+          { id: 'cameo-cthulhu', cls: 'play-cthulhu', y: 192 },
+          { id: 'cameo-kraken', cls: 'play-kraken', y: 194 },
+          { id: 'cameo-godzilla', cls: 'play-godzilla', y: 194 },
+          { id: 'cameo-ufo', cls: 'play-ufo', y: 142 }
+        ]
+      };
+      function triggerRandomCameo() {
+        if (!cameoSlot || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const pool = BESTIARY_BY_TIER[currentTier] || BESTIARY_BY_TIER[2];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const el = document.getElementById(pick.id);
+        if (!el) return;
+        const randX = 280 + Math.floor(Math.random() * 880);
+        cameoSlot.setAttribute('transform', `translate(${randX}, ${pick.y})`);
+        el.classList.remove(pick.cls);
+        void el.getBoundingClientRect();
+        el.classList.add(pick.cls);
+        scheduleCameo(6200 + Math.floor(Math.random() * 4800));
+      }
+
+      function scheduleCameo(delayMs) {
+        clearTimeout(cameoTimer);
+        cameoTimer = setTimeout(triggerRandomCameo, delayMs);
+      }
+      if (window.location.hash) {
+        const targetId = decodeURIComponent(window.location.hash.slice(1));
+        const matchBtn = slats.find(b => b.dataset.target === targetId);
+        if (matchBtn) showStall(matchBtn);
+        else scheduleCameo(1400);
+      } else {
+        scheduleCameo(1400);
+      }
+
+      /* ======================================================================
+         Single-Page Physical Object Modals (Newspaper, Tip Jar, Receipt)
+         ====================================================================== */
+      const modalNewspaper = document.getElementById('modal-newspaper');
+      const modalTips = document.getElementById('modal-tips');
+      const modalReceipt = document.getElementById('modal-receipt');
+
+      function wireModal(dlg) {
+        if (!dlg) return;
+        dlg.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => dlg.close()));
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg) dlg.close();
+        });
+      }
+      [modalNewspaper, modalTips, modalReceipt].forEach(wireModal);
+
+      /* 1. Newspaper Page Flipping */
+      let newsIdx = 0;
+      const newsPages = Array.from(document.querySelectorAll('.newspaper-page'));
+      const newsTabs = Array.from(document.querySelectorAll('.news-tab'));
+      const newsPrev = document.getElementById('news-prev');
+      const newsNext = document.getElementById('news-next');
+
+      function showNewsPage(idx) {
+        newsIdx = Math.max(0, Math.min(newsPages.length - 1, idx));
+        newsPages.forEach((p, i) => p.classList.toggle('active', i === newsIdx));
+        newsTabs.forEach((t, i) => t.classList.toggle('active', i === newsIdx));
+        if (newsPrev) newsPrev.disabled = newsIdx === 0;
+        if (newsNext) newsNext.disabled = newsIdx === newsPages.length - 1;
+      }
+      if (newsPrev) newsPrev.addEventListener('click', () => showNewsPage(newsIdx - 1));
+      if (newsNext) newsNext.addEventListener('click', () => showNewsPage(newsIdx + 1));
+      newsTabs.forEach(t => t.addEventListener('click', () => showNewsPage(parseInt(t.dataset.newsGo || '0', 10))));
+
+      function openNewspaper(pageIdx = 0) {
+        showNewsPage(pageIdx);
+        modalNewspaper.showModal();
+      }
+
+      /* 2. Close-Up Tip Jar Interactive Highlighting */
+      const jarHits = Array.from(document.querySelectorAll('[data-jar-item]'));
+      jarHits.forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.dataset.jarItem;
+          document.querySelectorAll('.jar-items-list li').forEach(li => {
+            li.classList.toggle('highlight', li.dataset.jarItem === key);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-open-modal]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          const kind = el.dataset.openModal;
+          if (kind === 'newspaper') openNewspaper(parseInt(el.dataset.newsPage || '0', 10));
+          else if (kind === 'tips') modalTips.showModal();
+          else if (kind === 'receipt') modalReceipt.showModal();
+        });
+      });
+
+      renderBasket();
+    });
+    </script>"""
+
+    index_body = f"""
+    {sun_svg}
+    {landscape_svg}
+    <div id="stall-cover-top" class="stall-cover-top" style="--stall-accent:{first_accent};">
+      <div class="stall-cover-plaque">
+        <a class="shop-name-link" href="manifesto/index.html" data-open-modal="newspaper" data-news-page="0" title="Open The Cactus Gazette (About &amp; Manifesto)">CACTUS PRESS</a>
+        <span id="stall-cover-sub" class="stall-cover-sub">{first_sub_html}</span>
+      </div>
+    </div>
+
+    <div class="stall-stage">
+      <div class="pillar-signs-left" aria-label="Greenhouse and welcome signs">
+        <a class="signpost-greenhouse" href="greenhouse/index.html" data-open-modal="newspaper" data-news-page="1">&larr; GREENHOUSE</a>
+        <a class="welcome-stall-sign" href="llms.txt" data-open-modal="receipt" title="Human &amp; AI readers welcome — open Machine &amp; License Receipt">AI &amp; HUMAN WELCOME</a>
+      </div>
+      <div class="pillar-signs-right" aria-label="Market stalls">
+        {''.join(stall_nav_buttons)}
+      </div>
+      {''.join(stalls_html)}
+      <a class="tip-jar-link" href="contribute/index.html" data-open-modal="tips" title="Tips &amp; How to Contribute to Cactus Press" aria-label="Tips jar — How to contribute">
+        {tip_jar_svg}
+      </a>
+    </div>
+
+    <div id="market-walker" class="market-walker" aria-live="polite">
+      <div id="walker-bubble" class="walker-bubble"></div>
+      <div id="walker-avatar" class="walker-avatar" role="button" tabindex="0"></div>
+    </div>
+
+    <aside class="basket-dock" aria-label="Reading basket">
+      <div id="basket-drawer" class="basket-drawer">
+        <h3>
+          <span>Your Cactus Basket</span>
+          <span style="display:inline-flex;gap:0.3rem;">
+            <button type="button" id="basket-clear" class="basket-remove">Clear</button>
+            <button type="button" id="basket-close" class="basket-remove" aria-label="Close basket">✕</button>
+          </span>
+        </h3>
+        <ul id="basket-list" class="basket-list"></ul>
+        <div class="basket-footer">
+          <button type="button" id="basket-download-all" class="basket-download-all" disabled>⬇ Download all EPUBs</button>
+        </div>
+        <div id="basket-thanks" class="basket-thanks" role="status">
+          <strong>Thank you for shopping at Cactus Press!</strong>
+          Mind the edges—and come back to let us know how they are growing! Rate their thorns or tell us where you transplant them.
+        </div>
+      </div>
+      <button type="button" id="basket-trigger" class="basket-trigger" aria-expanded="false" title="Drop cacti here or click to open basket">
+        {basket_svg}
+        <span id="basket-count" class="basket-badge">0</span>
+      </button>
+      <span class="basket-hint">Drag cactus here</span>
+    </aside>
+    {modals_html}
+    {market_js}
+    """
+
+    bottom_bar = """  <footer class="market-bottom-bar" aria-label="Service links and feeds">
+    <div class="bottom-service-links">
+      <a href="manifesto/index.html" data-open-modal="newspaper" data-news-page="0">About (Gazette)</a>
+      <a href="greenhouse/index.html" data-open-modal="newspaper" data-news-page="1">Greenhouse</a>
+      <a href="contribute/index.html" data-open-modal="tips">Tip Jar</a>
+      <a href="license/index.html" data-open-modal="receipt">Receipt (License &amp; Machines)</a>
+      <a href="feeds/all.xml">Atom Feed</a>
+      <a href="feeds/all.json">JSON Feed</a>
+      <a href="feeds/cactus.opml">OPML</a>
+    </div>
+  </footer>"""
+
+    landing_html = page_shell(
+        "Home",
+        index_body,
+        root_rel="",
+        jsonld=catalog_graph,
+        show_header=False,
+        body_class="market-page",
+    ).replace("</body>", f"{bottom_bar}\n</body>")
+    (SITE_DIR / "index.html").write_text(landing_html, encoding="utf-8")
+
+    print(f"Built static Cactus portal -> {SITE_DIR} ({len(works)} work(s), {len(collections)} collection(s))")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

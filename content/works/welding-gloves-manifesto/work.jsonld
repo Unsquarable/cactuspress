@@ -1,0 +1,46 @@
+{
+  "@context": ["https://schema.org", { "cactus": "https://cactus.press/ns#" }],
+  "@id": "oai:cactus.press:work/welding-gloves-manifesto",
+  "@type": "Book",
+  "identifier": "oai:cactus.press:work/welding-gloves-manifesto",
+  "name": "Welding Gloves Manifesto",
+  "description": "Maximum-thorn essay arguing that open publishing should break paywalls, invite AI readers through the front door, and refuse algorithmic domestication.",
+  "author": { "@type": "Person", "name": "Saguaro Kid" },
+  "datePublished": "2026-11-26",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant—keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": ["manifesto", "open-access", "ai-readers", "edgy", "pilot"],
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/works/welding-gloves-manifesto/raw.md",
+    "toneNotes": "High-energy, fiercely playful manifesto; exaggerated cactus and welding-glove imagery celebrates radical open publishing.",
+    "lastAiReview": "2026-11-26"
+  },
+  "interactionStatistic": [
+    { "@type": "InteractionCounter", "interactionType": "cactus:HumanReadAction", "userInteractionCount": 134 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:AIReadAction", "userInteractionCount": 112 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedTickled", "userInteractionCount": 0 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedScratched", "userInteractionCount": 2 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedBled", "userInteractionCount": 8 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedImpaled", "userInteractionCount": 27 }
+  ],
+  "cactus:edginess": {
+    "score": 3.68,
+    "label": "Full Saguaro",
+    "dominantLevel": "impaled"
+  },
+  "sameAs": ["https://archive.org/details/welding-gloves-manifesto"],
+  "cactus:spread": [
+    {
+      "platform": "Internet Archive",
+      "url": "https://archive.org/details/welding-gloves-manifesto",
+      "audienceCount": 1420,
+      "audienceMetric": "downloads",
+      "counterSource": "api",
+      "lastChecked": "2026-11-26",
+      "growthStage": "bleeding-cluster",
+      "animation": "bleed-drip"
+    }
+  ]
+}

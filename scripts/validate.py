@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Zero-dependency validator for Cactus static JSON-LD works and collections."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "cactus.config.json"
+WORKS_DIR = ROOT / "content" / "works"
+COLLECTIONS_DIR = ROOT / "content" / "collections"
+
+OAI_WORK_RE = re.compile(r"^oai:[a-z0-9.-]+:work/[a-z0-9-]+$")
+OAI_COLLECTION_RE = re.compile(r"^oai:[a-z0-9.-]+:collection/[a-z0-9-]+$")
+
+
+def load_json(path: Path) -> dict:
+    with path.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def validate() -> list[str]:
+    errors: list[str] = []
+
+    if not CONFIG_PATH.exists():
+        return [f"Missing config file: {CONFIG_PATH}"]
+
+    config = load_json(CONFIG_PATH)
+    oai_prefix = config["publisher"]["oaiPrefix"]
+    stage_to_anim = {
+        s["stage"]: s["animation"] for s in config.get("spreadGrowthStages", [])
+    }
+    valid_bleed_codes = {b["code"] for b in config.get("bleedScale", [])}
+
+    work_oais: set[str] = set()
+    all_oais: set[str] = set()
+
+    # Validate works
+    for work_dir in sorted(p for p in WORKS_DIR.iterdir() if p.is_dir()):
+        jsonld_path = work_dir / "work.jsonld"
+        manuscript_path = work_dir / "manuscript.md"
+
+        if not jsonld_path.exists():
+            errors.append(f"{work_dir.name}: missing work.jsonld")
+            continue
+        if not manuscript_path.exists():
+            errors.append(f"{work_dir.name}: missing manuscript.md")
+
+        work = load_json(jsonld_path)
+        oai = work.get("@id", "")
+
+        if not OAI_WORK_RE.match(oai):
+            errors.append(f"{jsonld_path}: invalid work OAI '@id': {oai!r}")
+        elif not oai.startswith(f"{oai_prefix}:work/"):
+            errors.append(
+                f"{jsonld_path}: OAI '@id' {oai!r} does not match config prefix {oai_prefix!r}"
+            )
+        elif oai != f"{oai_prefix}:work/{work_dir.name}":
+            errors.append(
+                f"{jsonld_path}: OAI slug does not match directory name {work_dir.name!r}"
+            )
+
+        if work.get("identifier") != oai:
+            errors.append(f"{jsonld_path}: 'identifier' must match '@id'")
+
+        if oai in all_oais:
+            errors.append(f"{jsonld_path}: duplicate OAI identifier {oai!r}")
+        all_oais.add(oai)
+        work_oais.add(oai)
+
+        for field in ("@context", "@type", "name", "description", "author", "datePublished", "license"):
+            if not work.get(field):
+                errors.append(f"{jsonld_path}: missing required field {field!r}")
+
+        ai_ready = work.get("cactus:aiReadiness")
+        if not isinstance(ai_ready, dict):
+            errors.append(f"{jsonld_path}: missing 'cactus:aiReadiness' object")
+        else:
+            for field in ("aiWelcome", "rawMarkdownUrl", "toneNotes"):
+                if field not in ai_ready:
+                    errors.append(f"{jsonld_path}: cactus:aiReadiness missing {field!r}")
+
+        edginess = work.get("cactus:edginess")
+        if edginess:
+            dom = edginess.get("dominantLevel")
+            if dom not in valid_bleed_codes:
+                errors.append(f"{jsonld_path}: invalid edginess dominantLevel {dom!r}")
+
+        for idx, spread in enumerate(work.get("cactus:spread", [])):
+            stage = spread.get("growthStage")
+            anim = spread.get("animation")
+            if stage not in stage_to_anim:
+                errors.append(f"{jsonld_path}: cactus:spread[{idx}] unknown growthStage {stage!r}")
+            elif anim != stage_to_anim[stage]:
+                errors.append(
+                    f"{jsonld_path}: cactus:spread[{idx}] animation {anim!r} does not match "
+                    f"growthStage {stage!r} (expected {stage_to_anim[stage]!r})"
+                )
+
+        seen_vignettes: set[str] = set()
+        for idx, vig in enumerate(work.get("cactus:vignettes", [])):
+            vid = vig.get("id", "")
+            if not re.match(r"^[a-z0-9-]+$", vid):
+                errors.append(f"{jsonld_path}: cactus:vignettes[{idx}] invalid id {vid!r}")
+            elif vid in seen_vignettes:
+                errors.append(f"{jsonld_path}: duplicate vignette id {vid!r}")
+            seen_vignettes.add(vid)
+            sentence = vig.get("sceneSentence", "")
+            if not sentence or len(sentence) > 160:
+                errors.append(
+                    f"{jsonld_path}: cactus:vignettes[{idx}] sceneSentence must be 1..160 chars"
+                )
+            if not vig.get("postText"):
+                errors.append(f"{jsonld_path}: cactus:vignettes[{idx}] missing postText")
+
+    # Validate collections
+    for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
+        jsonld_path = col_dir / "collection.jsonld"
+        if not jsonld_path.exists():
+            errors.append(f"{col_dir.name}: missing collection.jsonld")
+            continue
+
+        col = load_json(jsonld_path)
+        oai = col.get("@id", "")
+
+        if not OAI_COLLECTION_RE.match(oai):
+            errors.append(f"{jsonld_path}: invalid collection OAI '@id': {oai!r}")
+        elif oai != f"{oai_prefix}:collection/{col_dir.name}":
+            errors.append(
+                f"{jsonld_path}: OAI slug does not match directory name {col_dir.name!r}"
+            )
+
+        if col.get("identifier") != oai:
+            errors.append(f"{jsonld_path}: 'identifier' must match '@id'")
+
+        if oai in all_oais:
+            errors.append(f"{jsonld_path}: duplicate OAI identifier {oai!r}")
+        all_oais.add(oai)
+
+        for field in ("@context", "@type", "name", "about", "description", "keywords", "itemListElement"):
+            if not col.get(field):
+                errors.append(f"{jsonld_path}: missing required field {field!r}")
+
+        for idx, entry in enumerate(col.get("itemListElement", [])):
+            ref_oai = entry.get("item", {}).get("@id", "")
+            if ref_oai not in work_oais:
+                errors.append(
+                    f"{jsonld_path}: itemListElement[{idx}] references unknown work OAI {ref_oai!r}"
+                )
+            if not entry.get("description"):
+                errors.append(
+                    f"{jsonld_path}: itemListElement[{idx}] missing dedicated per-entry 'description'"
+                )
+
+    return errors
+
+
+def main() -> int:
+    errors = validate()
+    if errors:
+        print("Cactus validation FAILED:", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    work_count = sum(1 for p in WORKS_DIR.iterdir() if p.is_dir())
+    col_count = sum(1 for p in COLLECTIONS_DIR.iterdir() if p.is_dir())
+    print(f"Cactus validation PASSED ({work_count} work(s), {col_count} collection(s)).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

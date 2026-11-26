@@ -1,0 +1,46 @@
+{
+  "@context": ["https://schema.org", { "cactus": "https://cactus.press/ns#" }],
+  "@id": "oai:cactus.press:work/against-polite-departments",
+  "@type": "Book",
+  "identifier": "oai:cactus.press:work/against-polite-departments",
+  "name": "Against Polite Departments",
+  "description": "A sharp, witty polemic on how disciplinary silos sand down the sharpest questions—and why undisciplined pamphlets bite harder than committees.",
+  "author": { "@type": "Person", "name": "M. Prickle" },
+  "datePublished": "2026-11-26",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant—keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": ["non-disciplinary", "polemic", "institutions", "pilot"],
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/works/against-polite-departments/raw.md",
+    "toneNotes": "Satirical academic polemic; sharp, provocative, and affectionately mocking of bureaucratic jargon.",
+    "lastAiReview": "2026-11-26"
+  },
+  "interactionStatistic": [
+    { "@type": "InteractionCounter", "interactionType": "cactus:HumanReadAction", "userInteractionCount": 88 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:AIReadAction", "userInteractionCount": 64 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedTickled", "userInteractionCount": 1 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedScratched", "userInteractionCount": 4 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedBled", "userInteractionCount": 19 },
+    { "@type": "InteractionCounter", "interactionType": "cactus:BleedImpaled", "userInteractionCount": 5 }
+  ],
+  "cactus:edginess": {
+    "score": 2.97,
+    "label": "Properly Pricked",
+    "dominantLevel": "bled"
+  },
+  "sameAs": ["https://zenodo.org/records/000001"],
+  "cactus:spread": [
+    {
+      "platform": "Zenodo",
+      "url": "https://zenodo.org/records/000001",
+      "audienceCount": 410,
+      "audienceMetric": "downloads",
+      "counterSource": "api",
+      "lastChecked": "2026-11-26",
+      "growthStage": "flowering",
+      "animation": "bloom-pop"
+    }
+  ]
+}

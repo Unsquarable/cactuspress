@@ -1,0 +1,24 @@
+{
+  "cactusRepoPath": "/Users/apa224/Code/cactus",
+  "stateFile": "./mailroom-state.json",
+  "imap": {
+    "host": "imap.example.org",
+    "port": 993,
+    "username": "desk@cactus.press",
+    "passwordEnv": "CACTUS_MAIL_PASSWORD"
+  },
+  "smtp": {
+    "host": "smtp.example.org",
+    "port": 587,
+    "username": "desk@cactus.press",
+    "passwordEnv": "CACTUS_MAIL_PASSWORD"
+  },
+  "authorizedEditors": [
+    "editor@example.org"
+  ],
+  "reminders": {
+    "pokeAfterHours": 48,
+    "maxPokesPerPr": 2,
+    "weeklyDigestDay": "Monday"
+  }
+}

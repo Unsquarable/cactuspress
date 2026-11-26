@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cactus Collection (Schema.org JSON-LD)",
+  "type": "object",
+  "required": [
+    "@context",
+    "@id",
+    "@type",
+    "identifier",
+    "name",
+    "about",
+    "description",
+    "keywords",
+    "itemListElement"
+  ],
+  "properties": {
+    "@context": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array" },
+        { "type": "object" }
+      ]
+    },
+    "@id": {
+      "type": "string",
+      "pattern": "^oai:[a-z0-9.-]+:collection/[a-z0-9-]+$"
+    },
+    "@type": {
+      "type": "array",
+      "items": { "type": "string" },
+      "contains": { "const": "Collection" }
+    },
+    "identifier": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "about": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "keywords": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "itemListElement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["@type", "position", "item", "description"],
+        "properties": {
+          "@type": { "const": "ListItem" },
+          "position": { "type": "integer", "minimum": 1 },
+          "item": {
+            "type": "object",
+            "required": ["@id"],
+            "properties": {
+              "@id": {
+                "type": "string",
+                "pattern": "^oai:[a-z0-9.-]+:work/[a-z0-9-]+$"
+              }
+            }
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

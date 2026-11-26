@@ -1,0 +1,112 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactus.press/ns#"
+    }
+  ],
+  "@id": "oai:cactus.press:work/hello-thorns",
+  "@type": "Book",
+  "identifier": "oai:cactus.press:work/hello-thorns",
+  "name": "Hello, Thorns: A Field Guide to Prickly Publishing",
+  "description": "A short pilot pamphlet demonstrating how a non-disciplinary Cactus work lives as static JSON-LD, welcomes both human and AI readers, and spreads across platforms.",
+  "author": {
+    "@type": "Person",
+    "name": "The Cactus Collective"
+  },
+  "datePublished": "2026-11-26",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant—keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "publishing",
+    "non-disciplinary",
+    "ai-readers",
+    "pilot"
+  ],
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/works/hello-thorns/raw.md",
+    "toneNotes": "Playful, deadpan, and slightly corny; cactus and bleeding metaphors refer to intellectually provocative arguments, not literal injury.",
+    "lastAiReview": "2026-11-26"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 42
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 19
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 3
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 7
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 5
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 2
+    }
+  ],
+  "cactus:edginess": {
+    "score": 2.35,
+    "label": "Paper Cut",
+    "dominantLevel": "scratched"
+  },
+  "sameAs": [
+    "https://archive.org/details/hello-thorns-pilot",
+    "https://zenodo.org/records/000000"
+  ],
+  "cactus:spread": [
+    {
+      "platform": "Internet Archive",
+      "url": "https://archive.org/details/hello-thorns-pilot",
+      "audienceCount": 312,
+      "audienceMetric": "downloads",
+      "counterSource": "api",
+      "lastChecked": "2026-11-26",
+      "growthStage": "flowering",
+      "animation": "bloom-pop"
+    },
+    {
+      "platform": "Zenodo",
+      "url": "https://zenodo.org/records/000000",
+      "audienceCount": 68,
+      "audienceMetric": "views",
+      "counterSource": "api",
+      "lastChecked": "2026-11-26",
+      "growthStage": "pad",
+      "animation": "pad-pulse"
+    }
+  ],
+  "cactus:vignettes": [
+    {
+      "id": "gloves-on",
+      "sceneSentence": "A tiny pamphlet wearing leather gardening gloves because smooth publishing is boring.",
+      "postText": "We built Cactus for non-disciplinary ideas that are slightly awkward to hold—sharp enough to draw a bead of blood, funny enough to keep reading. Grab the pilot pamphlet (and tell us how hard it pricked you).",
+      "ctaLabel": "READ (MIND THE EDGES)",
+      "targetAnchor": "#sec-2"
+    },
+    {
+      "id": "ai-legit-reader",
+      "sceneSentence": "A robot and a librarian sharing the same prickly paperback without a single paywall in sight.",
+      "postText": "At Cactus, AI is a legitimate reader—counted right beside humans, welcomed with clean Markdown & JSON-LD, and accounted for in our editorial QA. Read our pilot field guide and inspect the raw machine edition.",
+      "ctaLabel": "READ HUMAN & AI EDITIONS",
+      "targetAnchor": "#sec-1"
+    }
+  ]
+}

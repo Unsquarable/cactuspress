@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "aspectRatio": "1:1",
+  "stylePrefix": "Vintage 1970s botanical woodcut and 2-color risograph ink illustration of",
+  "styleSuffix": "centered isolated emblem on a plain flat warm cream paper background (#F5F0E1), bold uneven black ink linework with crisp stipple shading, limited palette of ink black, deep desert sage green, and a single tiny crimson red accent, deadpan humorous surrealist editorial book-cover art, generous empty margin around the subject, flat 2D graphic print, hand-stamped zine texture, no text, no letters, no border frame.",
+  "negativePrompt": "text, letters, typography, words, watermark, signature, frame, border, photorealistic, 3D render, glossy, plastic, gradient background, lens flare, anime, neon, busy background, cluttered scene, soft airbrush, stock photo, mockup, book mockup",
+  "referenceBank": [],
+  "notes": "Populate referenceBank with paths to 3-5 approved cover-raw.png sketches once the first pilot covers are generated."
+}

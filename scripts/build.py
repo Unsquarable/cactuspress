@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""One-command build orchestrator for Cactus Press.
+
+Runs: validate -> ai_review -> make_cover -> make_vignettes -> build_books -> build_site
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+
+PIPELINE = [
+    ["validate.py"],
+    ["ai_review.py", "--all"],
+    ["make_cover.py", "--all"],
+    ["make_vignettes.py", "--all"],
+    ["build_books.py", "--all"],
+    ["build_site.py"],
+]
+
+
+def main() -> int:
+    for step in PIPELINE:
+        cmd = [sys.executable, str(SCRIPTS_DIR / step[0]), *step[1:]]
+        print(f"==> Running {' '.join(step)}")
+        result = subprocess.run(cmd)
+        if result.returncode != 0:
+            return result.returncode
+    print("\nCactus full build COMPLETE -> dist/site/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

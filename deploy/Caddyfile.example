@@ -1,0 +1,37 @@
+# Simple Webserver Config for Cactus Press (Caddy)
+# Serves static files from dist/site/ and proxies GET /api/bleed to bleed_api.py
+
+cactus.press {
+    root * /var/www/cactus/site
+    encode zstd gzip
+
+    # Reverse-proxy tiny GET + OAI micro-feedback collector
+    handle /api/bleed* {
+        reverse_proxy 127.0.0.1:8787
+    }
+
+    # Open Linked Data & AI-Ready headers
+    header *.jsonld {
+        Content-Type "application/ld+json; charset=utf-8"
+        Access-Control-Allow-Origin "*"
+    }
+    header /llms*.txt {
+        Content-Type "text/plain; charset=utf-8"
+        Access-Control-Allow-Origin "*"
+    }
+    header *.md {
+        Content-Type "text/markdown; charset=utf-8"
+        Access-Control-Allow-Origin "*"
+    }
+    header *.opml {
+        Content-Type "text/x-opml; charset=utf-8"
+    }
+
+    # Combined access log for `scripts/sync_stats.py` (Human + AI reader counting)
+    log {
+        output file /var/log/caddy/cactus-access.log
+        format console
+    }
+
+    file_server
+}
