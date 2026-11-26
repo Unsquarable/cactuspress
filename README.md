@@ -47,6 +47,9 @@ python3 scripts/cactus_cli.py add-spread --work my-prickly-essay --platform "Int
 # Full build (validate -> AI QA -> covers -> vignettes -> EPUB/Print -> static portal & feeds)
 python3 scripts/build.py
 
+# Build a drop-in webserver folder (dist/www/ + optional dist/cactus-www.zip)
+python3 scripts/package_web.py --zip
+
 # Run the tiny GET + OAI micro-feedback collector locally
 python3 scripts/bleed_api.py --port 8787
 
