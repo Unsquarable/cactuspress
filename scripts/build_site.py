@@ -449,15 +449,18 @@ body.market-page footer.site-footer {{
   flex-direction: column;
   position: relative;
   z-index: 2;
-  margin-bottom: -194px;
+  margin-bottom: -214px;
 }}
 .stall-panel.two-tier .upper-shelf-wrap {{
   display: flex;
 }}
 .upper-shelf-wrap .table-scroll {{
-  padding: 0 5.5rem 0 5.5rem;
-  gap: 3.4rem;
+  padding: 0 max(5.5rem, 10%) 0 max(5.5rem, 10%);
+  gap: 2.2rem;
   overflow-y: visible;
+}}
+.stall-panel.two-tier.even-split .upper-shelf-wrap .table-scroll {{
+  padding: 0 max(6.5rem, 18%) 0 max(6.5rem, 18%);
 }}
 .upper-shelf-wrap .shop-specimen {{
   flex: 0 0 144px;
@@ -493,7 +496,7 @@ body.market-page footer.site-footer {{
   z-index: 2;
 }}
 .upper-shelf-riser {{
-  height: 152px;
+  height: 174px;
   margin: 0 42px;
   background: repeating-linear-gradient(
     90deg,
@@ -509,7 +512,8 @@ body.market-page footer.site-footer {{
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .table-scroll {{
-  gap: 2.4rem;
+  padding: 0.4rem max(5.5rem, 7%) 0 max(5.5rem, 7%);
+  gap: 2rem;
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .shop-specimen,
@@ -535,22 +539,31 @@ body.market-page footer.site-footer {{
 /* Horizontal Table Browse Track with Left/Right Scroll Arrows */
 .table-browse-wrap {{
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   align-items: flex-end;
+  pointer-events: none;
 }}
 .table-scroll {{
   flex: 1 1 auto;
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-end;
-  justify-content: safe center;
-  gap: 1.35rem;
+  justify-content: space-evenly;
+  gap: 1.5rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.4rem 7.5rem 0 2rem;
+  padding: 0.4rem 5.5rem 0 5.5rem;
   scroll-behavior: smooth;
   scrollbar-width: thin;
+  pointer-events: none;
+}}
+.table-scroll .shop-specimen,
+.table-browse-wrap .table-arrow {{
+  pointer-events: auto;
+}}
+.table-scroll.is-overflowing {{
+  justify-content: flex-start;
 }}
 .table-arrow {{
   position: absolute;
@@ -578,11 +591,11 @@ body.market-page footer.site-footer {{
 .table-arrow.next {{ right: 10px; animation: hintRight 1.8s ease-in-out infinite; }}
 .table-arrow.hidden {{ display: none; }}
 
-/* Illustrated Glass Tip Jar sitting right on the Market Table */
+/* Illustrated Glass Tip Jar resting flush on the LEFT side of the Market Table */
 .tip-jar-link {{
   position: absolute;
-  right: 24px;
-  bottom: 128px;
+  left: 20px;
+  bottom: calc(100% - 4px);
   z-index: 6;
   display: inline-flex;
   flex-direction: column;
@@ -611,7 +624,7 @@ body.market-page footer.site-footer {{
 .market-table-body {{
   flex: 0 0 auto;
   position: relative;
-  z-index: 2;
+  z-index: 3;
 }}
 .table-surface {{
   height: 22px;
@@ -2396,6 +2409,32 @@ def main() -> int:
             f'</a></div>'
         )
 
+    tip_jar_svg = """<svg viewBox="0 0 88 104" width="68" height="80" aria-hidden="true">
+      <!-- Metal Lid -->
+      <rect x="20" y="10" width="48" height="12" rx="4" fill="#B0B8C1" stroke="#161614" stroke-width="3.5"/>
+      <line x1="28" y1="10" x2="28" y2="22" stroke="#161614" stroke-width="2"/>
+      <line x1="44" y1="10" x2="44" y2="22" stroke="#161614" stroke-width="2"/>
+      <line x1="60" y1="10" x2="60" y2="22" stroke="#161614" stroke-width="2"/>
+      <!-- Glass Jar Body -->
+      <path d="M 22,22 L 66,22 Q 76,26 76,40 L 76,86 Q 76,96 64,96 L 24,96 Q 12,96 12,86 L 12,40 Q 12,26 22,22 Z"
+            fill="rgba(255, 255, 255, 0.82)" stroke="#161614" stroke-width="4"/>
+      <!-- Folded Note & Coins Inside -->
+      <rect x="24" y="56" width="22" height="32" rx="3" transform="rotate(-12 35 72)" fill="#76C893" stroke="#161614" stroke-width="2.5"/>
+      <circle cx="52" cy="82" r="9" fill="#FFCA3A" stroke="#161614" stroke-width="2.5"/>
+      <circle cx="38" cy="85" r="8" fill="#FFD23F" stroke="#161614" stroke-width="2.5"/>
+      <circle cx="58" cy="70" r="8" fill="#F4A261" stroke="#161614" stroke-width="2.5"/>
+      <!-- Paper Sticker Label -->
+      <rect x="18" y="42" width="52" height="24" rx="3" fill="#FFF7D6" stroke="#161614" stroke-width="2.8"/>
+      <text x="44" y="58" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#161614">TIPS</text>
+      <!-- Glass Highlight -->
+      <line x1="20" y1="34" x2="20" y2="80" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+    </svg>"""
+    tip_jar_link_html = (
+        '<a class="tip-jar-link" href="contribute/index.html" data-open-modal="tips" '
+        'title="Tips &amp; How to Contribute to Cactus Press" aria-label="Tips jar — How to contribute">'
+        f'{tip_jar_svg}</a>'
+    )
+
     stalls_html = []
     stall_nav_buttons = []
     first_accent = "#2D6A4F"
@@ -2445,10 +2484,11 @@ def main() -> int:
                   <div class="table-scroll main-scroll">{''.join(items_html)}</div>
                   <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
                 </div>
-                <div class="market-table-body" aria-hidden="true">
-                  <div class="table-surface"></div>
-                  <div class="table-apron"></div>
-                  <div class="table-legs"></div>
+                <div class="market-table-body">
+                  {tip_jar_link_html}
+                  <div class="table-surface" aria-hidden="true"></div>
+                  <div class="table-apron" aria-hidden="true"></div>
+                  <div class="table-legs" aria-hidden="true"></div>
                 </div>
               </div>
             </section>"""
@@ -2482,10 +2522,11 @@ def main() -> int:
               <div class="table-scroll main-scroll">{all_pots}</div>
               <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
             </div>
-            <div class="market-table-body" aria-hidden="true">
-              <div class="table-surface"></div>
-              <div class="table-apron"></div>
-              <div class="table-legs"></div>
+            <div class="market-table-body">
+              {tip_jar_link_html}
+              <div class="table-surface" aria-hidden="true"></div>
+              <div class="table-apron" aria-hidden="true"></div>
+              <div class="table-legs" aria-hidden="true"></div>
             </div>
           </div>
         </section>"""
@@ -2517,10 +2558,11 @@ def main() -> int:
                   <div class="table-scroll main-scroll">{dom_pots}</div>
                   <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
                 </div>
-                <div class="market-table-body" aria-hidden="true">
-                  <div class="table-surface"></div>
-                  <div class="table-apron"></div>
-                  <div class="table-legs"></div>
+                <div class="market-table-body">
+                  {tip_jar_link_html}
+                  <div class="table-surface" aria-hidden="true"></div>
+                  <div class="table-apron" aria-hidden="true"></div>
+                  <div class="table-legs" aria-hidden="true"></div>
                 </div>
               </div>
             </section>"""
@@ -2826,27 +2868,6 @@ def main() -> int:
     </dialog>
     """
 
-    tip_jar_svg = """<svg viewBox="0 0 88 104" width="68" height="80" aria-hidden="true">
-      <!-- Metal Lid -->
-      <rect x="20" y="10" width="48" height="12" rx="4" fill="#B0B8C1" stroke="#161614" stroke-width="3.5"/>
-      <line x1="28" y1="10" x2="28" y2="22" stroke="#161614" stroke-width="2"/>
-      <line x1="44" y1="10" x2="44" y2="22" stroke="#161614" stroke-width="2"/>
-      <line x1="60" y1="10" x2="60" y2="22" stroke="#161614" stroke-width="2"/>
-      <!-- Glass Jar Body -->
-      <path d="M 22,22 L 66,22 Q 76,26 76,40 L 76,86 Q 76,96 64,96 L 24,96 Q 12,96 12,86 L 12,40 Q 12,26 22,22 Z"
-            fill="rgba(255, 255, 255, 0.82)" stroke="#161614" stroke-width="4"/>
-      <!-- Folded Note & Coins Inside -->
-      <rect x="24" y="56" width="22" height="32" rx="3" transform="rotate(-12 35 72)" fill="#76C893" stroke="#161614" stroke-width="2.5"/>
-      <circle cx="52" cy="82" r="9" fill="#FFCA3A" stroke="#161614" stroke-width="2.5"/>
-      <circle cx="38" cy="85" r="8" fill="#FFD23F" stroke="#161614" stroke-width="2.5"/>
-      <circle cx="58" cy="70" r="8" fill="#F4A261" stroke="#161614" stroke-width="2.5"/>
-      <!-- Paper Sticker Label -->
-      <rect x="18" y="42" width="52" height="24" rx="3" fill="#FFF7D6" stroke="#161614" stroke-width="2.8"/>
-      <text x="44" y="58" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#161614">TIPS</text>
-      <!-- Glass Highlight -->
-      <line x1="20" y1="34" x2="20" y2="80" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
-    </svg>"""
-
     basket_svg = """<svg viewBox="0 0 110 92" width="92" height="78" aria-hidden="true">
       <!-- Woven Handle -->
       <path d="M 28,36 Q 55,4 82,36" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/>
@@ -2892,16 +2913,28 @@ def main() -> int:
         ];
         allSpecs.forEach(el => mainScroll.appendChild(el));
 
-        // Use 2 connected stepped rows when screen height allows AND single row would crowd/overflow
-        const tallEnough = window.innerHeight >= 660;
-        const singleRowWidth = allSpecs.length * 235;
-        const useTwoTier = tallEnough && allSpecs.length >= 4 && singleRowWidth > (window.innerWidth - 180);
+        // Harmonious space-filling grid rule:
+        // Fit as many cacti cleanly in 1 row as usable table width allows;
+        // once a stall would crowd (or has 4+ items on a narrower viewport), split into
+        // 2 connected stepped rows with a stable pyramid/brick-stagger distribution.
+        const usableW = Math.max(320, (panel.clientWidth || window.innerWidth) - 160);
+        const maxFront = Math.max(2, Math.floor(usableW / 215));
+        const tallEnough = window.innerHeight >= 640;
+        const useTwoTier = tallEnough && allSpecs.length >= 4 && allSpecs.length > maxFront;
         panel.classList.toggle('two-tier', useTwoTier);
 
         if (useTwoTier) {
-          const upperCount = Math.floor(allSpecs.length / 2);
-          allSpecs.slice(0, upperCount).forEach(el => upperScroll.appendChild(el));
+          const backCount = Math.floor(allSpecs.length / 2);
+          const frontCount = allSpecs.length - backCount;
+          allSpecs.slice(0, backCount).forEach(el => upperScroll.appendChild(el));
+          panel.classList.toggle('even-split', backCount === frontCount);
+        } else {
+          panel.classList.remove('even-split');
         }
+
+        [mainScroll, upperScroll].forEach(sc => {
+          sc.classList.toggle('is-overflowing', sc.scrollWidth > sc.clientWidth + 6);
+        });
         updateTableArrows(panel);
       }
 
@@ -3344,9 +3377,6 @@ def main() -> int:
         {''.join(stall_nav_buttons)}
       </div>
       {''.join(stalls_html)}
-      <a class="tip-jar-link" href="contribute/index.html" data-open-modal="tips" title="Tips &amp; How to Contribute to Cactus Press" aria-label="Tips jar — How to contribute">
-        {tip_jar_svg}
-      </a>
     </div>
 
     <div id="market-walker" class="market-walker" aria-live="polite">
