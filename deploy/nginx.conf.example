@@ -3,7 +3,7 @@
 
 server {
     listen 80;
-    server_name cactus.press;
+    server_name cactuspress.eu;
 
     root /var/www/cactus/site;
     index index.html;

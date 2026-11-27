@@ -16,11 +16,25 @@ A **standalone local desktop agent** for Cactus Press that watches a dedicated e
    python3 agent.py --config mailroom.config.json --once
    ```
 
-## Supported Email Commands
+## Supported Email Commands & Notation
 
-See [../docs/MAILROOM_WORKFLOW.md](../docs/MAILROOM_WORKFLOW.md) for the complete Human-in-the-Loop protocol:
-- `[WORK] <Title>` — Scaffold new work + AI Readability QA + Draft PR
-- `[COLLECTION] <slug>` — Curate a stall with per-entry descriptions
-- `[SPREAD] <work-slug or OAI>` — Map external republication URLs & public audience counters into `cactus:spread`
-- `[SYNC]` — Pull Bleed Scale feedback & Human+AI access log stats into a Draft PR
-- `APPROVE #<pr>` / `SKIP #<pr>` — Human editor sign-off gate
+Cactus Press (`cactuspress.eu`) has **no native web forms**: the static portal triggers prefilled `mailto:design@unsquarable.com` emails via `scripts/mail_templates.py` using the exact notation parsed by `agent.py`.
+
+See [../docs/MAILROOM_EMAIL_TEMPLATES.md](../docs/MAILROOM_EMAIL_TEMPLATES.md) (wire grammar, field specs, and JSON-LD targets) and [../docs/MAILROOM_WORKFLOW.md](../docs/MAILROOM_WORKFLOW.md) (Human-in-the-Loop protocol):
+
+| Command | Purpose | Repo Target |
+| :--- | :--- | :--- |
+| `[WORK] <Title>` | Scaffold new work + AI Readability QA + Draft PR | `content/works/<slug>/` |
+| `[COLLECTION] <Stall>` | Curate a stall with per-entry descriptions | `content/collections/<slug>/` |
+| `[SPREAD] <OAI>` | Map external republication URLs & public audience counters | `cactus:spread` in `work.jsonld` |
+| `[BLEED] <OAI>` | Record a Bleed Scale rating (`tickled\|scratched\|bled\|impaled`) | `interactionStatistic` & `cactus:edginess` |
+| `[ACCIDENT] <OAI>` | Record an *Observation in the Wild* rejection / injury | `cactus:wildObservations` |
+| `[DOMESTICATED] <OAI>` | Mark a work Sold Out / acquired by a conventional publisher | `cactus:domesticated` (Polaroid stall) |
+| `[NOTE] <Topic>` | General note or tip to the gardeners | Weekly Editor Digest |
+| `[SYNC]` | Sync webserver Human+AI access log stats into a Draft PR | `interactionStatistic` |
+| `APPROVE #<pr>` / `EDIT #<pr>` / `SKIP #<pr>` | Allowlisted human editor sign-off gate | GitHub Draft PR merge/amend/close |
+
+### Developer Notes for Extending `agent.py`
+- **Divider lines** (`--- ... ---`) are ignored; `Key: Value` lines populate `ParsedCommand.fields` (lowercase keys).
+- **Two-tier trust:** Accept `[WORK]`, `[COLLECTION]`, `[SPREAD]`, `[BLEED]`, `[ACCIDENT]`, `[DOMESTICATED]`, `[NOTE]` from any sender into Draft PRs / digests, but require an **allowlisted editor sender** for `[SYNC]` and `APPROVE`/`EDIT`/`SKIP`.
+- Keep `agent.py`'s `CMD_RE` in sync with `scripts/mail_templates.py` (tested round-trip against all 7 templates).

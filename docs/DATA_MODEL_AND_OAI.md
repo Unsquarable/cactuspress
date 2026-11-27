@@ -13,9 +13,9 @@ oai:<domain>:<entity-type>/<slug>
 ```
 
 Examples (configured in `cactus.config.json`):
-- Work: `oai:cactus.press:work/hello-thorns`
-- Collection: `oai:cactus.press:collection/first-prick`
-- Section anchor (for exact human & AI citations): `oai:cactus.press:work/hello-thorns#sec-2`
+- Work: `oai:cactuspress.eu:work/hello-thorns`
+- Collection: `oai:cactuspress.eu:collection/first-prick`
+- Section anchor (for exact human & AI citations): `oai:cactuspress.eu:work/hello-thorns#sec-2`
 
 ### Resolution & Syndication
 - Every static portal build creates a resolver URL at `/oai/work/<slug>/` and `/oai/collection/<slug>/` (plus machine-readable `.jsonld`).
@@ -26,8 +26,8 @@ Examples (configured in `cactus.config.json`):
 ## 2. Schema.org JSON-LD Structure
 
 ### Works (`content/works/<slug>/work.jsonld`)
-Uses `@context` combining `https://schema.org` with a small `cactus` namespace (`https://cactus.press/ns#`) for Cactus-specific extensions:
-- `@id`: Canonical OAI identifier (`oai:cactus.press:work/<slug>`)
+Uses `@context` combining `https://schema.org` with a small `cactus` namespace (`https://cactuspress.eu/ns#`) for Cactus-specific extensions:
+- `@id`: Canonical OAI identifier (`oai:cactuspress.eu:work/<slug>`)
 - `@type`: `Book` | `CreativeWork` | `Article` | `VisualArtwork`
 - `identifier`: OAI identifier (`PropertyValue` or string)
 - `license`: Canonical Creative Commons URL (e.g., `https://creativecommons.org/licenses/by/4.0/`)
@@ -58,12 +58,12 @@ Uses `@context` combining `https://schema.org` with a small `cactus` namespace (
   ```
 
 ### Collections (`content/collections/<slug>/collection.jsonld`)
-- `@id`: `oai:cactus.press:collection/<slug>`
+- `@id`: `oai:cactuspress.eu:collection/<slug>`
 - `@type`: `["Collection", "ItemList"]`
 - `name`, `description` (editorial intro), `about` (theme), `keywords` (tags)
 - `itemListElement`: Ordered array of `ListItem` objects where:
   - `position`: 1-based integer
-  - `item`: `{ "@id": "oai:cactus.press:work/<slug>" }`
+  - `item`: `{ "@id": "oai:cactuspress.eu:work/<slug>" }`
   - `description`: **Dedicated curatorial description for this work inside this specific collection**
 
 ---

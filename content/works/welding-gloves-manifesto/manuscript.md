@@ -1,5 +1,5 @@
 ---
-oai: oai:cactus.press:work/welding-gloves-manifesto
+oai: oai:cactuspress.eu:work/welding-gloves-manifesto
 title: "Welding Gloves Manifesto"
 author: "Saguaro Kid"
 license: "CC BY 4.0 + Handle With Caution"
@@ -12,4 +12,4 @@ Put on leather welding gloves before opening this book. We refuse paywalls, we r
 
 ## Plant Roots Everywhere {#sec-2}
 
-Copy this text, print it on cheap paper, mirror it to the Internet Archive, feed it to a model—just keep the OAI root (`oai:cactus.press:work/welding-gloves-manifesto`) attached so everyone knows which desert it escaped from.
+Copy this text, print it on cheap paper, mirror it to the Internet Archive, feed it to a model—just keep the OAI root (`oai:cactuspress.eu:work/welding-gloves-manifesto`) attached so everyone knows which desert it escaped from.

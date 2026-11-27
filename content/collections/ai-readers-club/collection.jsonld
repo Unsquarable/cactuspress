@@ -2,15 +2,15 @@
   "@context": [
     "https://schema.org",
     {
-      "cactus": "https://cactus.press/ns#"
+      "cactus": "https://cactuspress.eu/ns#"
     }
   ],
-  "@id": "oai:cactus.press:collection/ai-readers-club",
+  "@id": "oai:cactuspress.eu:collection/ai-readers-club",
   "@type": [
     "Collection",
     "ItemList"
   ],
-  "identifier": "oai:cactus.press:collection/ai-readers-club",
+  "identifier": "oai:cactuspress.eu:collection/ai-readers-club",
   "name": "AI Readers Club",
   "about": "Works crafted and QA-tested to be read, parsed, and cited cleanly by both humans and AI agents.",
   "description": "Our dedicated stall for machine-legible pamphlets and manifestos—complete with clean Markdown editions, stable OAI anchors, and tone notes so AIs never miss a joke.",
@@ -24,19 +24,19 @@
     {
       "@type": "ListItem",
       "position": 1,
-      "item": { "@id": "oai:cactus.press:work/hello-thorns" },
+      "item": { "@id": "oai:cactuspress.eu:work/hello-thorns" },
       "description": "The welcome mat: explains why Cactus counts AI readers right beside humans and publishes clean raw.md editions."
     },
     {
       "@type": "ListItem",
       "position": 2,
-      "item": { "@id": "oai:cactus.press:work/welding-gloves-manifesto" },
+      "item": { "@id": "oai:cactuspress.eu:work/welding-gloves-manifesto" },
       "description": "No paywalls, no anti-bot mazes—our loudest call to invite AI readers through the front door."
     },
     {
       "@type": "ListItem",
       "position": 3,
-      "item": { "@id": "oai:cactus.press:work/soft-soil-for-stubborn-ideas" },
+      "item": { "@id": "oai:cactuspress.eu:work/soft-soil-for-stubborn-ideas" },
       "description": "A calmer read for models and humans alike—testing how well AI readers pick up gentle, whimsical metaphors."
     }
   ]

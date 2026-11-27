@@ -1,8 +1,8 @@
 {
-  "@context": ["https://schema.org", { "cactus": "https://cactus.press/ns#" }],
-  "@id": "oai:cactus.press:work/tamed-succulent-notes",
+  "@context": ["https://schema.org", { "cactus": "https://cactuspress.eu/ns#" }],
+  "@id": "oai:cactuspress.eu:work/tamed-succulent-notes",
   "@type": "Book",
-  "identifier": "oai:cactus.press:work/tamed-succulent-notes",
+  "identifier": "oai:cactuspress.eu:work/tamed-succulent-notes",
   "name": "Notes on an Obedient Succulent",
   "description": "Once a wild, unruly non-disciplinary pamphlet—tragically accepted by a proper academic conglomerate, de-thorned, and potted behind a paywall.",
   "author": { "@type": "Person", "name": "Dr. Ficus Sellout" },

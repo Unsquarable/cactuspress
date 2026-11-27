@@ -1,11 +1,13 @@
 {
   "publisher": {
-    "name": "Cactus",
+    "name": "Cactus Press",
     "tagline": "Bespoke, human-driven publishing for non-disciplinary works — hard to touch, makes you bleed, yet funny and corny.",
-    "domain": "cactus.press",
-    "baseUrl": "https://cactus.press",
-    "oaiPrefix": "oai:cactus.press",
-    "namespace": "https://cactus.press/ns#",
+    "domain": "cactuspress.eu",
+    "baseUrl": "https://cactuspress.eu",
+    "oaiPrefix": "oai:cactuspress.eu",
+    "namespace": "https://cactuspress.eu/ns#",
+    "repo": "https://github.com/Unsquarable/cactuspress",
+    "contact": "design@unsquarable.com",
     "aiReadersWelcome": true
   },
   "license": {

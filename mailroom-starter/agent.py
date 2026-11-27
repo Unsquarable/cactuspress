@@ -15,7 +15,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
-CMD_RE = re.compile(r"^\s*(?:re:\s*)?\[(WORK|COLLECTION|SPREAD|SYNC)\]\s*(.+?)\s*$", re.IGNORECASE)
+CMD_RE = re.compile(
+    r"^\s*(?:re:\s*)?\[(WORK|COLLECTION|SPREAD|BLEED|ACCIDENT|DOMESTICATED|NOTE|SYNC)\]\s*(.+?)\s*$",
+    re.IGNORECASE,
+)
 REPLY_RE = re.compile(r"^\s*(APPROVE|SKIP|EDIT)\s+#(\d+)(.*)$", re.IGNORECASE)
 URL_LINE_RE = re.compile(r"(https?://\S+)(?:\s*\((?:audience:\s*)?~?(\d+)\s*([a-zA-Z]+)?\))?", re.IGNORECASE)
 
@@ -67,7 +70,7 @@ def parse_email(subject: str, body: str) -> ParsedCommand | None:
 
     for raw_line in body.splitlines():
         line = raw_line.strip()
-        if not line:
+        if not line or line.startswith("---"):
             continue
         m_url = URL_LINE_RE.search(line)
         if kind == "SPREAD" and m_url:
@@ -104,7 +107,7 @@ def format_reminder_email(pr_number: int, title: str, hours_waiting: int) -> tup
 
 
 def demo_parse() -> int:
-    sample_subject = "[SPREAD] oai:cactus.press:work/hello-thorns"
+    sample_subject = "[SPREAD] oai:cactuspress.eu:work/hello-thorns"
     sample_body = """
     https://archive.org/details/hello-thorns-pilot (audience: ~312 downloads)
     https://zenodo.org/records/000000

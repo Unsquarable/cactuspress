@@ -2,7 +2,7 @@
 """Tiny zero-dependency GET + OAI micro-feedback collector for Cactus Press.
 
 Designed to run behind Nginx/Caddy on a simple webserver alongside the static portal:
-  GET /api/bleed?oai=oai:cactus.press:work/hello-thorns&level=impaled&reader=human&msg=...
+  GET /api/bleed?oai=oai:cactuspress.eu:work/hello-thorns&level=impaled&reader=human&msg=...
 
 Appends validated events to an append-only JSONL log (`data/bleed-events.jsonl`) so
 editors (or the standalone Mailroom agent) can sync them into static `work.jsonld`.

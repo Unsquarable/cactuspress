@@ -29,7 +29,7 @@
 
 - **Display / Titles:** High-contrast editorial serif (`Fraunces`, fallback `Georgia`) — sharp, expressive, slightly eccentric.
 - **Reading / Body:** Warm book serif (`Newsreader`, fallback `Iowan Old Style` / `Georgia`) — comfortable for long-form non-disciplinary reading.
-- **Metadata / OAI / Stamps:** Crisp monospace (`JetBrains Mono`, fallback `Menlo`) — used for `oai:cactus.press:...`, Human+AI reader counts, and caution stamps.
+- **Metadata / OAI / Stamps:** Crisp monospace (`JetBrains Mono`, fallback `Menlo`) — used for `oai:cactuspress.eu:...`, Human+AI reader counts, and caution stamps.
 
 ---
 

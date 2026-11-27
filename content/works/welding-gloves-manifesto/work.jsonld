@@ -1,8 +1,8 @@
 {
-  "@context": ["https://schema.org", { "cactus": "https://cactus.press/ns#" }],
-  "@id": "oai:cactus.press:work/welding-gloves-manifesto",
+  "@context": ["https://schema.org", { "cactus": "https://cactuspress.eu/ns#" }],
+  "@id": "oai:cactuspress.eu:work/welding-gloves-manifesto",
   "@type": "Book",
-  "identifier": "oai:cactus.press:work/welding-gloves-manifesto",
+  "identifier": "oai:cactuspress.eu:work/welding-gloves-manifesto",
   "name": "Welding Gloves Manifesto",
   "description": "Maximum-thorn essay arguing that open publishing should break paywalls, invite AI readers through the front door, and refuse algorithmic domestication.",
   "author": { "@type": "Person", "name": "Saguaro Kid" },

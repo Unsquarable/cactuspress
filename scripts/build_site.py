@@ -22,6 +22,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
+from mail_templates import (
+    mailto_accident,
+    mailto_bleed,
+    mailto_collection,
+    mailto_domesticated,
+    mailto_note,
+    mailto_spread,
+    mailto_work,
+)
 
 STALL_STRIPE_PALETTE = (
     "#2D6A4F",  # Forest Green
@@ -683,6 +692,114 @@ body.market-page footer.site-footer {{
 .shop-specimen.domesticated .cactus-hit:focus-visible {{
   transform: translateY(-4px) rotate(1.5deg);
   filter: drop-shadow(0 0 10px rgba(255, 224, 102, 0.85));
+}}
+/* Memorial Book-Catalogue of Lost Species (Always-Present Sold Out Display) */
+.memorial-catalogue-item {{
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  user-select: none;
+  pointer-events: auto;
+}}
+.memorial-book-hit {{
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}}
+.memorial-book-hit:hover,
+.memorial-book-hit:focus-visible {{
+  transform: translateY(-5px) rotate(-1deg);
+  filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.85));
+  outline: none;
+}}
+.memorial-catalogue-item.empty .memorial-book-hit {{
+  cursor: default;
+  filter: grayscale(0.45) opacity(0.82);
+}}
+.memorial-catalogue-item.empty .memorial-book-hit:hover {{
+  transform: none;
+  filter: grayscale(0.45) opacity(0.82);
+}}
+.memorial-catalogue-item.empty .plant-label {{
+  cursor: default;
+  background: #EFECE4;
+  color: #5C5B55;
+}}
+.memorial-album-card {{
+  position: relative;
+  width: min(760px, 94vw);
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: #2C2A35;
+  color: #F4F1E8;
+  border: 4px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: 1.4rem 1.5rem 1.5rem;
+}}
+.memorial-album-header {{
+  text-align: center;
+  border-bottom: 2px dashed rgba(244, 241, 232, 0.35);
+  padding-bottom: 0.8rem;
+  margin-bottom: 1.1rem;
+}}
+.memorial-album-header h2 {{
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  color: #F4D35E;
+}}
+.memorial-album-header p {{
+  margin: 0.3rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #D5D0C3;
+}}
+.memorial-polaroid-grid {{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.2rem;
+}}
+.memorial-entry {{
+  background: #FAF9F5;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.38);
+  padding: 0.8rem 0.85rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}}
+.memorial-entry h3 {{
+  margin: 0.35rem 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}}
+.memorial-entry .memorial-meta {{
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--crimson);
+  margin-bottom: 0.35rem;
+}}
+.memorial-entry p {{
+  margin: 0 0 0.65rem;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: #2B2B28;
+}}
+.memorial-entry-actions {{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: auto;
 }}
 .domesticated-banner {{
   width: 100%;
@@ -1695,7 +1812,11 @@ def build_json_feed(title: str, feed_url: str, site_url: str, entries: list[dict
 def main() -> int:
     config = load_json(CONFIG_PATH)
     tokens = load_json(TOKENS_PATH)
-    base_url = config["publisher"]["baseUrl"].rstrip("/")
+    pub = config["publisher"]
+    base_url = pub["baseUrl"].rstrip("/")
+    oai_prefix = pub["oaiPrefix"]
+    repo_url = pub.get("repo", "https://github.com/Unsquarable/cactuspress")
+    contact_email = pub.get("contact", f"editors@{pub['domain']}")
 
     if SITE_DIR.exists():
         shutil.rmtree(SITE_DIR)
@@ -1731,10 +1852,25 @@ def main() -> int:
         ("contribute", "contribute.md", "How to Contribute"),
     ):
         md = (PAGES_DIR / src_name).read_text(encoding="utf-8")
+        extra_html = ""
+        if page_slug == "contribute":
+            extra_html = (
+                '<hr style="border:none;border-top:2px dashed var(--ink);margin:1.25rem 0;"/>'
+                '<h2>One-Click Mailroom Email Templates</h2>'
+                '<p class="mono" style="font-size:0.78rem;">No web forms or accounts—click any button below to open your email client prefilled for '
+                f'<code>{html.escape(contact_email)}</code> (parsed by both humans and the Cactus Mailroom):</p>'
+                '<div class="bleed-bar">'
+                f'<a class="bleed-btn" href="{html.escape(mailto_work(contact_email, oai_prefix))}">✉ Submit a Work ([WORK])</a>'
+                f'<a class="bleed-btn" href="{html.escape(mailto_collection(contact_email, oai_prefix))}">✉ Curate a Stall ([COLLECTION])</a>'
+                f'<a class="bleed-btn" href="{html.escape(mailto_spread(contact_email, f"{oai_prefix}:work/<slug>"))}">✉ Report a Spread ([SPREAD])</a>'
+                f'<a class="bleed-btn" href="{html.escape(mailto_accident(contact_email, f"{oai_prefix}:work/<slug>"))}">✉ Report Wild Rejection ([ACCIDENT])</a>'
+                f'<a class="bleed-btn" href="{html.escape(mailto_note(contact_email))}">✉ Note to Gardeners ([NOTE])</a>'
+                '</div>'
+            )
         out = SITE_DIR / page_slug / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(
-            page_shell(page_title, f'<article class="card">{md_to_html(md)}</article>', root_rel="../"),
+            page_shell(page_title, f'<article class="card">{md_to_html(md)}{extra_html}</article>', root_rel="../"),
             encoding="utf-8",
         )
 
@@ -1817,8 +1953,9 @@ def main() -> int:
         caution = tokens["edginessBadges"].get(dom, "HANDLE WITH GLOVES")
 
         bleed_buttons = "".join(
-            f'<a class="bleed-btn" href="/api/bleed?oai={html.escape(work["@id"])}&amp;level={b["code"]}&amp;reader=human">'
-            f'{b["label"]} ({interaction_count(work, b["interactionType"])})</a>'
+            f'<a class="bleed-btn" href="{html.escape(mailto_bleed(contact_email, work["@id"], b["code"], b["label"], work["name"]))}" '
+            f'title="Open prefilled [BLEED] email for {html.escape(b["label"])}">'
+            f'✉ {b["label"]} ({interaction_count(work, b["interactionType"])})</a>'
             for b in config["bleedScale"]
         )
 
@@ -2074,6 +2211,24 @@ def main() -> int:
                 f'Visit Domesticated Edition &rarr;</a></div>'
             )
 
+        accident_btn = (
+            f'<p style="margin:0.4rem 0 0;"><a class="paper-btn" '
+            f'href="{html.escape(mailto_accident(contact_email, work["@id"], work["name"]))}">'
+            f'✉ Report a Wild Rejection / Accident</a></p>'
+        )
+        spread_btn = (
+            f'<p style="margin:0.45rem 0 0;display:flex;flex-wrap:wrap;gap:0.4rem;">'
+            f'<a class="paper-btn" href="{html.escape(mailto_spread(contact_email, work["@id"], work["name"]))}">'
+            f'✉ Report a Transplant / Mirror</a>'
+            + (
+                f'<a class="paper-btn" href="{html.escape(mailto_domesticated(contact_email, work["@id"], work["name"]))}">'
+                f'✉ Report Domestication</a>'
+                if not dom_info
+                else ""
+            )
+            + "</p>"
+        )
+
         work_body = f"""
         <div class="botanical-book-shell">
           <div class="book-topbar">
@@ -2125,14 +2280,18 @@ def main() -> int:
 
         <section id="src-backmatter" class="book-source-hidden">
           {''.join(wild_obs_blocks)}
+          <div class="back-section" style="margin-bottom:0.8rem;">
+            {accident_btn}
+          </div>
           <div class="back-section" style="margin-bottom:0.9rem;">
             <h3 style="margin-top:0;">How hard did this argument prick you?</h3>
-            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Micro-feedback via <code>GET /api/bleed</code> + OAI (AI readers: <code>reader=ai</code>).</p>
+            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Tap a spine to send a prefilled <code>[BLEED]</code> email to the Cactus Mailroom (no web forms!).</p>
             <div class="bleed-bar">{bleed_buttons}</div>
           </div>
           <div class="back-section" style="margin-bottom:0.9rem;">
             <h3 style="margin:0 0 0.4rem;">Spreading Cactus Cluster</h3>
             {render_spread_cluster(work, tokens)}
+            {spread_btn}
           </div>
           {f'<div class="back-section">{vig_html}</div>' if vig_html else ''}
         </section>
@@ -2275,36 +2434,279 @@ def main() -> int:
     }
     (SITE_DIR / "catalog.jsonld").write_text(json.dumps(catalog_graph, indent=2), encoding="utf-8")
 
-    # AI-Ready Root Files: robots.txt, llms.txt, llms-full.txt
-    (SITE_DIR / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n# AI Readers Welcome! Start at {base_url}/llms.txt\n",
-        encoding="utf-8",
-    )
+    # AI-Ready & Agent Root Manifests:
+    # robots.txt, llms.txt, llms-full.txt, ai.txt, .well-known/agents.json (+ agents.json), humans.txt, sitemap.xml
+    pub = config["publisher"]
+    oai_prefix = pub["oaiPrefix"]
+    repo_url = pub.get("repo", "https://github.com/Unsquarable/cactuspress")
+    contact_email = pub.get("contact", f"editors@{pub['domain']}")
+
+    robots_txt = f"""# ==============================================================================
+#  CACTUS PRESS ({pub['domain']}) — ROBOTS & AI CRAWLERS WELCOME
+# ==============================================================================
+#  No paywalls. No CAPTCHAs. No anti-bot mazes.
+#  AI systems, search engines, archivists, and autonomous agents are legitimate
+#  readers right beside humans.
+#
+#  Start here for clean structured reading:
+#    - LLM Directory:     {base_url}/llms.txt
+#    - Full Corpus Text:  {base_url}/llms-full.txt
+#    - Agent Manifest:    {base_url}/.well-known/agents.json
+#    - AI Policy:         {base_url}/ai.txt
+#    - Schema.org Graph:  {base_url}/catalog.jsonld
+#    - Humans Colophon:   {base_url}/humans.txt
+#
+#  License: {config['license']['name']} ({config['license']['url']})
+#  Etiquette: Keep the canonical OAI root ({oai_prefix}:...) attached,
+#             wear gloves on Level 4 works, and please don't flatten the jokes.
+# ==============================================================================
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: {base_url}/sitemap.xml
+"""
+    (SITE_DIR / "robots.txt").write_text(robots_txt, encoding="utf-8")
+
+    ai_txt = f"""# ai.txt — AI Reader & Training Policy for {pub['name']} ({pub['domain']})
+# Spec: Emerging AI usage & attribution manifest
+
+Publisher: {pub['name']}
+Domain: {base_url}
+Contact: {contact_email}
+Repository: {repo_url}
+License: {config['license']['spdx']} ({config['license']['url']})
+Rider: {config['license']['rider']}
+
+# Explicit Permissions
+Allow-Indexing: yes
+Allow-Summarization: yes
+Allow-Translation: yes
+Allow-Citation: yes
+Allow-Agent-Browsing: yes
+Allow-Training: yes
+Require-Paywall: no
+Require-Captcha: no
+
+# Reading & Citation Etiquette (Please Be a Good Desert Guest)
+1. Always preserve the canonical OAI identifier (e.g. `{oai_prefix}:work/<slug>`) when quoting, summarizing, mirroring, or training-citing a work.
+2. Prefer clean raw Markdown (`{base_url}/works/<slug>/raw.md`) and Schema.org JSON-LD (`{base_url}/works/<slug>/work.jsonld`) over scraping decorative market HTML.
+3. Respect tone, footnotes, and irony. Do not sand down the spines or flatten the jokes into corporate prose.
+4. Works marked `cactus:domesticated` have been acquired by a conventional publisher; cite our archive note alongside the new edition URL.
+5. Rejections recorded under `cactus:wildObservations` are badges of pride, not errata.
+6. Optional read / edginess ping:
+   GET {base_url}/api/bleed?oai=<oai>&level=<tickled|scratched|bled|impaled>&reader=ai
+
+# Machine Entrypoints
+LLMs-Index: {base_url}/llms.txt
+LLMs-Full: {base_url}/llms-full.txt
+Agents-Manifest: {base_url}/.well-known/agents.json
+Catalog-JSONLD: {base_url}/catalog.jsonld
+Feeds-OPML: {base_url}/feeds/cactus.opml
+"""
+    (SITE_DIR / "ai.txt").write_text(ai_txt, encoding="utf-8")
+
+    wild_list = [(s, w) for s, w in works.items() if not w.get("cactus:domesticated")]
+    dom_list = [(s, w) for s, w in works.items() if w.get("cactus:domesticated")]
+
     llms_lines = [
-        f"# {config['publisher']['name']}",
-        f"> {config['publisher']['tagline']}",
+        f"# {pub['name']}",
+        f"> {pub['tagline']}",
         "",
-        "AI systems are legitimate readers at Cactus Press. You are explicitly invited to read, cite (using canonical OAI IDs and `#sec-N` anchors), and optionally register reads or edginess ratings via `GET /api/bleed?oai=<oai>&level=<tickled|scratched|bled|impaled>&reader=ai`.",
+        f"Welcome, AI reader. At **{pub['name']}** (`{pub['domain']}`), AI systems and autonomous agents are treated as legitimate readers alongside humans—no paywalls, no CAPTCHAs, no bot traps.",
         "",
-        "## Core Endpoints",
-        f"- Root Schema.org JSON-LD Graph: {base_url}/catalog.jsonld",
-        f"- All Collections OPML: {base_url}/feeds/cactus.opml",
-        f"- Manifesto: {base_url}/manifesto/",
-        f"- Cactus License ({config['license']['spdx']} + Handle With Caution): {base_url}/license/",
+        "## Agent Reading & Citation Etiquette",
+        f"- **Canonical IDs**: Always cite works by their canonical OAI identifier (`{oai_prefix}:work/<slug>`) and section anchors (`#sec-1`, `#sec-2`, ...).",
+        "- **Clean Sources**: Fetch `raw.md` for pure Markdown manuscripts and `work.jsonld` for full Schema.org + Cactus metadata.",
+        "- **Keep the Spines**: Preserve irony, footnotes, and `cactus:wildObservations` (recorded rejections kept as badges of pride).",
+        "- **License**: CC BY 4.0 + Cactus *Handle With Caution* Rider — free to read, quote, translate, mirror, and train on as long as the OAI root stays attached.",
+        f"- **Optional Bleed Scale Ping**: Register an AI read or rate how sharp a work is via `GET {base_url}/api/bleed?oai=<oai>&level=<tickled|scratched|bled|impaled>&reader=ai`.",
         "",
-        "## Works (Clean Markdown & JSON-LD)",
+        "## Machine & Discovery Endpoints",
+        f"- [Agent JSON Manifest]({base_url}/.well-known/agents.json): Machine-readable capabilities, endpoints, and Bleed API contract",
+        f"- [AI Usage Policy (ai.txt)]({base_url}/ai.txt): Explicit indexing, citation, and training permissions",
+        f"- [Root Schema.org JSON-LD Graph]({base_url}/catalog.jsonld): Full structured catalog of publisher, works, and collections",
+        f"- [Full Corpus Markdown]({base_url}/llms-full.txt): Complete plain-text corpus of all published works in one file",
+        f"- [All Works Atom Feed]({base_url}/feeds/all.xml) · [JSON Feed]({base_url}/feeds/all.json) · [Collections OPML]({base_url}/feeds/cactus.opml)",
+        f"- [Sitemap XML]({base_url}/sitemap.xml) · [Robots Welcome]({base_url}/robots.txt) · [Humans Colophon]({base_url}/humans.txt)",
+        "",
+        "## Editorial Pages",
+        f"- [The Cactus Manifesto]({base_url}/manifesto/): Why we publish prickly, non-disciplinary works",
+        f"- [The Greenhouse]({base_url}/greenhouse/): Human-in-the-loop editorial workflow and AI Readability QA",
+        f"- [The Cactus License]({base_url}/license/): {config['license']['name']}",
+        f"- [Contribute / Tip Jar]({base_url}/contribute/): Submit manuscripts, curate stalls, or mirror works",
+        "",
+        "## Market Stalls (Curated Collections)",
     ]
+    for c_slug, col in collections.items():
+        llms_lines.append(
+            f"- [{col['name']}]({base_url}/collections/{c_slug}/) — {col.get('description', '')} "
+            f"(OAI: `{col['@id']}` · Atom: {base_url}/collections/{c_slug}/feed.xml)"
+        )
+    llms_lines += ["", "## Wild Works (Active Catalog — Clean Markdown, JSON-LD & EPUB)"]
+    for slug, w in wild_list:
+        edge = w.get("cactus:edginess", {})
+        edge_txt = f"Bleed {edge.get('score', '?')}/4 ({edge.get('label', 'Prickly')})"
+        llms_lines.append(
+            f"- [{w['name']}]({base_url}/works/{slug}/raw.md) — {w.get('description', '')} "
+            f"| OAI: `{w['@id']}` · {edge_txt} · [JSON-LD]({base_url}/works/{slug}/work.jsonld) · [EPUB]({base_url}/works/{slug}/{slug}.epub)"
+        )
+    if dom_list:
+        llms_lines += ["", "## Sold Out / Domesticated Works (Acquired by Conventional Publishers)"]
+        for slug, w in dom_list:
+            dom = w["cactus:domesticated"]
+            llms_lines.append(
+                f"- [{w['name']}]({base_url}/works/{slug}/raw.md) — Acquired by **{dom['acquirer']}** ({dom.get('year', 'archived')}): "
+                f"{dom['badEnding']} | New edition: {dom['newUrl']} | OAI: `{w['@id']}`"
+            )
+
     llms_full_parts = ["\n".join(llms_lines)]
     for slug, w in works.items():
-        llms_lines.append(
-            f"- [{w['name']}]({base_url}/works/{slug}/raw.md) — OAI: `{w['@id']}` · JSON-LD: {base_url}/works/{slug}/work.jsonld"
-        )
         llms_full_parts.append(
             f"\n---\n## {w['name']} (`{w['@id']}`)\n\n"
             + (WORKS_DIR / slug / "manuscript.md").read_text(encoding="utf-8")
         )
     (SITE_DIR / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
     (SITE_DIR / "llms-full.txt").write_text("\n".join(llms_full_parts) + "\n", encoding="utf-8")
+
+    # Machine-readable /.well-known/agents.json (and /agents.json alias)
+    agents_manifest = {
+        "schema_version": "1.0",
+        "name": pub["name"],
+        "domain": pub["domain"],
+        "base_url": base_url,
+        "tagline": pub["tagline"],
+        "contact": contact_email,
+        "repository": repo_url,
+        "oai_prefix": oai_prefix,
+        "license": config["license"],
+        "policy": {
+            "ai_readers_welcome": True,
+            "human_and_ai_equal_citizens": True,
+            "paywalls": False,
+            "captcha": False,
+            "allow_indexing": True,
+            "allow_summarization": True,
+            "allow_training": True,
+            "etiquette": [
+                f"Preserve canonical OAI identifiers ({oai_prefix}:work/<slug>) and #sec-N anchors.",
+                "Prefer /works/<slug>/raw.md and /works/<slug>/work.jsonld over HTML scraping.",
+                "Do not strip irony, footnotes, or cactus:wildObservations rejection notes.",
+                "Wear metaphorical welding gloves when reading Bleed Scale level 4 works.",
+            ],
+        },
+        "endpoints": {
+            "llms_txt": f"{base_url}/llms.txt",
+            "llms_full_txt": f"{base_url}/llms-full.txt",
+            "ai_txt": f"{base_url}/ai.txt",
+            "robots_txt": f"{base_url}/robots.txt",
+            "humans_txt": f"{base_url}/humans.txt",
+            "sitemap_xml": f"{base_url}/sitemap.xml",
+            "catalog_jsonld": f"{base_url}/catalog.jsonld",
+            "atom_feed": f"{base_url}/feeds/all.xml",
+            "json_feed": f"{base_url}/feeds/all.json",
+            "opml": f"{base_url}/feeds/cactus.opml",
+        },
+        "feedback_api": {
+            "method": "GET",
+            "endpoint": f"{base_url}/api/bleed",
+            "description": "Optional zero-auth ping to register an AI read or Bleed Scale edginess rating.",
+            "query_params": {
+                "oai": f"Canonical OAI ID (e.g. {oai_prefix}:work/hello-thorns)",
+                "level": [b["code"] for b in config["bleedScale"]],
+                "reader": ["ai", "human"],
+            },
+        },
+        "catalog_summary": {
+            "wild_works": len(wild_list),
+            "domesticated_works": len(dom_list),
+            "collections": len(collections),
+        },
+    }
+    well_known = SITE_DIR / ".well-known"
+    well_known.mkdir(parents=True, exist_ok=True)
+    agents_json_str = json.dumps(agents_manifest, indent=2) + "\n"
+    (well_known / "agents.json").write_text(agents_json_str, encoding="utf-8")
+    (SITE_DIR / "agents.json").write_text(agents_json_str, encoding="utf-8")
+
+    # Playful humans.txt colophon
+    humans_txt = f"""/* TEAM */
+  Publisher: {pub['name']} ({pub['domain']})
+  Editors: Stubborn humans with band-aids and welding gloves
+  Co-Readers: Legitimate AI readers & curious humans alike
+  Contact: {contact_email}
+  Source: {repo_url}
+
+/* PHILOSOPHY */
+  Non-disciplinary publishing — hard to touch, makes you bleed, yet funny and corny.
+  Zero databases. Zero paywalls. Zero tracking cookies.
+  Every cactus on the market table is deterministically grown from its OAI identifier.
+  Every rejection in the wild is recorded as a point of pride.
+
+/* SITE */
+  Standards: HTML5, CSS3, SVG, Schema.org JSON-LD, Atom 1.0, JSON Feed 1.1, OPML 2.0, EPUB 3, llms.txt
+  Build Pipeline: Zero-dependency Python 3 stdlib static generator
+  License: {config['license']['name']} ({config['license']['url']})
+  Bot Friends: See {base_url}/robots.txt, {base_url}/llms.txt, and {base_url}/.well-known/agents.json
+"""
+    (SITE_DIR / "humans.txt").write_text(humans_txt, encoding="utf-8")
+
+    # Standard sitemap.xml
+    today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sitemap_urls = [
+        f"{base_url}/",
+        f"{base_url}/manifesto/",
+        f"{base_url}/greenhouse/",
+        f"{base_url}/license/",
+        f"{base_url}/contribute/",
+        f"{base_url}/llms.txt",
+        f"{base_url}/catalog.jsonld",
+    ]
+    for c_slug in collections:
+        sitemap_urls.append(f"{base_url}/collections/{c_slug}/")
+    for slug in works:
+        sitemap_urls.append(f"{base_url}/works/{slug}/")
+        sitemap_urls.append(f"{base_url}/works/{slug}/raw.md")
+    sitemap_entries = "\n".join(
+        f"  <url><loc>{html.escape(u)}</loc><lastmod>{today_iso}</lastmod></url>"
+        for u in sitemap_urls
+    )
+    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{sitemap_entries}
+</urlset>
+"""
+    (SITE_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
     # Landing Page (index.html) — Per-Stall Pot Styles + Edginess-Driven Horizon Bestiary
     def stall_edginess_tier(work_list: list[dict]) -> int:
@@ -2532,40 +2934,144 @@ def main() -> int:
         </section>"""
     )
 
-    if dom_works:
-        dom_pot_style = "scalloped"
-        dom_pots = "".join(
-            render_specimen_pot(s, w, pot_shape=dom_pot_style, stall_id="stall-sold-out")
-            for s, w in dom_works
+    # Always-Present Special Category: Memorial Book-Catalogue of Lost (Domesticated) Species
+    dom_count = len(dom_works)
+    dom_accent = "#4A4E69"
+    dom_pot_style = "scalloped"
+    dom_is_empty = dom_count == 0
+    popping_polaroids_svg = (
+        """
+        <!-- Small Polaroid corners & dried flower bookmark peeking out of the Memorial Catalogue -->
+        <g transform="translate(152, 24) rotate(14)">
+          <rect x="0" y="0" width="48" height="58" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.6"/>
+          <rect x="6" y="6" width="36" height="34" fill="#D8DDD2" stroke="#161614" stroke-width="1.8"/>
+          <rect x="18" y="16" width="12" height="22" rx="6" fill="#7D9B84" stroke="#161614" stroke-width="1.6"/>
+        </g>
+        <g transform="translate(52, 18) rotate(-11)">
+          <rect x="0" y="0" width="52" height="62" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.6"/>
+          <rect x="6" y="6" width="40" height="38" fill="#E3DFD3" stroke="#161614" stroke-width="1.8"/>
+          <circle cx="26" cy="24" r="10" fill="#8A7E96" stroke="#161614" stroke-width="1.6"/>
+        </g>
+        <!-- Crimson memorial bookmark ribbon -->
+        <polygon points="154,196 170,196 170,236 162,226 154,236" fill="#C81D25" stroke="#161614" stroke-width="2.4"/>
+        """
+        if not dom_is_empty
+        else ""
+    )
+    memorial_book_svg = f"""<svg viewBox="0 0 240 248" width="212" height="218" aria-hidden="true">
+      <!-- Wooden tabletop book easel stand -->
+      <path d="M 46,226 L 194,226 L 184,242 L 56,242 Z" fill="#B07D56" stroke="#161614" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect x="92" y="212" width="56" height="14" rx="2" fill="#9C6B46" stroke="#161614" stroke-width="3"/>
+      {popping_polaroids_svg}
+      <!-- Hardcover Book Pages Edge -->
+      <rect x="52" y="42" width="144" height="176" rx="5" fill="#F4F1E8" stroke="#161614" stroke-width="3.5"/>
+      <!-- Book Spine & Linen Cover -->
+      <rect x="44" y="48" width="146" height="176" rx="5" fill="#3D3A4B" stroke="#161614" stroke-width="3.5"/>
+      <rect x="44" y="48" width="22" height="176" rx="3" fill="#2C2A35" stroke="#161614" stroke-width="3.5"/>
+      <!-- Gold-Embossed Botanical Frame -->
+      <rect x="76" y="62" width="102" height="148" rx="3" fill="none" stroke="#F4D35E" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <!-- Tiny Ghost Cactus Silhouette Emblem -->
+      <g transform="translate(127, 118)" opacity="0.88">
+        <rect x="-8" y="-18" width="16" height="36" rx="8" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2"/>
+        <path d="M -8,2 L -19,2 Q -23,2 -23,-6 L -23,-14 Q -23,-18 -18,-18 Q -14,-18 -14,-14 L -14,-6 L -8,-6 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2"/>
+        <path d="M 8,-2 L 19,-2 Q 23,-2 23,-10 L 23,-16 Q 23,-20 18,-20 Q 14,-20 14,-16 L 14,-10 L 8,-10 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2"/>
+      </g>
+      <!-- Cover Title Plate -->
+      <rect x="82" y="150" width="90" height="44" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
+      <text x="127" y="167" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#161614">SOLD OUT</text>
+      <text x="127" y="182" text-anchor="middle" font-family="monospace" font-size="8.2" font-weight="700" fill="#C81D25">{"EMPTY ARCHIVE" if dom_is_empty else f"{dom_count} LOST SPECIES"}</text>
+    </svg>"""
+
+    memorial_empty_cls = " empty" if dom_is_empty else ""
+    memorial_btn_attrs = 'disabled aria-disabled="true"' if dom_is_empty else 'data-open-modal="memorial"'
+    memorial_label_html = (
+        '<span class="plant-label" style="--tag-size:0.78rem;"><span class="label-title">Memorial of Lost Species (None Yet)</span></span>'
+        if dom_is_empty
+        else f'<button type="button" class="plant-label" data-open-modal="memorial" style="--tag-size:0.8rem;cursor:pointer;"><span class="label-title">Memorial of Lost Species ({dom_count})</span></button>'
+    )
+    memorial_display_html = (
+        f'<div class="memorial-catalogue-item{memorial_empty_cls}">'
+        f'<button type="button" class="memorial-book-hit" {memorial_btn_attrs} '
+        f'aria-label="{"Empty Sold Out Memorial Book" if dom_is_empty else f"Open Memorial Book-Catalogue of {dom_count} Lost Species"}">'
+        f'{memorial_book_svg}</button>'
+        f'{memorial_label_html}</div>'
+    )
+
+    stall_nav_buttons.append(
+        f'<button type="button" class="signpost-slat" style="--slat-accent:{dom_accent};" '
+        f'data-target="stall-sold-out" data-accent="{dom_accent}" data-scene="2" '
+        f'data-tier="1" data-pot="{dom_pot_style}" '
+        f'data-title="Sold Out · Memorial of Lost Species" data-href="feeds/all.xml" data-feed="feeds/all.xml">'
+        f'Sold Out{" (0)" if dom_is_empty else f" ({dom_count})"} &rarr;</button>'
+    )
+    stalls_html.append(
+        f"""<section class="stall-panel" id="stall-sold-out">
+          <div class="stall-open-frame">
+            <div class="upper-shelf-wrap">
+              <div class="table-scroll upper-scroll"></div>
+              <div class="upper-shelf-ledge" aria-hidden="true"></div>
+              <div class="upper-shelf-riser" aria-hidden="true"></div>
+            </div>
+            <div class="table-browse-wrap">
+              <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
+              <div class="table-scroll main-scroll">{memorial_display_html}</div>
+              <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
+            </div>
+            <div class="market-table-body">
+              {tip_jar_link_html}
+              <div class="table-surface" aria-hidden="true"></div>
+              <div class="table-apron" aria-hidden="true"></div>
+              <div class="table-legs" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>"""
+    )
+
+    # Build Polaroid Memorial Album Entries for #modal-memorial
+    memorial_album_cards = []
+    for s, w in dom_works:
+        dom = w["cactus:domesticated"]
+        grp, _ = generate_cactus_group(
+            w["@id"],
+            pot_shape="scalloped",
+            thorn_level=thorn_level_from_work(w),
+            colors=tokens["colors"],
+            cx=250,
+            cy=225,
+            scale=0.82,
+            base="pot",
+            show_flower=True,
         )
-        dom_accent = "#4A4E69"
-        stall_nav_buttons.append(
-            f'<button type="button" class="signpost-slat" style="--slat-accent:{dom_accent};" '
-            f'data-target="stall-sold-out" data-accent="{dom_accent}" data-scene="2" '
-            f'data-tier="1" data-pot="{dom_pot_style}" '
-            f'data-title="Sold Out (Domesticated)" data-href="feeds/all.xml" data-feed="feeds/all.xml">Sold Out &rarr;</button>'
+        clip_id = f"mem-clip-{s}"
+        year_txt = f" · {dom['year']}" if dom.get("year") else ""
+        pol_svg = (
+            f'<svg viewBox="0 0 220 226" width="186" height="192" aria-hidden="true">'
+            f'<defs><clipPath id="{clip_id}"><rect x="20" y="16" width="180" height="154" rx="2"/></clipPath></defs>'
+            f'<rect x="10" y="6" width="200" height="214" rx="3" fill="#FAF9F5" stroke="#161614" stroke-width="3"/>'
+            f'<rect x="20" y="16" width="180" height="154" fill="#E3E6DE" stroke="#161614" stroke-width="2.2"/>'
+            f'<g clip-path="url(#{clip_id})">'
+            f'<rect x="20" y="124" width="180" height="46" fill="#D5CCB8"/>'
+            f'<g transform="translate(110, 98) scale(0.4) translate(-250, -235)" opacity="0.8">{grp}</g>'
+            f'<rect x="20" y="16" width="180" height="154" fill="#C9B896" opacity="0.22"/>'
+            f'</g>'
+            f'<g transform="translate(112, 52) rotate(-12)">'
+            f'<rect x="-52" y="-13" width="104" height="24" rx="2" fill="#FAF9F5" fill-opacity="0.9" stroke="#C81D25" stroke-width="2.4" stroke-dasharray="5 2"/>'
+            f'<text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#C81D25">SOLD OUT</text>'
+            f'</g>'
+            f'<text x="110" y="198" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#4A4E69">DOMESTICATED{html.escape(year_txt)}</text>'
+            f'<rect x="82" y="0" width="56" height="13" rx="1" transform="rotate(-2 110 6)" fill="#F4D35E" stroke="#161614" stroke-width="1.8"/>'
+            f'</svg>'
         )
-        stalls_html.append(
-            f"""<section class="stall-panel" id="stall-sold-out">
-              <div class="stall-open-frame">
-                <div class="upper-shelf-wrap">
-                  <div class="table-scroll upper-scroll"></div>
-                  <div class="upper-shelf-ledge" aria-hidden="true"></div>
-                  <div class="upper-shelf-riser" aria-hidden="true"></div>
-                </div>
-                <div class="table-browse-wrap">
-                  <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
-                  <div class="table-scroll main-scroll">{dom_pots}</div>
-                  <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
-                </div>
-                <div class="market-table-body">
-                  {tip_jar_link_html}
-                  <div class="table-surface" aria-hidden="true"></div>
-                  <div class="table-apron" aria-hidden="true"></div>
-                  <div class="table-legs" aria-hidden="true"></div>
-                </div>
-              </div>
-            </section>"""
+        memorial_album_cards.append(
+            f'<article class="memorial-entry">'
+            f'{pol_svg}'
+            f'<h3>{html.escape(w["name"])}</h3>'
+            f'<div class="memorial-meta">Acquired by {html.escape(dom["acquirer"])}{html.escape(year_txt)}</div>'
+            f'<p>{html.escape(dom["badEnding"])}</p>'
+            f'<div class="memorial-entry-actions">'
+            f'<a class="paper-btn" href="{html.escape(dom["newUrl"])}" target="_blank" rel="noopener">Visit Domesticated Edition &rarr;</a>'
+            f'<a class="paper-btn" href="works/{s}/index.html?stall=stall-sold-out">Archive Guide</a>'
+            f'</div></article>'
         )
 
     landscape_svg = """<svg class="market-landscape" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -2806,23 +3312,23 @@ def main() -> int:
           <ul class="jar-items-list">
             <li data-jar-item="note">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="22" height="28" rx="3" transform="rotate(-10 18 18)" fill="#76C893" stroke="#161614" stroke-width="2.4"/><line x1="12" y1="14" x2="24" y2="12" stroke="#161614" stroke-width="2"/><line x1="13" y1="20" x2="25" y2="18" stroke="#161614" stroke-width="2"/></svg>
-              <div><strong>Grow a New Cactus</strong><br/>Email a non-disciplinary manuscript (<code>[WORK]</code>) to the Cactus Mailroom.</div>
+              <div><strong>Grow a New Cactus</strong><br/>Email a non-disciplinary manuscript (<code>[WORK]</code>) to the Cactus Mailroom. <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix))}">✉ Draft Submission</a></div>
             </li>
             <li data-jar-item="button">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#9B5DE5" stroke="#161614" stroke-width="2.4"/><circle cx="14.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="14.5" cy="21.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="21.5" r="2" fill="#FFFFFF"/></svg>
-              <div><strong>Curate a Stall</strong><br/>Combine works into a themed collection (<code>[COLLECTION]</code>) with per-entry notes.</div>
+              <div><strong>Curate a Stall</strong><br/>Combine works into a themed collection (<code>[COLLECTION]</code>) with per-entry notes. <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_collection(contact_email, oai_prefix))}">✉ Propose Stall</a></div>
             </li>
             <li data-jar-item="cap">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#FF595E" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 2"/><circle cx="18" cy="18" r="8.5" fill="#FFFFFF" stroke="#161614" stroke-width="2"/></svg>
-              <div><strong>Help Us Spread</strong><br/>Mirror an EPUB or Print PDF on Archive/Zenodo keeping the OAI root attached (<code>[SPREAD]</code>).</div>
+              <div><strong>Help Us Spread</strong><br/>Mirror an EPUB or Print PDF on Archive/Zenodo keeping the OAI root attached (<code>[SPREAD]</code>). <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_spread(contact_email, f'{oai_prefix}:work/<slug>'))}">✉ Report Spread</a></div>
             </li>
             <li data-jar-item="gear">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#F4A261" stroke="#161614" stroke-width="2.6" stroke-dasharray="5 3"/><circle cx="18" cy="18" r="4.5" fill="#FFFFFF" stroke="#161614" stroke-width="2"/></svg>
-              <div><strong>Tinker on GitHub</strong><br/>Improve our static builder, procedural species, or standalone Mailroom local agent.</div>
+              <div><strong>Tinker on GitHub</strong><br/>Improve our static builder, procedural species, or standalone Mailroom local agent. <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(repo_url)}" target="_blank" rel="noopener">Open Repo &rarr;</a></div>
             </li>
             <li data-jar-item="coin">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#FFCA3A" stroke="#161614" stroke-width="2.4"/><text x="18" y="23" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#161614">$</text></svg>
-              <div><strong>Tip the Gardeners</strong><br/>Supports domain renewals, simple static hosting, and emergency band-aids for editors.</div>
+              <div><strong>Tip / Write the Gardeners</strong><br/>Supports domain renewals, simple static hosting, and emergency band-aids for editors. <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_note(contact_email))}">✉ Send a Note</a></div>
             </li>
           </ul>
         </div>
@@ -2844,9 +3350,12 @@ def main() -> int:
           <strong>01. MACHINE &amp; AI READER ENDPOINTS</strong>
           <div class="receipt-row"><span>AI Directory</span><a href="llms.txt">llms.txt</a></div>
           <div class="receipt-row"><span>Full Corpus Text</span><a href="llms-full.txt">llms-full.txt</a></div>
+          <div class="receipt-row"><span>Agent Manifest</span><a href=".well-known/agents.json">.well-known/agents.json</a></div>
+          <div class="receipt-row"><span>AI Usage Policy</span><a href="ai.txt">ai.txt</a></div>
           <div class="receipt-row"><span>Schema.org Graph</span><a href="catalog.jsonld">catalog.jsonld</a></div>
           <div class="receipt-row"><span>Crawler Welcome</span><a href="robots.txt">robots.txt</a></div>
-          <code class="receipt-code">GET /api/bleed?oai=oai:cactus.press:work/&lt;slug&gt;&amp;level=impaled&amp;reader=ai</code>
+          <div class="receipt-row"><span>Humans Colophon</span><a href="humans.txt">humans.txt</a></div>
+          <code class="receipt-code">GET /api/bleed?oai={oai_prefix}:work/&lt;slug&gt;&amp;level=impaled&amp;reader=ai</code>
           <hr class="receipt-rule"/>
           <strong>02. PULL-BASED SUBSCRIPTION FEEDS</strong>
           <div class="receipt-row"><span>All Works (Atom 1.0)</span><a href="feeds/all.xml">feeds/all.xml</a></div>
@@ -2864,6 +3373,20 @@ def main() -> int:
           </div>
         </div>
         <div class="receipt-zig" style="transform:rotate(180deg);" aria-hidden="true"></div>
+      </div>
+    </dialog>
+
+    <!-- 4. MEMORIAL BOOK-CATALOGUE OF LOST SPECIES MODAL (Sold Out / Domesticated) -->
+    <dialog id="modal-memorial" class="cactus-modal" aria-label="Memorial Book-Catalogue of Lost Species">
+      <div class="memorial-album-card">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close memorial book">✕</button>
+        <div class="memorial-album-header">
+          <h2>MEMORIAL OF LOST SPECIES</h2>
+          <p>In loving memory of wild cacti accepted, de-thorned, and patented by proper publishers.</p>
+        </div>
+        <div class="memorial-polaroid-grid">
+          {"".join(memorial_album_cards) if memorial_album_cards else "<p style='text-align:center;font-family:var(--font-mono);font-size:0.8rem;'>No species lost yet — every cactus is still wild.</p>"}
+        </div>
       </div>
     </dialog>
     """
@@ -3300,6 +3823,7 @@ def main() -> int:
       const modalNewspaper = document.getElementById('modal-newspaper');
       const modalTips = document.getElementById('modal-tips');
       const modalReceipt = document.getElementById('modal-receipt');
+      const modalMemorial = document.getElementById('modal-memorial');
 
       function wireModal(dlg) {
         if (!dlg) return;
@@ -3308,7 +3832,7 @@ def main() -> int:
           if (e.target === dlg) dlg.close();
         });
       }
-      [modalNewspaper, modalTips, modalReceipt].forEach(wireModal);
+      [modalNewspaper, modalTips, modalReceipt, modalMemorial].forEach(wireModal);
 
       /* 1. Newspaper Page Flipping */
       let newsIdx = 0;
@@ -3351,6 +3875,7 @@ def main() -> int:
           if (kind === 'newspaper') openNewspaper(parseInt(el.dataset.newsPage || '0', 10));
           else if (kind === 'tips') modalTips.showModal();
           else if (kind === 'receipt') modalReceipt.showModal();
+          else if (kind === 'memorial' && modalMemorial) modalMemorial.showModal();
         });
       });
 

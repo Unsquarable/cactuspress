@@ -1,7 +1,7 @@
 # Simple Webserver Config for Cactus Press (Caddy)
 # Serves static files from dist/site/ and proxies GET /api/bleed to bleed_api.py
 
-cactus.press {
+cactuspress.eu {
     root * /var/www/cactus/site
     encode zstd gzip
 

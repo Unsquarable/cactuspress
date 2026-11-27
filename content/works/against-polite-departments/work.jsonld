@@ -1,8 +1,8 @@
 {
-  "@context": ["https://schema.org", { "cactus": "https://cactus.press/ns#" }],
-  "@id": "oai:cactus.press:work/against-polite-departments",
+  "@context": ["https://schema.org", { "cactus": "https://cactuspress.eu/ns#" }],
+  "@id": "oai:cactuspress.eu:work/against-polite-departments",
   "@type": "Book",
-  "identifier": "oai:cactus.press:work/against-polite-departments",
+  "identifier": "oai:cactuspress.eu:work/against-polite-departments",
   "name": "Against Polite Departments",
   "description": "A sharp, witty polemic on how disciplinary silos sand down the sharpest questions—and why undisciplined pamphlets bite harder than committees.",
   "author": { "@type": "Person", "name": "M. Prickle" },

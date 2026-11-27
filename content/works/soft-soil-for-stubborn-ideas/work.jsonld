@@ -1,8 +1,8 @@
 {
-  "@context": ["https://schema.org", { "cactus": "https://cactus.press/ns#" }],
-  "@id": "oai:cactus.press:work/soft-soil-for-stubborn-ideas",
+  "@context": ["https://schema.org", { "cactus": "https://cactuspress.eu/ns#" }],
+  "@id": "oai:cactuspress.eu:work/soft-soil-for-stubborn-ideas",
   "@type": "Article",
-  "identifier": "oai:cactus.press:work/soft-soil-for-stubborn-ideas",
+  "identifier": "oai:cactuspress.eu:work/soft-soil-for-stubborn-ideas",
   "name": "Soft Soil for Stubborn Ideas",
   "description": "A gentle, mildly prickly meditation on slow curiosity, amateur botany, and why half-baked notes deserve a warm shelf before peer review gets to them.",
   "author": { "@type": "Person", "name": "Nora Desert" },
