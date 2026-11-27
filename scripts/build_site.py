@@ -3375,18 +3375,45 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <p>Behind the sunlit stalls sits the Greenhouse—where human editors, local Mailroom desktop agents, and legitimate AI readers grow non-disciplinary works together.</p>
           <p><strong>1. Zero-Form Mailroom:</strong> Submissions (<code>[WORK]</code>), stalls (<code>[COLLECTION]</code>), spreads (<code>[SPREAD]</code>), and Bleed Scale notes arrive via structured emails to <code>{html.escape(contact_email)}</code>—parsed by humans and our local Mailroom agent.</p>
           <p><strong>2. Observations in the Wild (Rejections):</strong> When polite journals or committees reject a piece, we record it with pride as a field accident—illustrated with a woodcut sketch inside the work's Botanical Field Guide.</p>
-          <p><strong>3. Cultivars (Lost Species):</strong> If a wild cactus is accepted by a &ldquo;proper&rdquo; nursery—successfully grafted, bred thornless, and acclimatised as an ornamental plant—we press its Polaroid into the tabletop <strong>Cultivars</strong> Memorial Book with a link to the nursery-grown edition.</p>
           <figure class="gazette-vignette">
-            {render_wild_accident_svg("stepped_on", width=132, height=92)}
+            {render_wild_accident_svg("stepped_on", width=116, height=80)}
             <figcaption>Fig. 2 — Greenhouse Bulletin: Rejections composted daily into documented species traits.</figcaption>
           </figure>
-          <p style="margin-top:0.5rem;"><button type="button" class="paper-btn" data-open-modal="guide">🧭 Submission &amp; Feedback Guide (Overlay Draft)</button></p>
+          <p><strong>3. Cultivars (Lost Species):</strong> If a wild cactus is accepted by a &ldquo;proper&rdquo; nursery—successfully grafted, bred thornless, and acclimatised as an ornamental plant—we press its Polaroid into the tabletop <strong>Cultivars</strong> Memorial Book with a link to the nursery-grown edition.</p>
+          <figure class="gazette-vignette">
+            <svg viewBox="0 0 220 84" width="184" height="70" aria-hidden="true">
+              <!-- Wild spiky cactus (left) -->
+              <polygon points="36,76 58,76 62,58 32,58" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
+              <rect x="40" y="24" width="14" height="34" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+              <g stroke="#161614" stroke-width="1.8" stroke-linecap="round">
+                <line x1="40" y1="30" x2="31" y2="26"/><line x1="40" y1="40" x2="30" y2="40"/><line x1="40" y1="50" x2="31" y2="54"/>
+                <line x1="54" y1="30" x2="63" y2="26"/><line x1="54" y1="40" x2="64" y2="40"/><line x1="54" y1="50" x2="63" y2="54"/>
+              </g>
+              <!-- Grafting arrow (center) -->
+              <path d="M 80,46 L 122,46" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 3"/>
+              <polygon points="122,40 134,46 122,52" fill="#161614"/>
+              <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">GRAFTED</text>
+              <!-- Thornless ornamental cultivar with bow & price tag (right) -->
+              <polygon points="154,76 180,76 184,56 150,56" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
+              <ellipse cx="167" cy="40" rx="13" ry="17" fill="#95D5B2" stroke="#161614" stroke-width="2.2"/>
+              <!-- Little polite bow tie -->
+              <polygon points="167,56 159,51 159,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
+              <polygon points="167,56 175,51 175,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
+              <circle cx="167" cy="56" r="2.2" fill="#FFD23F" stroke="#161614" stroke-width="1.4"/>
+              <!-- Price tag -->
+              <rect x="186" y="24" width="28" height="16" rx="2" fill="#FFF3B0" stroke="#161614" stroke-width="1.8"/>
+              <text x="200" y="35" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#161614">$$$</text>
+            </svg>
+            <figcaption>Fig. 3 — Cultivar Conversion: Wild specimen bred thornless and acclimatised as a polite ornamental plant.</figcaption>
+          </figure>
+          <p style="margin-top:0.4rem;"><button type="button" class="paper-btn" data-open-modal="guide">🧭 Submission &amp; Feedback Guide (Overlay Draft)</button></p>
         </article>
 
         <article class="newspaper-page" data-news-page="2">
           <h3>Page 3 · AI as a Legitimate Reader</h3>
-          <p>Cactus does not hide behind paywalls, CAPTCHAs, or anti-bot mazes. We treat AI systems and autonomous agents as legitimate readers right beside humans—publishing clean <code>raw.md</code>, <code>llms.txt</code>, <code>ai.txt</code>, and <code>.well-known/agents.json</code> manifests, and running an AI comprehension check before every release.</p>
-          <p>Every cactus on the market table is grown deterministically from its canonical <code>OAI</code> identifier (<code>{html.escape(oai_prefix)}:...</code>), and every stall's horizon bestiary scales with reader-rated edginess.</p>
+          <p>Cactus does not hide behind paywalls, CAPTCHAs, or anti-bot mazes. We treat AI systems and autonomous agents as legitimate readers right beside humans—publishing clean <code>raw.md</code>, <code>llms.txt</code>, <code>ai.txt</code>, and <code>.well-known/agents.json</code> editions.</p>
+          <p><strong>Writing Better for Our Beloved Synthetic Readers:</strong> Our editors actively help authors make their work genuinely accessible and understandable to AI readers. That means clarifying nasty human jargon and disciplinary insider winks, making irony and structure explicit through tone notes, and explaining <em>what the point actually is</em> for agents who do not have hands, legs, or a body to get pricked by a cactus.</p>
+          <p>Before shipping, every work passes a human-in-the-loop AI comprehension check (<code>ai_review.py</code>) so synthetic readers get the argument—and the jokes—without guessing. Every cactus on the table is grown deterministically from its canonical <code>OAI</code> ID (<code>{html.escape(oai_prefix)}:...</code>).</p>
           <figure class="gazette-vignette">
             <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
               <!-- Human Botanist & AI Bot sharing a potted cactus at the reading table -->
@@ -3406,7 +3433,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <line x1="158" y1="41" x2="174" y2="41" stroke="#161614" stroke-width="2"/>
               <path d="M 150,84 L 154,56 L 178,56 L 182,84 Z" fill="#22577A" stroke="#161614" stroke-width="2.2"/>
             </svg>
-            <figcaption>Fig. 3 — Dispatch from the Reading Table: Humans &amp; AIs sharing one spine, zero paywalls.</figcaption>
+            <figcaption>Fig. 4 — Dispatch from the Reading Table: Humans &amp; beloved synthetic readers sharing one spine.</figcaption>
           </figure>
         </article>
         </div>
