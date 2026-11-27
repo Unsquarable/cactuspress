@@ -4994,7 +4994,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       border: 3px solid var(--ink);
       box-shadow: 5px 5px 0 var(--ink);
       padding: 0.65rem 1.4rem;
-      margin-bottom: 1.2rem;
+      margin-bottom: 2.2rem;
+      position: relative;
+      z-index: 8;
     }}
     .gift-header h1 {{
       margin: 0;
@@ -5056,10 +5058,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       pointer-events: none;
     }}
     .gift-box-wrap.unwrapped .cardboard-flap.left {{
-      transform: rotate(-18deg) translate(-8px, -12px);
+      transform: rotate(-14deg) translate(-10px, 6px);
     }}
     .gift-box-wrap.unwrapped .cardboard-flap.right {{
-      transform: rotate(18deg) translate(8px, -12px);
+      transform: rotate(14deg) translate(10px, 6px);
     }}
     .gift-tray {{
       position: relative;
