@@ -1313,13 +1313,74 @@ dialog.cactus-modal::backdrop {{
 .newspaper-sheet {{
   position: relative;
   width: min(88vw, 760px);
-  max-height: 84dvh;
+  height: min(640px, 86dvh);
   background: #FAF8F2;
   border: 3px solid var(--ink);
   box-shadow: 8px 8px 0 var(--ink);
   padding: 1.4rem 1.8rem 1.2rem;
   display: flex;
   flex-direction: column;
+}}
+.gazette-vignette {{
+  break-inside: avoid;
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.7rem;
+  border: 2px dashed var(--ink);
+  background: #F3EFE3;
+  text-align: center;
+}}
+.gazette-vignette svg {{
+  display: block;
+  margin: 0 auto 0.35rem;
+  max-width: 100%;
+  height: auto;
+}}
+.gazette-vignette figcaption {{
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: var(--sage);
+}}
+.guide-placeholder-card {{
+  position: relative;
+  width: min(680px, 92vw);
+  max-height: 84dvh;
+  overflow-y: auto;
+  background: #FFFDF7;
+  border: 3.5px dashed var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 1.4rem 1.6rem 1.5rem;
+}}
+.guide-draft-badge {{
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: #FFF3B0;
+  border: 2px solid var(--ink);
+  padding: 0.18rem 0.55rem;
+  margin-bottom: 0.55rem;
+}}
+.guide-wire-steps {{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.7rem;
+  margin: 0.9rem 0 1.1rem;
+}}
+.guide-wire-box {{
+  border: 2px dashed var(--sage);
+  background: #FAF8F2;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.38;
+}}
+.guide-wire-box strong {{
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--sage);
+  margin-bottom: 0.2rem;
 }}
 .newspaper-masthead {{
   text-align: center;
@@ -1342,25 +1403,37 @@ dialog.cactus-modal::backdrop {{
   justify-content: space-between;
   margin-top: 0.25rem;
 }}
+.newspaper-body-wrap {{
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.25rem;
+}}
 .newspaper-page {{
   display: none;
-  overflow-y: auto;
-  flex: 1 1 auto;
   column-count: 2;
-  column-gap: 1.8rem;
+  column-gap: 1.6rem;
   column-rule: 1px solid rgba(22, 22, 20, 0.25);
-  font-size: 0.93rem;
-  line-height: 1.55;
-  padding-right: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.46;
 }}
 .newspaper-page.active {{ display: block; }}
 @media (max-width: 660px) {{ .newspaper-page {{ column-count: 1; }} }}
 .newspaper-page h3 {{
   column-span: all;
-  margin: 0 0 0.65rem;
-  font-size: 1.35rem;
+  margin: 0 0 0.55rem;
+  font-size: 1.25rem;
   border-bottom: 1.5px solid var(--ink);
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.22rem;
+}}
+.newspaper-page p, .newspaper-page ul {{
+  margin: 0 0 0.55rem;
+}}
+.newspaper-page ul {{
+  padding-left: 1.15rem;
+}}
+.newspaper-page li {{
+  margin-bottom: 0.3rem;
 }}
 .newspaper-pager {{
   display: flex;
@@ -1384,7 +1457,7 @@ dialog.cactus-modal::backdrop {{
   cursor: pointer;
   box-shadow: 2px 2px 0 var(--ink);
 }}
-.paper-btn:hover:not(:disabled) {{ background: #FFF3B0; }}
+.paper-btn:hover:not(:disabled):not(.active) {{ background: #FFF3B0; }}
 .paper-btn.active {{ background: var(--ink); color: #FFFFFF; }}
 .paper-btn:disabled {{ opacity: 0.4; cursor: not-allowed; box-shadow: none; }}
 
@@ -1995,7 +2068,11 @@ def main() -> int:
         <li><strong>3. Published Everywhere, Rooted Here:</strong> Every EPUB 3, A5 Print edition, and external mirror keeps its OAI root pointing back to Cactus, feeding our animated Spreading Cactus Cluster.</li>
         <li><strong>4. Pull-Based Subscriptions:</strong> Subscribe to any collection via Atom, JSON Feed, or our one-click <a href="../feeds/cactus.opml">OPML bundle</a>.</li>
       </ul>
-      <p><a class="pill sage" href="../manifesto/index.html">Read the Manifesto</a> <a class="pill" href="../license/index.html">Cactus License</a> <a class="pill" href="../llms.txt">AI Reader Index (llms.txt)</a></p>
+      <h2>Observations in the Wild (Documenting Rejections)</h2>
+      <p>Conventional journals and polite committees routinely reject non-disciplinary works—saying they are &ldquo;too sharp,&rdquo; &ldquo;unclassifiable,&rdquo; or &ldquo;not a fit for our readership.&rdquo; At Cactus Press, we do not hide rejections: we record them with pride as <strong>Observations in the Wild</strong>—field reports of someone accidentally stepping on, sitting on, or trying to hug a wild cactus. Each rejection is illustrated with a woodcut accident sketch right inside the work's Botanical Field Guide.</p>
+      <h2>Cultivars (Memorial of Lost Species)</h2>
+      <p>Sometimes a wild cactus is accepted by a &ldquo;proper&rdquo; publisher or corporation, professionally de-thorned, patented, and placed behind a paywall. Rather than deleting it, we press a vintage Polaroid of the lost specimen into our tabletop <strong>Cultivars</strong> Memorial Book-Catalogue—recording its tragic/funny &ldquo;bad ending&rdquo; alongside a link to the new domesticated edition.</p>
+      <p><a class="pill sage" href="../manifesto/index.html">Read the Manifesto</a> <a class="pill" href="../license/index.html">Cactus License</a> <a class="pill" href="../contribute/index.html">Submission &amp; Feedback Templates</a> <a class="pill" href="../llms.txt">AI Reader Index (llms.txt)</a></p>
     </section>
     <h2>Botanical Species Grown From OAI</h2>
     <div class="grid-2">{"".join(spec_cards)}</div>
@@ -3326,24 +3403,56 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           </div>
         </div>
 
+        <div class="newspaper-body-wrap">
         <article class="newspaper-page active" data-news-page="0">
           <h3>Page 1 · The Cactus Manifesto</h3>
           {manifesto_html}
+          <figure class="gazette-vignette">
+            {render_wild_accident_svg("hugged", width=136, height=96)}
+            <figcaption>Fig. 1 — Field sketch of an optimistic reader attempting to shelve a non-disciplinary cactus without gloves.</figcaption>
+          </figure>
         </article>
 
         <article class="newspaper-page" data-news-page="1">
           <h3>Page 2 · The Greenhouse &amp; Editorial Process</h3>
           <p>Behind the sunlit stalls sits the Greenhouse—where human editors, local Mailroom desktop agents, and legitimate AI readers grow non-disciplinary works together.</p>
-          <p><strong>1. Submit via Mailroom:</strong> Editors email manuscripts (<code>[WORK]</code>), curated stalls (<code>[COLLECTION]</code>), or republication links (<code>[SPREAD]</code>) to the Cactus inbox.</p>
-          <p><strong>2. Human-in-the-Loop &amp; AI Readability QA:</strong> Every work receives a canonical <code>OAI</code> identifier, an AI comprehension check (<code>ai_review.py</code>), and human sign-off before shipping.</p>
-          <p><strong>3. Published Everywhere, Rooted Here:</strong> Every EPUB 3, A5 Print edition, and external mirror keeps its OAI root pointing back to Cactus.</p>
+          <p><strong>1. Zero-Form Mailroom:</strong> Submissions (<code>[WORK]</code>), stalls (<code>[COLLECTION]</code>), spreads (<code>[SPREAD]</code>), and Bleed Scale notes arrive via structured emails to <code>{html.escape(contact_email)}</code>—parsed by humans and our local Mailroom agent.</p>
+          <p><strong>2. Observations in the Wild (Rejections):</strong> When polite journals or committees reject a piece, we record it with pride as a field accident—illustrated with a woodcut sketch inside the work's Botanical Field Guide.</p>
+          <p><strong>3. Cultivars (Lost Species):</strong> If a wild cactus is accepted by a &ldquo;proper&rdquo; publisher, de-thorned, and paywalled, we press its Polaroid into the tabletop <strong>Cultivars</strong> Memorial Book with its tragic bad ending and a link to the domesticated edition.</p>
+          <figure class="gazette-vignette">
+            {render_wild_accident_svg("stepped_on", width=132, height=92)}
+            <figcaption>Fig. 2 — Greenhouse Bulletin: Rejections composted daily into documented species traits.</figcaption>
+          </figure>
+          <p style="margin-top:0.5rem;"><button type="button" class="paper-btn" data-open-modal="guide">🧭 Submission &amp; Feedback Guide (Overlay Draft)</button></p>
         </article>
 
         <article class="newspaper-page" data-news-page="2">
           <h3>Page 3 · AI as a Legitimate Reader</h3>
-          <p>Cactus does not hide behind paywalls or anti-bot mazes. We treat AI systems as legitimate readers right beside humans—counting AI reads transparently, publishing clean <code>raw.md</code> &amp; <code>llms.txt</code> editions, and testing whether AI models understand our irony and structure before publishing.</p>
-          <p>Every cactus on the market table is grown deterministically from its canonical <code>OAI</code> identifier, and every stall's horizon bestiary scales with reader-rated edginess.</p>
+          <p>Cactus does not hide behind paywalls, CAPTCHAs, or anti-bot mazes. We treat AI systems and autonomous agents as legitimate readers right beside humans—publishing clean <code>raw.md</code>, <code>llms.txt</code>, <code>ai.txt</code>, and <code>.well-known/agents.json</code> manifests, and running an AI comprehension check before every release.</p>
+          <p>Every cactus on the market table is grown deterministically from its canonical <code>OAI</code> identifier (<code>{html.escape(oai_prefix)}:...</code>), and every stall's horizon bestiary scales with reader-rated edginess.</p>
+          <figure class="gazette-vignette">
+            <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
+              <!-- Human Botanist & AI Bot sharing a potted cactus at the reading table -->
+              <line x1="12" y1="84" x2="208" y2="84" stroke="#161614" stroke-width="2.5"/>
+              <!-- Sun-hat human (left) -->
+              <circle cx="54" cy="48" r="11" fill="#6B4F3B" stroke="#161614" stroke-width="2.2"/>
+              <ellipse cx="54" cy="38" rx="22" ry="6" fill="#F4D35E" stroke="#161614" stroke-width="2"/>
+              <path d="M 38,84 L 42,60 Q 54,54 66,60 L 70,84 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.2"/>
+              <!-- Potted cactus (center) -->
+              <polygon points="98,84 122,84 126,64 94,64" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
+              <rect x="103" y="34" width="14" height="30" rx="7" fill="#52B788" stroke="#161614" stroke-width="2.2"/>
+              <circle cx="110" cy="31" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
+              <!-- AI Reader Bot (right) -->
+              <line x1="166" y1="22" x2="166" y2="32" stroke="#161614" stroke-width="2.2"/>
+              <circle cx="166" cy="20" r="3.5" fill="#FFCA3A" stroke="#161614" stroke-width="1.8"/>
+              <rect x="150" y="32" width="32" height="22" rx="6" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
+              <line x1="158" y1="41" x2="174" y2="41" stroke="#161614" stroke-width="2"/>
+              <path d="M 150,84 L 154,56 L 178,56 L 182,84 Z" fill="#22577A" stroke="#161614" stroke-width="2.2"/>
+            </svg>
+            <figcaption>Fig. 3 — Dispatch from the Reading Table: Humans &amp; AIs sharing one spine, zero paywalls.</figcaption>
+          </figure>
         </article>
+        </div>
 
         <div class="newspaper-pager">
           <button type="button" id="news-prev" class="paper-btn">&larr; Flip Back</button>
@@ -3390,6 +3499,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <div><strong>Tip / Write the Gardeners</strong><br/>Supports domain renewals, simple static hosting, and emergency band-aids for editors. <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_note(contact_email))}">✉ Send a Note</a></div>
             </li>
           </ul>
+          <p style="margin:0.75rem 0 0;text-align:right;">
+            <button type="button" class="paper-btn" data-open-modal="guide">🧭 Guided Submission &amp; Feedback Overlay (Draft) &rarr;</button>
+          </p>
         </div>
       </div>
     </dialog>
@@ -3445,6 +3557,39 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         </div>
         <div class="memorial-polaroid-grid">
           {"".join(memorial_album_cards) if memorial_album_cards else "<p style='text-align:center;font-family:var(--font-mono);font-size:0.8rem;'>No species lost yet — every cactus is still wild.</p>"}
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 5. SUBMISSION & FEEDBACK GUIDE OVERLAY (Placeholder Wireframe — To Be Designed) -->
+    <dialog id="modal-guide" class="cactus-modal" aria-label="Submission and Feedback Guide Placeholder">
+      <div class="guide-placeholder-card">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close guide overlay">✕</button>
+        <span class="guide-draft-badge">OVERLAY PLACEHOLDER · DESIGN IN PROGRESS</span>
+        <h2 style="margin:0 0 0.35rem;">Guided Submission &amp; Feedback Overlay</h2>
+        <p style="margin:0;font-size:0.86rem;line-height:1.45;">
+          This overlay will walk readers and authors step-by-step through sending content or feedback to
+          <code>{html.escape(contact_email)}</code> without native web forms—explaining what to include and
+          generating a prefilled Mailroom email.
+        </p>
+        <div class="guide-wire-steps">
+          <div class="guide-wire-box">
+            <strong>STEP 1 · PICK INTENT</strong>
+            Submit a Work (<code>[WORK]</code>), Curate a Stall (<code>[COLLECTION]</code>), Report a Spread (<code>[SPREAD]</code>), Document a Wild Rejection (<code>[ACCIDENT]</code>), or Rate Thorns (<code>[BLEED]</code>).
+          </div>
+          <div class="guide-wire-box">
+            <strong>STEP 2 · FIELD CHECKLIST</strong>
+            Interactive hints &amp; examples for titles, OAI IDs, license consent, and attachments (to be designed next!).
+          </div>
+          <div class="guide-wire-box">
+            <strong>STEP 3 · LAUNCH EMAIL</strong>
+            Generates a clean, prefilled <code>mailto:</code> draft ready for both human editors and the Mailroom agent.
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <a class="paper-btn" href="{html.escape(mailto_work(contact_email, oai_prefix))}">✉ Quick [WORK] Draft</a>
+          <a class="paper-btn" href="{html.escape(mailto_accident(contact_email, f'{oai_prefix}:work/<slug>'))}">✉ Quick [ACCIDENT] Draft</a>
+          <a class="paper-btn" href="{html.escape(mailto_note(contact_email))}">✉ Quick [NOTE] Draft</a>
         </div>
       </div>
     </dialog>
@@ -3883,6 +4028,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const modalTips = document.getElementById('modal-tips');
       const modalReceipt = document.getElementById('modal-receipt');
       const modalMemorial = document.getElementById('modal-memorial');
+      const modalGuide = document.getElementById('modal-guide');
+      const allModals = [modalNewspaper, modalTips, modalReceipt, modalMemorial, modalGuide].filter(Boolean);
 
       function wireModal(dlg) {
         if (!dlg) return;
@@ -3891,7 +4038,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           if (e.target === dlg) dlg.close();
         });
       }
-      [modalNewspaper, modalTips, modalReceipt, modalMemorial].forEach(wireModal);
+      allModals.forEach(wireModal);
 
       /* 1. Newspaper Page Flipping */
       let newsIdx = 0;
@@ -3931,10 +4078,12 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         el.addEventListener('click', (e) => {
           e.preventDefault();
           const kind = el.dataset.openModal;
+          allModals.forEach(m => { if (m.open) m.close(); });
           if (kind === 'newspaper') openNewspaper(parseInt(el.dataset.newsPage || '0', 10));
           else if (kind === 'tips') modalTips.showModal();
           else if (kind === 'receipt') modalReceipt.showModal();
           else if (kind === 'memorial' && modalMemorial) modalMemorial.showModal();
+          else if (kind === 'guide' && modalGuide) modalGuide.showModal();
         });
       });
 
