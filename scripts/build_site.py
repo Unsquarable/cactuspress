@@ -25,6 +25,7 @@ from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_a
 from mail_templates import (
     mailto_accident,
     mailto_bleed,
+    mailto_character,
     mailto_collection,
     mailto_creature,
     mailto_domesticated,
@@ -3569,6 +3570,25 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         </div>
       </div>
     </dialog>
+
+    <!-- 7. SECRET VISITOR DRESSING ROOM EASTER EGG MODAL (Hidden — 20 character swaps) -->
+    <dialog id="modal-visitor-egg" class="cactus-modal" aria-label="Secret Dressing Room — Suggest a Market Visitor">
+      <div class="guide-placeholder-card" style="border-style:solid;background:#FFF9EC;">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close visitor secret">✕</button>
+        <span class="guide-draft-badge" style="background:#FFD23F;">SECRET DRESSING ROOM</span>
+        <h2 style="margin:0 0 0.4rem;">You've Met the Whole Crowd!</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;line-height:1.48;">
+          Still looking for a new face (well, back of the head) to browse the Cactus Press stalls?
+          You found the hidden dressing room! Pitch us a brand-new visitor character—hat, scarf, antenna, backpack, or whatever belongs by the sea.
+        </p>
+        <p style="margin:0 0 0.9rem;font-family:var(--font-mono);font-size:0.74rem;color:var(--sage);">
+          Click below to open a prefilled <code>[CHARACTER]</code> email to <code>{html.escape(contact_email)}</code>:
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <a class="paper-btn" style="background:#2D6A4F;color:#FFFFFF;" href="{html.escape(mailto_character(contact_email))}">✉ Suggest a New Visitor Character ([CHARACTER])</a>
+        </div>
+      </div>
+    </dialog>
     """
 
     basket_svg = """<svg viewBox="0 0 110 92" width="92" height="78" aria-hidden="true">
@@ -3767,11 +3787,30 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         bubbleTimer = setTimeout(() => walkerBubble.classList.remove('show'), 6500);
       }
 
+      const CHARACTER_GREETINGS = [
+        ['Lovely desert breeze today! Mind the spines.', 'Ooh, fresh prickly editions on the counter!'],
+        ['Beep! Parsing spines and footnotes. Ready to browse.', '01001000 01101001! Lovely static HTML today.'],
+        ['Hey! Just browsing for something weird to read.', 'Brought my backpack—hope these fit in the basket!'],
+        ['Shh… or don\'t! Non-disciplinary books love a bit of noise.', 'Mmm, smells like sun-baked paper and sharp arguments.']
+      ];
+      let charSwaps = 0;
+
       renderCharacter();
       walkerAvatar.addEventListener('click', () => {
         charIdx = (charIdx + 1) % CHARACTERS.length;
+        charSwaps += 1;
         renderCharacter();
-        say('Click any cactus to hear what it is about, or drag it into the basket!');
+        if (charSwaps >= 20) {
+          charSwaps = 0;
+          walkerBubble.classList.remove('show');
+          clearTimeout(bubbleTimer);
+          allModals.forEach(m => { if (m.open) m.close(); });
+          if (modalVisitorEgg) modalVisitorEgg.showModal();
+          return;
+        }
+        const pool = CHARACTER_GREETINGS[charIdx] || ['Hello from the Cactus Market!'];
+        const line = pool[Math.floor(Math.random() * pool.length)];
+        say(line, CHARACTERS[charIdx].name + ':');
       });
 
       function reactAt(specimenEl, clientX) {
@@ -4028,7 +4067,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const modalMemorial = document.getElementById('modal-memorial');
       const modalGuide = document.getElementById('modal-guide');
       const modalBestiaryEgg = document.getElementById('modal-bestiary-egg');
-      const allModals = [modalNewspaper, modalTips, modalReceipt, modalMemorial, modalGuide, modalBestiaryEgg].filter(Boolean);
+      const modalVisitorEgg = document.getElementById('modal-visitor-egg');
+      const allModals = [modalNewspaper, modalTips, modalReceipt, modalMemorial, modalGuide, modalBestiaryEgg, modalVisitorEgg].filter(Boolean);
 
       function wireModal(dlg) {
         if (!dlg) return;

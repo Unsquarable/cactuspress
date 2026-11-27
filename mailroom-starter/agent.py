@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 CMD_RE = re.compile(
-    r"^\s*(?:re:\s*)?\[(WORK|COLLECTION|SPREAD|BLEED|ACCIDENT|CULTIVAR|DOMESTICATED|NOTE|CREATURE|SYNC)\]\s*(.+?)\s*$",
+    r"^\s*(?:re:\s*)?\[(WORK|COLLECTION|SPREAD|BLEED|ACCIDENT|CULTIVAR|DOMESTICATED|NOTE|CREATURE|CHARACTER|SYNC)\]\s*(.+?)\s*$",
     re.IGNORECASE,
 )
 REPLY_RE = re.compile(r"^\s*(APPROVE|SKIP|EDIT)\s+#(\d+)(.*)$", re.IGNORECASE)

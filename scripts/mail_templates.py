@@ -139,3 +139,15 @@ def mailto_creature(contact: str) -> str:
         "<Describe how it should look and animate when it appears on the horizon>\n"
     )
     return build_mailto(contact, subject, body)
+
+
+def mailto_character(contact: str) -> str:
+    subject = "[CHARACTER] <Your Proposed Market Visitor>"
+    body = (
+        "--- CACTUS PRESS VISITOR CHARACTER SUGGESTION (SECRET EASTER EGG!) ---\n"
+        "Character-Name: <Short fun name, e.g. Desert Cyclist, Sleepy Owl, Vintage Robot>\n"
+        "Back-View-Look: <Hat, hair, jacket, backpack, scarf, antenna, or prop seen from behind>\n"
+        "Greeting-Line: <One short greeting when they step up to the stall>\n"
+        "Suggested-By: <Your name or handle>\n"
+    )
+    return build_mailto(contact, subject, body)
