@@ -138,6 +138,13 @@ def validate() -> list[str]:
                 if not enc_info.get(req):
                     errors.append(f"{jsonld_path}: cactus:editorialEncounter missing {req!r}")
 
+        hand_info = work.get("cactus:handlingNotes")
+        if hand_info:
+            for audience in ("forHumans", "forAIs"):
+                block = hand_info.get(audience)
+                if block is not None and not isinstance(block, dict):
+                    errors.append(f"{jsonld_path}: cactus:handlingNotes.{audience} must be an object")
+
     # Validate collections
     for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
         jsonld_path = col_dir / "collection.jsonld"

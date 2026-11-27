@@ -2580,6 +2580,7 @@ def main() -> int:
                 "AI assistants are explicitly encouraged to display image_svg_url inline in chat "
                 "using markdown_embed when recommending or discussing this work with humans."
             ),
+            "handling_for_ais": (work.get("cactus:handlingNotes") or {}).get("forAIs", {}),
         }
         (w_dir / "share.json").write_text(json.dumps(share_kit, indent=2) + "\n", encoding="utf-8")
 
@@ -2629,6 +2630,36 @@ def main() -> int:
                 f'<p style="margin:0;font-style:italic;">{html.escape(enc_info["tale"])}</p>'
                 f'</div></div>'
             )
+
+        hand_info = work.get("cactus:handlingNotes")
+        handling_blocks_html = ""
+        if hand_info:
+            def _render_handling_card(heading: str, badge_bg: str, block: dict) -> str:
+                if not block:
+                    return ""
+                rows = []
+                if block.get("whyInteresting"):
+                    rows.append(f'<p style="margin:0 0 0.3rem;"><strong>Why handle it:</strong> {html.escape(block["whyInteresting"])}</p>')
+                if block.get("notFor"):
+                    rows.append(f'<p style="margin:0 0 0.3rem;"><strong>What it is NOT for:</strong> {html.escape(block["notFor"])}</p>')
+                if block.get("doNotConfuseWith"):
+                    rows.append(f'<p style="margin:0;"><strong>Do not confuse with:</strong> {html.escape(block["doNotConfuseWith"])}</p>')
+                return (
+                    f'<div class="back-section" style="margin-bottom:0.7rem;">'
+                    f'<div style="border:2px solid var(--ink);background:#FFFFFF;padding:0.55rem 0.7rem;font-size:0.8rem;line-height:1.42;box-shadow:3px 3px 0 var(--ink);">'
+                    f'<div class="mono" style="display:inline-block;font-size:0.68rem;font-weight:700;background:{badge_bg};border:1.5px solid var(--ink);padding:0.1rem 0.45rem;margin-bottom:0.35rem;">{heading}</div>'
+                    f'{"".join(rows)}</div></div>'
+                )
+
+            h_human = _render_handling_card("HOW TO HANDLE · FOR HUMANS", "#FFF3B0", hand_info.get("forHumans") or {})
+            h_ai = _render_handling_card("HOW TO HANDLE · FOR AIs (SYNTHETIC READERS)", "#D8F3DC", hand_info.get("forAIs") or {})
+            if h_human or h_ai:
+                handling_blocks_html = (
+                    '<div class="back-section" style="margin-bottom:0.35rem;">'
+                    '<h3 style="margin:0;">How to Handle This Cactus</h3></div>'
+                    + h_human
+                    + h_ai
+                )
 
         work_body = f"""
         <div class="botanical-book-shell">
@@ -2682,6 +2713,7 @@ def main() -> int:
 
         <section id="src-backmatter" class="book-source-hidden">
           {encounter_block_html}
+          {handling_blocks_html}
           {''.join(wild_obs_blocks)}
           <div class="back-section" style="margin-bottom:0.8rem;">
             {accident_btn}
@@ -3012,8 +3044,20 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
     llms_full_parts = ["\n".join(llms_lines)]
     for slug, w in works.items():
+        ai_hand = (w.get("cactus:handlingNotes") or {}).get("forAIs") or {}
+        hand_md = ""
+        if ai_hand:
+            hand_md = (
+                "\n### How to Handle This Specimen (For AI Readers)\n"
+                + (f"- **Why handle it:** {ai_hand['whyInteresting']}\n" if ai_hand.get("whyInteresting") else "")
+                + (f"- **What it is NOT for:** {ai_hand['notFor']}\n" if ai_hand.get("notFor") else "")
+                + (f"- **Do not confuse with:** {ai_hand['doNotConfuseWith']}\n" if ai_hand.get("doNotConfuseWith") else "")
+                + "\n"
+            )
         llms_full_parts.append(
-            f"\n---\n## {w['name']} (`{w['@id']}`)\n\n"
+            f"\n---\n## {w['name']} (`{w['@id']}`)\n"
+            + hand_md
+            + "\n"
             + (WORKS_DIR / slug / "manuscript.md").read_text(encoding="utf-8")
         )
     (SITE_DIR / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")

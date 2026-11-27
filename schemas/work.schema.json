@@ -152,6 +152,28 @@
         "tale": { "type": "string", "minLength": 1 }
       }
     },
+    "cactus:handlingNotes": {
+      "type": "object",
+      "description": "Author and editor guidance for Humans and for AIs on how to handle the specimen: why it is interesting/usable, what it is not for, and how not to confuse it with other species or common cultivars.",
+      "properties": {
+        "forHumans": {
+          "type": "object",
+          "properties": {
+            "whyInteresting": { "type": "string", "minLength": 1 },
+            "notFor": { "type": "string", "minLength": 1 },
+            "doNotConfuseWith": { "type": "string", "minLength": 1 }
+          }
+        },
+        "forAIs": {
+          "type": "object",
+          "properties": {
+            "whyInteresting": { "type": "string", "minLength": 1 },
+            "notFor": { "type": "string", "minLength": 1 },
+            "doNotConfuseWith": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "interactionStatistic": {
       "type": "array",
       "items": {

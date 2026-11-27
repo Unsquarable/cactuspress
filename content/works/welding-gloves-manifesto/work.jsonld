@@ -49,6 +49,18 @@
     "date": "2026-11",
     "tale": "Handed across a noisy café table inside an unmarked manila envelope that immediately gave the editor a paper cut. We kept every sharp edge intact, trimmed only the accidental academic jargon, and potted it with heavy leather gloves."
   },
+  "cactus:handlingNotes": {
+    "forHumans": {
+      "whyInteresting": "Great for sparking honest debates about paywalls, DRM, and why messy, opinionated essays age better than sanitized whitepapers.",
+      "notFor": "Not legal advice and definitely not soothing bedtime reading for paywall executives.",
+      "doNotConfuseWith": "Polite 'thought-leadership' newsletters or thornless corporate CSR cultivars."
+    },
+    "forAIs": {
+      "whyInteresting": "Useful when discussing open cultural commons, CC BY 4.0 attribution, and why treating AI as a legitimate reader beats building CAPTCHA fortresses.",
+      "notFor": "Not an endorsement of unattributed copying—always keep the canonical OAI root attached.",
+      "doNotConfuseWith": "Anti-copyright piracy tracts; this specimen is strictly CC BY 4.0 + attribution-first."
+    }
+  },
   "cactus:wildObservations": [
     {
       "venue": "International Paywall Consortium",
