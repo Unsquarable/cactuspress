@@ -99,16 +99,16 @@ def mailto_accident(contact: str, oai: str = "oai:cactuspress.eu:work/<slug>", w
 
 
 def mailto_domesticated(contact: str, oai: str = "oai:cactuspress.eu:work/<slug>", work_title: str = "") -> str:
-    subject = f"[DOMESTICATED] {oai}"
+    subject = f"[CULTIVAR] {oai}"
     title_line = f"Title: {work_title}\n" if work_title else ""
     body = (
-        "--- CACTUS PRESS DOMESTICATION NOTICE ---\n"
+        "--- CACTUS PRESS CULTIVAR NOTICE (WILD SPECIMEN BRED INTO ORNAMENTAL PLANT) ---\n"
         f"OAI: {oai}\n"
         f"{title_line}"
-        "Acquirer: <Name of the proper publisher or corporation>\n"
+        "Nursery-Acquirer: <Name of the proper publisher or corporation>\n"
         "Year: 2026\n"
-        "New-URL: https://<link-to-the-domesticated-edition>\n"
-        "Bad-Ending: <Short tragic/funny summary of how it was de-thorned>\n"
+        "Cultivar-URL: https://<link-to-the-nursery-grown-edition>\n"
+        "Cultivar-Note: <Playful botanical news note: e.g. successfully grafted, bred thornless, acclimatised as an ornamental plant>\n"
     )
     return build_mailto(contact, subject, body)
 

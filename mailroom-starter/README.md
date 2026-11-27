@@ -29,7 +29,8 @@ See [../docs/MAILROOM_EMAIL_TEMPLATES.md](../docs/MAILROOM_EMAIL_TEMPLATES.md) (
 | `[SPREAD] <OAI>` | Map external republication URLs & public audience counters | `cactus:spread` in `work.jsonld` |
 | `[BLEED] <OAI>` | Record a Bleed Scale rating (`tickled\|scratched\|bled\|impaled`) | `interactionStatistic` & `cactus:edginess` |
 | `[ACCIDENT] <OAI>` | Record an *Observation in the Wild* rejection / injury | `cactus:wildObservations` |
-| `[DOMESTICATED] <OAI>` | Mark a work Sold Out / acquired by a conventional publisher | `cactus:domesticated` (Polaroid stall) |
+| `[CULTIVAR] <OAI>` | Record a wild work bred/grafted into a nursery-grown ornamental cultivar (`[DOMESTICATED]` alias) | `cactus:domesticated` (Cultivars Book) |
+| `[CREATURE] <Name>` | Horizon Bestiary creature/device suggestion (3-click Easter egg) | Weekly Editor Digest |
 | `[NOTE] <Topic>` | General note or tip to the gardeners | Weekly Editor Digest |
 | `[SYNC]` | Sync webserver Human+AI access log stats into a Draft PR | `interactionStatistic` |
 | `APPROVE #<pr>` / `EDIT #<pr>` / `SKIP #<pr>` | Allowlisted human editor sign-off gate | GitHub Draft PR merge/amend/close |

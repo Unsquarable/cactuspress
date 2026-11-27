@@ -77,7 +77,8 @@ Because `cactuspress.eu` uses **no native web forms or databases**, both public 
 - **`[SPREAD] <OAI>`** — Report an external mirror/transplant (`URL`, `Audience-Hint`, `Note`) to update `cactus:spread`.
 - **`[BLEED] <OAI>`** — Submit a Bleed Scale rating (`Level: tickled|scratched|bled|impaled`, `Reader`, `Comment`).
 - **`[ACCIDENT] <OAI>`** — Report an *Observation in the Wild* rejection/injury (`Venue`, `Year`, `Incident-Type`, `Quote`, `Field-Note`) for `cactus:wildObservations`.
-- **`[DOMESTICATED] <OAI>`** — Report a work acquired by a conventional publisher (`Acquirer`, `Year`, `New-URL`, `Bad-Ending`) to move it to the Sold Out Polaroid stall (`cactus:domesticated`).
+- **`[CULTIVAR] <OAI>`** *(alias: `[DOMESTICATED]`)* — Announce a wild work accepted by a proper publisher (`Nursery-Acquirer`, `Year`, `Cultivar-URL`, `Cultivar-Note` written in botanical cultivar lingo—e.g. *successfully grafted, bred thornless, acclimatised, nursery-grown ornamental plant*). Moves the specimen into the tabletop **Cultivars** Memorial Book and drafts a Nursery Bulletin for editors.
+- **`[CREATURE] <Name>`** — Suggest a new Horizon Bestiary monster, bird, or retro device (unlocked via the 3-click horizon Easter egg).
 - **`[NOTE] <Topic>`** — General note, tip, or postcard to the gardeners (included in the weekly digest).
 - **`[SYNC]`** — Sync webserver Human/AI reader counts and pending feedback into a Draft PR.
 - **`APPROVE #<pr>` / `EDIT #<pr>` / `SKIP #<pr>`** — Allowlisted human-editor sign-off gate.

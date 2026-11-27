@@ -4,13 +4,13 @@
   "@type": "Book",
   "identifier": "oai:cactuspress.eu:work/tamed-succulent-notes",
   "name": "Notes on an Obedient Succulent",
-  "description": "Once a wild, unruly non-disciplinary pamphlet—tragically accepted by a proper academic conglomerate, de-thorned, and potted behind a paywall.",
+  "description": "Once a wild, unruly non-disciplinary pamphlet—now successfully grafted, bred thornless, and acclimatised as an ornamental nursery-grown cultivar.",
   "author": { "@type": "Person", "name": "Dr. Ficus Sellout" },
   "datePublished": "2026-11-26",
   "inLanguage": "en",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-  "cactus:licenseRider": "Originally grown wild at Cactus Press before domestication. Keep the OAI root attached in loving memory.",
-  "keywords": ["domesticated", "sold-out", "satire", "pilot"],
+  "cactus:licenseRider": "Originally grown wild at Cactus Press before becoming a commercial cultivar. Keep the OAI root attached in loving memory.",
+  "keywords": ["cultivar", "ornamental", "nursery-grown", "satire", "pilot"],
   "cactus:aiReadiness": {
     "aiWelcome": true,
     "rawMarkdownUrl": "/works/tamed-succulent-notes/raw.md",
@@ -31,10 +31,10 @@
     "dominantLevel": "tickled"
   },
   "cactus:domesticated": {
-    "status": "sold-out",
+    "status": "cultivar",
     "acquirer": "OmniPress Academic Holdings™",
     "year": 2026,
-    "badEnding": "Patented by a megacorporation, professionally de-thorned by three peer reviewers, and locked behind a $49.99 PDF paywall.",
+    "badEnding": "Successfully grafted onto corporate rootstock, bred thornless by three peer reviewers, acclimatised for polite boardrooms, and sold as an ornamental $49.99 paywalled PDF.",
     "newUrl": "https://example.org/omnipress/obedient-succulent"
   },
   "sameAs": ["https://example.org/omnipress/obedient-succulent"],

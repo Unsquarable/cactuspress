@@ -892,10 +892,11 @@ body.market-page footer.site-footer {{
 .plant-label:hover {{ background: #FFF7D6; }}
 .plant-label .label-title {{
   display: block;
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-weight: 700;
-  font-size: var(--tag-size, 0.9rem);
-  line-height: 1.16;
+  font-size: var(--tag-size, 0.76rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }}
 
@@ -2027,7 +2028,7 @@ def main() -> int:
       <h2>Observations in the Wild (Documenting Rejections)</h2>
       <p>Conventional journals and polite committees routinely reject non-disciplinary works—saying they are &ldquo;too sharp,&rdquo; &ldquo;unclassifiable,&rdquo; or &ldquo;not a fit for our readership.&rdquo; At Cactus Press, we do not hide rejections: we record them with pride as <strong>Observations in the Wild</strong>—field reports of someone accidentally stepping on, sitting on, or trying to hug a wild cactus. Each rejection is illustrated with a woodcut accident sketch right inside the work's Botanical Field Guide.</p>
       <h2>Cultivars (Memorial of Lost Species)</h2>
-      <p>Sometimes a wild cactus is accepted by a &ldquo;proper&rdquo; publisher or corporation, professionally de-thorned, patented, and placed behind a paywall. Rather than deleting it, we press a vintage Polaroid of the lost specimen into our tabletop <strong>Cultivars</strong> Memorial Book-Catalogue—recording its tragic/funny &ldquo;bad ending&rdquo; alongside a link to the new domesticated edition.</p>
+      <p>Sometimes a wild cactus is accepted by a &ldquo;proper&rdquo; publisher or nursery—successfully grafted, bred thornless, acclimatised for polite shelves, and sold as an ornamental plant behind a paywall. Rather than deleting it, we press a vintage Polaroid of the lost specimen into our tabletop <strong>Cultivars</strong> Memorial Book—recording its nursery-grown fate alongside a link to the new ornamental edition.</p>
       <p><a class="pill sage" href="../manifesto/index.html">Read the Manifesto</a> <a class="pill" href="../license/index.html">Cactus License</a> <a class="pill" href="../contribute/index.html">Submission &amp; Feedback Templates</a> <a class="pill" href="../llms.txt">AI Reader Index (llms.txt)</a></p>
     </section>
     <h2>Botanical Species Grown From OAI</h2>
@@ -2337,11 +2338,11 @@ def main() -> int:
         if dom_info:
             dom_banner_html = (
                 f'<div class="domesticated-banner">'
-                f'<strong>SOLD OUT · DOMESTICATED ({dom_info["year"]})</strong>'
-                f'Acquired by <em>{html.escape(dom_info["acquirer"])}</em>: {html.escape(dom_info["badEnding"])}<br/>'
+                f'<strong>CULTIVAR · NURSERY-GROWN ({dom_info["year"]})</strong>'
+                f'Successfully grafted &amp; acclimatised by <em>{html.escape(dom_info["acquirer"])}</em>: {html.escape(dom_info["badEnding"])}<br/>'
                 f'<a class="paper-btn" style="margin-top:0.4rem;display:inline-block;" '
                 f'href="{html.escape(dom_info["newUrl"])}" target="_blank" rel="noopener">'
-                f'Visit Domesticated Edition &rarr;</a></div>'
+                f'Visit Nursery Edition &rarr;</a></div>'
             )
 
         accident_btn = (
@@ -2355,7 +2356,7 @@ def main() -> int:
             f'✉ Report a Transplant / Mirror</a>'
             + (
                 f'<a class="paper-btn" href="{html.escape(mailto_domesticated(contact_email, work["@id"], work["name"]))}">'
-                f'✉ Report Domestication</a>'
+                f'✉ Report Cultivar / Nursery Edition</a>'
                 if not dom_info
                 else ""
             )
@@ -2859,13 +2860,13 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         blurb = curatorial_desc or w.get("description", "")
         title = w["name"]
         if len(title) <= 22:
-            tag_size = "0.94rem"
+            tag_size = "0.8rem"
         elif len(title) <= 34:
-            tag_size = "0.82rem"
-        elif len(title) <= 46:
             tag_size = "0.73rem"
-        else:
+        elif len(title) <= 46:
             tag_size = "0.66rem"
+        else:
+            tag_size = "0.6rem"
         grp, _ = generate_cactus_group(
             w["@id"],
             pot_shape=pot_shape,
@@ -2967,28 +2968,28 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         if not dom_is_empty
         else ""
     )
-    compact_memorial_book_svg = f"""<svg viewBox="0 0 240 248" width="94" height="98" aria-hidden="true">
+    compact_memorial_book_svg = f"""<svg viewBox="0 0 240 256" width="102" height="108" aria-hidden="true">
       <!-- Wooden tabletop book easel stand -->
-      <path d="M 46,226 L 194,226 L 184,242 L 56,242 Z" fill="#B07D56" stroke="#161614" stroke-width="4" stroke-linejoin="round"/>
-      <rect x="92" y="212" width="56" height="14" rx="2" fill="#9C6B46" stroke="#161614" stroke-width="3.5"/>
+      <path d="M 42,232 L 198,232 L 188,248 L 52,248 Z" fill="#B07D56" stroke="#161614" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="92" y="218" width="56" height="14" rx="2" fill="#9C6B46" stroke="#161614" stroke-width="3.5"/>
       {popping_polaroids_svg}
       <!-- Hardcover Book Pages Edge -->
-      <rect x="52" y="42" width="144" height="176" rx="5" fill="#F4F1E8" stroke="#161614" stroke-width="4"/>
+      <rect x="52" y="42" width="148" height="182" rx="5" fill="#F4F1E8" stroke="#161614" stroke-width="4"/>
       <!-- Book Spine & Linen Cover -->
-      <rect x="44" y="48" width="146" height="176" rx="5" fill="#3D3A4B" stroke="#161614" stroke-width="4"/>
-      <rect x="44" y="48" width="22" height="176" rx="3" fill="#2C2A35" stroke="#161614" stroke-width="4"/>
-      <!-- Gold-Embossed Botanical Frame -->
-      <rect x="76" y="62" width="102" height="148" rx="3" fill="none" stroke="#F4D35E" stroke-width="2.6" stroke-dasharray="5 3"/>
+      <rect x="42" y="48" width="152" height="182" rx="5" fill="#3D3A4B" stroke="#161614" stroke-width="4"/>
+      <rect x="42" y="48" width="18" height="182" rx="3" fill="#2C2A35" stroke="#161614" stroke-width="4"/>
       <!-- Tiny Ghost Cactus Silhouette Emblem -->
-      <g transform="translate(127, 114)" opacity="0.9">
-        <rect x="-8" y="-18" width="16" height="36" rx="8" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
-        <path d="M -8,2 L -19,2 Q -23,2 -23,-6 L -23,-14 Q -23,-18 -18,-18 Q -14,-18 -14,-14 L -14,-6 L -8,-6 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
-        <path d="M 8,-2 L 19,-2 Q 23,-2 23,-10 L 23,-16 Q 23,-20 18,-20 Q 14,-20 14,-16 L 14,-10 L 8,-10 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
+      <g transform="translate(126, 86)" opacity="0.92">
+        <rect x="-7" y="-15" width="14" height="30" rx="7" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
+        <path d="M -7,2 L -16,2 Q -20,2 -20,-5 L -20,-11 Q -20,-15 -16,-15 Q -12,-15 -12,-11 L -12,-5 L -7,-5 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
+        <path d="M 7,-2 L 16,-2 Q 20,-2 20,-8 L 20,-13 Q 20,-17 16,-17 Q 12,-17 12,-13 L 12,-8 L 7,-8 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
       </g>
-      <!-- Cover Title Plate -->
-      <rect x="78" y="148" width="98" height="48" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.6"/>
-      <text x="127" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-weight="700" fill="#161614">CULTIVARS</text>
-      <text x="127" y="185" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#C81D25">{"NONE YET" if dom_is_empty else f"{dom_count} SOLD OUT"}</text>
+      <!-- Large, Readable CULTIVARS Cover Label -->
+      <rect x="64" y="118" width="124" height="44" rx="3" fill="#FAF9F5" stroke="#161614" stroke-width="3"/>
+      <text x="126" y="147" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700" fill="#161614">CULTIVARS</text>
+      <!-- Clean Counter Badge at the Bottom of the Book -->
+      <rect x="96" y="176" width="60" height="34" rx="17" fill="#FFD23F" stroke="#161614" stroke-width="3"/>
+      <text x="126" y="200" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700" fill="#161614">{dom_count}</text>
     </svg>"""
     cultivars_book_html = (
         f'<button type="button" class="table-cultivars-book{" empty" if dom_is_empty else ""}" '
@@ -3148,9 +3149,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'</g>'
             f'<g transform="translate(112, 52) rotate(-12)">'
             f'<rect x="-52" y="-13" width="104" height="24" rx="2" fill="#FAF9F5" fill-opacity="0.9" stroke="#C81D25" stroke-width="2.4" stroke-dasharray="5 2"/>'
-            f'<text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#C81D25">SOLD OUT</text>'
+            f'<text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#C81D25">CULTIVAR</text>'
             f'</g>'
-            f'<text x="110" y="198" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#4A4E69">DOMESTICATED{html.escape(year_txt)}</text>'
+            f'<text x="110" y="198" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#4A4E69">NURSERY-GROWN{html.escape(year_txt)}</text>'
             f'<rect x="82" y="0" width="56" height="13" rx="1" transform="rotate(-2 110 6)" fill="#F4D35E" stroke="#161614" stroke-width="1.8"/>'
             f'</svg>'
         )
@@ -3158,10 +3159,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'<article class="memorial-entry">'
             f'{pol_svg}'
             f'<h3>{html.escape(w["name"])}</h3>'
-            f'<div class="memorial-meta">Acquired by {html.escape(dom["acquirer"])}{html.escape(year_txt)}</div>'
+            f'<div class="memorial-meta">Grafted &amp; bred by {html.escape(dom["acquirer"])}{html.escape(year_txt)}</div>'
             f'<p>{html.escape(dom["badEnding"])}</p>'
             f'<div class="memorial-entry-actions">'
-            f'<a class="paper-btn" href="{html.escape(dom["newUrl"])}" target="_blank" rel="noopener">Visit Domesticated Edition &rarr;</a>'
+            f'<a class="paper-btn" href="{html.escape(dom["newUrl"])}" target="_blank" rel="noopener">Visit Nursery Edition &rarr;</a>'
             f'<a class="paper-btn" href="works/{s}/index.html?stall=stall-all">Archive Guide</a>'
             f'</div></article>'
         )
@@ -3374,7 +3375,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <p>Behind the sunlit stalls sits the Greenhouse—where human editors, local Mailroom desktop agents, and legitimate AI readers grow non-disciplinary works together.</p>
           <p><strong>1. Zero-Form Mailroom:</strong> Submissions (<code>[WORK]</code>), stalls (<code>[COLLECTION]</code>), spreads (<code>[SPREAD]</code>), and Bleed Scale notes arrive via structured emails to <code>{html.escape(contact_email)}</code>—parsed by humans and our local Mailroom agent.</p>
           <p><strong>2. Observations in the Wild (Rejections):</strong> When polite journals or committees reject a piece, we record it with pride as a field accident—illustrated with a woodcut sketch inside the work's Botanical Field Guide.</p>
-          <p><strong>3. Cultivars (Lost Species):</strong> If a wild cactus is accepted by a &ldquo;proper&rdquo; publisher, de-thorned, and paywalled, we press its Polaroid into the tabletop <strong>Cultivars</strong> Memorial Book with its tragic bad ending and a link to the domesticated edition.</p>
+          <p><strong>3. Cultivars (Lost Species):</strong> If a wild cactus is accepted by a &ldquo;proper&rdquo; nursery—successfully grafted, bred thornless, and acclimatised as an ornamental plant—we press its Polaroid into the tabletop <strong>Cultivars</strong> Memorial Book with a link to the nursery-grown edition.</p>
           <figure class="gazette-vignette">
             {render_wild_accident_svg("stepped_on", width=132, height=92)}
             <figcaption>Fig. 2 — Greenhouse Bulletin: Rejections composted daily into documented species traits.</figcaption>
@@ -3509,7 +3510,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close memorial book">✕</button>
         <div class="memorial-album-header">
           <h2>CULTIVARS · MEMORIAL OF LOST SPECIES</h2>
-          <p>In loving memory of wild cacti bred, de-thorned, and patented as cultivated varieties by proper publishers.</p>
+          <p>In loving memory of wild cacti successfully grafted, bred thornless, and acclimatised as ornamental plants by proper nurseries.</p>
         </div>
         <div class="memorial-polaroid-grid">
           {"".join(memorial_album_cards) if memorial_album_cards else "<p style='text-align:center;font-family:var(--font-mono);font-size:0.8rem;'>No species lost yet — every cactus is still wild.</p>"}

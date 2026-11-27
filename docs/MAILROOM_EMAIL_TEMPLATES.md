@@ -109,18 +109,28 @@ Quote: <Best line from the rejection letter or incident>
 Field-Note: <Short funny context>
 ```
 
-### `[DOMESTICATED] <OAI>` — Report a Sold Out / Corporate Acquisition
-- **UI Triggers:** Wild Work Book Backmatter (`Report Domestication`)
-- **Target in Repo:** `cactus:domesticated` in `work.jsonld` (via `cactus_cli.py domesticate`) — moves work to the `#stall-sold-out` Polaroid stall
+### `[CULTIVAR] <OAI>` — Announce a Cultivated Variety (Accepted by a Proper Publisher)
+- **UI Triggers:** Wild Work Book Backmatter (`Report Cultivar / Nursery Edition`)
+- **Aliases:** `[DOMESTICATED]` is also accepted by `agent.py` for backward compatibility.
+- **Target in Repo:** `cactus:domesticated` in `work.jsonld` (via `cactus_cli.py domesticate`) — presses a vintage Polaroid into the tabletop **Cultivars** Memorial Book
 ```text
---- CACTUS PRESS DOMESTICATION NOTICE ---
+--- CACTUS PRESS CULTIVAR NOTICE (WILD SPECIMEN BRED INTO ORNAMENTAL PLANT) ---
 OAI: oai:cactuspress.eu:work/<slug>
 Title: <Work title>
-Acquirer: <Name of the proper publisher or corporation>
+Nursery-Acquirer: <Name of the proper publisher or corporation>
 Year: 2026
-New-URL: https://<link-to-the-domesticated-edition>
-Bad-Ending: <Short tragic/funny summary of how it was de-thorned>
+Cultivar-URL: https://<link-to-the-nursery-grown-edition>
+Cultivar-Note: <Playful botanical news note: e.g. successfully grafted, bred thornless, acclimatised as an ornamental plant>
 ```
+
+#### Cultivar Lingo & News Style Guidelines (For Editors & Mailroom)
+When a wild Cactus work is accepted by a conventional publisher, journal, or press, we celebrate it with affectionate botanical irony—never bitter, always corny:
+- **Preferred vocabulary:** *cultivar*, *cultivated variety*, *ornamental plant*, *successfully grafted*, *bred thornless*, *acclimatised for polite shelves*, *nursery-grown*, *potted in climate-controlled halls*, *patented hybrid*.
+- **Avoid:** Dry corporate press-release phrasing ("We are pleased to announce a licensing transfer...").
+- **How to add news about a Cultivar in the Mailroom:**
+  1. Send `[CULTIVAR] oai:cactuspress.eu:work/<slug>` with `Nursery-Acquirer`, `Year`, `Cultivar-URL`, and a 1-sentence `Cultivar-Note` written in cultivar lingo.
+  2. The Mailroom opens a Draft PR updating `work.jsonld` (so the work moves into the tabletop **Cultivars** Memorial Book and increments the counter on the bottom of the book) and drafts a short *"Nursery Bulletin"* blurb for the Weekly Editor Digest & Cactus Gazette.
+  3. Always keep the original Cactus OAI root and a working link to the new nursery-grown edition so readers can visit the ornamental plant in its new pot.
 
 ### `[NOTE] Hello Cactus Press` — General Note / Tip to the Gardeners
 - **UI Triggers:** Tip Jar modal (`Tip / Write the Gardeners`) · `/contribute/`
