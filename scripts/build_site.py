@@ -443,47 +443,93 @@ body.market-page footer.site-footer {{
 .stall-open-frame::before {{ left: 0; }}
 .stall-open-frame::after {{ right: 0; }}
 
-/* Optional Proportional Upper Tier Shelf (reduces horizontal scroll on tall/narrow screens) */
+/* Connected Stepped Back Riser Shelf (Perspective 2-Row Display on the Market Table) */
 .upper-shelf-wrap {{
   display: none;
   flex-direction: column;
   position: relative;
   z-index: 2;
-  margin-bottom: -10px;
+  margin-bottom: -194px;
 }}
 .stall-panel.two-tier .upper-shelf-wrap {{
   display: flex;
 }}
 .upper-shelf-wrap .table-scroll {{
-  padding: 0 5.5rem 0 3.5rem;
-  gap: 1.1rem;
+  padding: 0 5.5rem 0 5.5rem;
+  gap: 3.4rem;
+  overflow-y: visible;
 }}
 .upper-shelf-wrap .shop-specimen {{
-  flex: 0 0 172px;
+  flex: 0 0 144px;
+  filter: brightness(0.96);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}}
+.upper-shelf-wrap .shop-specimen:hover {{
+  filter: brightness(1);
+  z-index: 8;
 }}
 .upper-shelf-wrap .shop-specimen .cactus-hit {{
-  width: 156px;
-  height: 148px;
+  width: 132px;
+  height: 122px;
 }}
 .upper-shelf-wrap .plant-label {{
-  width: 158px;
-  height: 48px;
-  margin-top: -12px;
+  width: 138px;
+  height: 40px;
+  margin-top: -10px;
+  margin-bottom: 8px;
+  padding: 0.2rem 0.35rem;
+}}
+.upper-shelf-wrap .plant-label .label-title {{
+  font-size: calc(var(--tag-size, 0.9rem) * 0.8);
 }}
 .upper-shelf-ledge {{
   height: 14px;
-  margin: 0 28px;
-  background: #FFFFFF;
+  margin: 0 30px;
+  background: #F4F1E8;
   border: 3px solid var(--ink);
   border-radius: 3px;
-  box-shadow: 0 4px 0 rgba(22, 22, 20, 0.16);
+  box-shadow: 0 4px 0 rgba(22, 22, 20, 0.18);
+  position: relative;
+  z-index: 2;
+}}
+.upper-shelf-riser {{
+  height: 152px;
+  margin: 0 42px;
+  background: repeating-linear-gradient(
+    90deg,
+    #C69363 0 64px,
+    #BC8858 64px 128px
+  );
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  box-shadow: inset 0 8px 0 rgba(22, 22, 20, 0.16);
+}}
+.stall-panel.two-tier .table-browse-wrap {{
+  z-index: 4;
+  pointer-events: none;
+}}
+.stall-panel.two-tier .table-browse-wrap .table-scroll {{
+  gap: 2.4rem;
+  pointer-events: none;
+}}
+.stall-panel.two-tier .table-browse-wrap .shop-specimen,
+.stall-panel.two-tier .table-browse-wrap .table-arrow {{
+  pointer-events: auto;
+}}
+.stall-panel.two-tier .table-browse-wrap .shop-specimen {{
+  flex: 0 0 182px;
 }}
 .stall-panel.two-tier .table-browse-wrap .shop-specimen .cactus-hit {{
-  width: 175px;
-  height: 166px;
+  width: 168px;
+  height: 156px;
+}}
+.stall-panel.two-tier .table-browse-wrap .plant-label {{
+  width: 174px;
+  height: 48px;
+  margin-top: -14px;
 }}
 .stall-panel.two-tier .table-legs {{
-  height: 46px;
+  height: 52px;
 }}
 
 /* Horizontal Table Browse Track with Left/Right Scroll Arrows */
@@ -617,26 +663,13 @@ body.market-page footer.site-footer {{
 .shop-specimen:active {{ cursor: grabbing; }}
 .shop-specimen.dragging {{ opacity: 0.45; transform: scale(0.94); }}
 .shop-specimen.domesticated .cactus-hit {{
-  filter: grayscale(0.72) contrast(0.92);
-  opacity: 0.85;
+  width: 184px;
+  height: 200px;
 }}
-.sold-out-stamp {{
-  position: absolute;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-10deg);
-  background: rgba(255, 255, 255, 0.94);
-  border: 3px dashed var(--crimson);
-  color: var(--crimson);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 0.2rem 0.55rem;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 5;
-  box-shadow: 2px 2px 0 var(--ink);
+.shop-specimen.domesticated .cactus-hit:hover,
+.shop-specimen.domesticated .cactus-hit:focus-visible {{
+  transform: translateY(-4px) rotate(1.5deg);
+  filter: drop-shadow(0 0 10px rgba(255, 224, 102, 0.85));
 }}
 .domesticated-banner {{
   width: 100%;
@@ -2301,20 +2334,63 @@ def main() -> int:
         dom = w.get("cactus:domesticated")
         dom_cls = " domesticated" if dom else ""
         draggable_attr = "false" if dom else "true"
-        stamp_html = '<span class="sold-out-stamp">SOLD OUT · DOMESTICATED</span>' if dom else ""
         dom_attrs = (
             f' data-domesticated="true" data-acquirer="{html.escape(dom["acquirer"])}" '
             f'data-ending="{html.escape(dom["badEnding"])}" data-new-url="{html.escape(dom["newUrl"])}"'
             if dom
             else ""
         )
+        if dom:
+            clip_id = f"pol-clip-{slug}"
+            tilt = -3.2 if (hash(slug) % 2 == 0) else 2.8
+            year_txt = f" · {dom['year']}" if dom.get("year") else ""
+            cap_txt = f"DOMESTICATED{year_txt}"
+            # Render the cactus as a nostalgic Polaroid snapshot sitting in a little wooden stand
+            polaroid_svg = (
+                f'<svg class="cactus-hit" viewBox="0 0 240 264" role="button" tabindex="0" '
+                f'aria-label="Inspect Polaroid of domesticated work {html.escape(title)}">'
+                f'<defs><clipPath id="{clip_id}"><rect x="30" y="24" width="180" height="162" rx="2"/></clipPath></defs>'
+                # Little wooden photo stand block resting flush on the table
+                f'<rect x="64" y="236" width="112" height="22" rx="4" fill="#B07D56" stroke="#161614" stroke-width="3.5"/>'
+                f'<line x1="74" y1="242" x2="166" y2="242" stroke="#161614" stroke-width="2.5"/>'
+                # Tilted Polaroid frame
+                f'<g transform="rotate({tilt} 120 132)">'
+                # Hard offset shadow
+                f'<rect x="24" y="16" width="200" height="228" rx="3" fill="#161614" opacity="0.22"/>'
+                # White Polaroid card
+                f'<rect x="18" y="10" width="204" height="230" rx="3" fill="#FAF9F5" stroke="#161614" stroke-width="3.5"/>'
+                # Vintage photo backdrop inside window
+                f'<rect x="30" y="24" width="180" height="162" fill="#E3E6DE" stroke="#161614" stroke-width="2.5"/>'
+                # Clipped desaturated cactus memory inside the Polaroid photo
+                f'<g clip-path="url(#{clip_id})">'
+                f'<rect x="30" y="136" width="180" height="50" fill="#D5CCB8"/>'
+                f'<g transform="translate(120, 108) scale(0.42) translate(-250, -235)" opacity="0.78">{grp}</g>'
+                # Warm vintage photo wash
+                f'<rect x="30" y="24" width="180" height="162" fill="#C9B896" opacity="0.22"/>'
+                f'</g>'
+                # Diagonal red SOLD OUT rubber stamp inside photo corner
+                f'<g transform="translate(122, 62) rotate(-13)">'
+                f'<rect x="-56" y="-14" width="112" height="26" rx="2" fill="#FAF9F5" fill-opacity="0.88" stroke="#C81D25" stroke-width="2.6" stroke-dasharray="5 2"/>'
+                f'<text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" letter-spacing="1.5" fill="#C81D25">SOLD OUT</text>'
+                f'</g>'
+                # Handwritten-style caption on thick Polaroid bottom margin
+                f'<text x="120" y="216" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#4A4E69">{html.escape(cap_txt)}</text>'
+                # Little masking tape strip on top edge
+                f'<rect x="92" y="2" width="56" height="15" rx="1" transform="rotate(-2 120 10)" fill="#F4D35E" fill-opacity="0.88" stroke="#161614" stroke-width="2"/>'
+                f'</g>'
+                f'</svg>'
+            )
+            media_html = polaroid_svg
+        else:
+            media_html = (
+                f'<svg class="cactus-hit" viewBox="0 0 500 470" role="button" tabindex="0" '
+                f'aria-label="Touch or drag {html.escape(title)}">{grp}</svg>'
+            )
         return (
             f'<div class="shop-specimen{dom_cls}" draggable="{draggable_attr}" data-slug="{slug}" data-oai="{html.escape(w["@id"])}" '
             f'data-title="{html.escape(title)}" data-desc="{html.escape(blurb)}" '
             f'data-thorns="{t_level}" data-url="{work_href}" data-epub="works/{slug}/{slug}.epub"{dom_attrs}>'
-            f'{stamp_html}'
-            f'<svg class="cactus-hit" viewBox="0 0 500 470" role="button" tabindex="0" '
-            f'aria-label="Touch or drag {html.escape(title)}">{grp}</svg>'
+            f'{media_html}'
             f'<a class="plant-label" href="{work_href}" title="Open Botanical Field Guide for {html.escape(title)}" style="--tag-size:{tag_size};">'
             f'<span class="label-title">{html.escape(title)}</span>'
             f'</a></div>'
@@ -2362,6 +2438,7 @@ def main() -> int:
                 <div class="upper-shelf-wrap">
                   <div class="table-scroll upper-scroll"></div>
                   <div class="upper-shelf-ledge" aria-hidden="true"></div>
+                  <div class="upper-shelf-riser" aria-hidden="true"></div>
                 </div>
                 <div class="table-browse-wrap">
                   <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
@@ -2398,6 +2475,7 @@ def main() -> int:
             <div class="upper-shelf-wrap">
               <div class="table-scroll upper-scroll"></div>
               <div class="upper-shelf-ledge" aria-hidden="true"></div>
+              <div class="upper-shelf-riser" aria-hidden="true"></div>
             </div>
             <div class="table-browse-wrap">
               <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
@@ -2432,6 +2510,7 @@ def main() -> int:
                 <div class="upper-shelf-wrap">
                   <div class="table-scroll upper-scroll"></div>
                   <div class="upper-shelf-ledge" aria-hidden="true"></div>
+                  <div class="upper-shelf-riser" aria-hidden="true"></div>
                 </div>
                 <div class="table-browse-wrap">
                   <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
@@ -2813,8 +2892,8 @@ def main() -> int:
         ];
         allSpecs.forEach(el => mainScroll.appendChild(el));
 
-        // Use 2 stepped shelves when screen height allows AND single row would crowd/overflow
-        const tallEnough = window.innerHeight >= 740;
+        // Use 2 connected stepped rows when screen height allows AND single row would crowd/overflow
+        const tallEnough = window.innerHeight >= 660;
         const singleRowWidth = allSpecs.length * 235;
         const useTwoTier = tallEnough && allSpecs.length >= 4 && singleRowWidth > (window.innerWidth - 180);
         panel.classList.toggle('two-tier', useTwoTier);
@@ -2852,6 +2931,7 @@ def main() -> int:
         layoutStallShelves(panel);
       });
       window.addEventListener('resize', () => panels.forEach(layoutStallShelves));
+      window.addEventListener('pageshow', () => panels.forEach(layoutStallShelves));
 
       function showStall(btn) {
         const id = btn.dataset.target;
