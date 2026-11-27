@@ -1,5 +1,5 @@
 ---
-oai: oai:cactuspress.eu:work/hello-thorns
+oai: oai:cactuspress.eu:work/2026-0001
 title: "Hello, Thorns: A Field Guide to Prickly Publishing"
 author: "The Cactus Collective"
 license: "CC BY 4.0 + Handle With Caution"
@@ -16,4 +16,4 @@ Most publishing pretends to be smooth, frictionless, and neatly sorted into disc
 
 ## How This Work Spreads {#sec-3}
 
-Wherever this text travels—as an EPUB, a print PDF, a mirror on the Internet Archive, or a citation in an AI response—its OAI root (`oai:cactuspress.eu:work/hello-thorns`) points back to Cactus.
+Wherever this text travels—as an EPUB, a print PDF, a mirror on the Internet Archive, or a citation in an AI response—its OAI root (`oai:cactuspress.eu:work/2026-0001`) points back to Cactus.

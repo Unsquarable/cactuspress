@@ -1,5 +1,5 @@
 ---
-oai: oai:cactuspress.eu:work/soft-soil-for-stubborn-ideas
+oai: oai:cactuspress.eu:work/2026-0004
 title: "Soft Soil for Stubborn Ideas"
 author: "Nora Desert"
 license: "CC BY 4.0 + Handle With Caution"

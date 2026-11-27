@@ -268,7 +268,7 @@ def build_vignettes_for_work(slug: str) -> int:
     for vig in vignettes:
         vid = vig["id"]
         anchor = vig.get("targetAnchor", "")
-        entry_url = f"{base_url}/works/{slug}/{anchor}"
+        entry_url = f"{base_url}/oai/work/{slug}/{anchor}"
         img_path = resolve_vignette_image(work_dir, vig)
 
         svg_name = f"{vid}.svg"

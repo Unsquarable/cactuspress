@@ -59,7 +59,7 @@ CLOUDFLARE_HEADERS = """# Cactus Press — Cloudflare Pages / Netlify Headers
   Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
 
-/works/*/raw.md
+/oai/work/*/raw.md
   Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
 

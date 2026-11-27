@@ -22,7 +22,7 @@ AI_UA_RE = re.compile(
     r"perplexitybot|google-extended|ccbot|applebot-extended|bytespider|mcp|agent)",
     re.IGNORECASE,
 )
-WORK_PATH_RE = re.compile(r'"GET\s+/works/([a-z0-9-]+)/([^"\s]*)\s+HTTP')
+WORK_PATH_RE = re.compile(r'"GET\s+/oai/work/([a-z0-9-]+)/([^"\s]*)\s+HTTP')
 UA_RE = re.compile(r'"([^"]*)"\s*$')
 
 

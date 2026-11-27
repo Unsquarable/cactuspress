@@ -1,5 +1,5 @@
 ---
-oai: oai:cactuspress.eu:work/against-polite-departments
+oai: oai:cactuspress.eu:work/2026-0003
 title: "Against Polite Departments"
 author: "M. Prickle"
 license: "CC BY 4.0 + Handle With Caution"

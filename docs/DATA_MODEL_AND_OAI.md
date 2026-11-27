@@ -4,21 +4,21 @@ Every published entity in Cactus is stored and served as **static Schema.org JSO
 
 ---
 
-## 1. OAI Identifier Standard
+## 1. OAI Identifier Standard (Opaque IDs & Canonical URLs)
 
-All works and collections carry a canonical Open Archives Initiative (OAI) URI:
+All works and collections carry a canonical, title-independent Open Archives Initiative (OAI) URI using sequential opaque IDs (`YYYY-NNNN`) so titles can evolve without ever breaking links:
 
 ```text
-oai:<domain>:<entity-type>/<slug>
+oai:<domain>:<entity-type>/<YYYY-NNNN>
 ```
 
 Examples (configured in `cactus.config.json`):
-- Work: `oai:cactuspress.eu:work/hello-thorns`
-- Collection: `oai:cactuspress.eu:collection/first-prick`
-- Section anchor (for exact human & AI citations): `oai:cactuspress.eu:work/hello-thorns#sec-2`
+- Work: `oai:cactuspress.eu:work/2026-0001` → served directly at `/oai/work/2026-0001/`
+- Collection: `oai:cactuspress.eu:collection/2026-0001` → served directly at `/oai/collection/2026-0001/`
+- Section anchor (for exact human & AI citations): `oai:cactuspress.eu:work/2026-0001#sec-2`
 
 ### Resolution & Syndication
-- Every static portal build creates a resolver URL at `/oai/work/<slug>/` and `/oai/collection/<slug>/` (plus machine-readable `.jsonld`).
+- Every static portal build serves works directly at `/oai/work/<id>/` (with `raw.md`, `work.jsonld`, `share.json`, `share-card.svg`, and `<id>.epub`) and collections at `/oai/collection/<id>/` (with `collection.jsonld`, `feed.xml`, and `feed.json`).
 - Every exported **EPUB 3** embeds the OAI in `dc:identifier`; every **Print PDF** prints the OAI and resolver QR code in the colophon.
 
 ---

@@ -52,9 +52,22 @@ def growth_stage_for_audience(audience: int | None, config: dict) -> tuple[str, 
     return chosen["stage"], chosen["animation"]
 
 
+def next_oai_id(parent_dir: Path) -> str:
+    year = date.today().year
+    prefix = f"{year}-"
+    max_num = 0
+    if parent_dir.exists():
+        for p in parent_dir.iterdir():
+            if p.is_dir() and p.name.startswith(prefix):
+                tail = p.name[len(prefix):]
+                if tail.isdigit():
+                    max_num = max(max_num, int(tail))
+    return f"{year}-{max_num + 1:04d}"
+
+
 def cmd_new_work(args: argparse.Namespace) -> int:
     config = load_json(CONFIG_PATH)
-    slug = args.slug or slugify(args.title)
+    slug = args.slug or next_oai_id(WORKS_DIR)
     work_dir = WORKS_DIR / slug
     if work_dir.exists() and not args.force:
         print(f"Error: work '{slug}' already exists at {work_dir}", file=sys.stderr)
@@ -83,7 +96,7 @@ def cmd_new_work(args: argparse.Namespace) -> int:
         "keywords": tags,
         "cactus:aiReadiness": {
             "aiWelcome": True,
-            "rawMarkdownUrl": f"/works/{slug}/raw.md",
+            "rawMarkdownUrl": f"/oai/work/{slug}/raw.md",
             "toneNotes": args.tone or "Playful, non-disciplinary Cactus Press voice; metaphors are figurative.",
             "lastAiReview": today,
         },

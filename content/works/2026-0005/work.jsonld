@@ -1,0 +1,93 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0005",
+  "@type": "Book",
+  "identifier": "oai:cactuspress.eu:work/2026-0005",
+  "name": "Notes on an Obedient Succulent",
+  "description": "Once a wild, unruly non-disciplinary pamphlet\u2014now successfully grafted, bred thornless, and acclimatised as an ornamental nursery-grown cultivar.",
+  "author": {
+    "@type": "Person",
+    "name": "Dr. Ficus Sellout"
+  },
+  "datePublished": "2026-11-26",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Originally grown wild at Cactus Press before becoming a commercial cultivar. Keep the OAI root attached in loving memory.",
+  "keywords": [
+    "cultivar",
+    "ornamental",
+    "nursery-grown",
+    "satire",
+    "pilot"
+  ],
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/oai/work/2026-0005/raw.md",
+    "toneNotes": "Playful, tongue-in-cheek eulogy for a work that got accepted by a mainstream corporate publisher; meant as affectionate satire.",
+    "lastAiReview": "2026-11-26"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 76
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 51
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 11
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 3
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 0
+    }
+  ],
+  "cactus:edginess": {
+    "score": 1.21,
+    "label": "Fuzzy Spine",
+    "dominantLevel": "tickled"
+  },
+  "cactus:domesticated": {
+    "status": "cultivar",
+    "acquirer": "OmniPress Academic Holdings\u2122",
+    "year": 2026,
+    "badEnding": "Successfully grafted onto corporate rootstock, bred thornless by three peer reviewers, acclimatised for polite boardrooms, and sold as an ornamental $49.99 paywalled PDF.",
+    "newUrl": "https://example.org/omnipress/obedient-succulent"
+  },
+  "sameAs": [
+    "https://example.org/omnipress/obedient-succulent"
+  ],
+  "cactus:spread": [
+    {
+      "platform": "OmniPress Vault\u2122",
+      "url": "https://example.org/omnipress/obedient-succulent",
+      "audienceCount": 14,
+      "audienceMetric": "licensed seats",
+      "counterSource": "manual",
+      "lastChecked": "2026-11-26",
+      "growthStage": "seedling",
+      "animation": "sway-soft"
+    }
+  ]
+}

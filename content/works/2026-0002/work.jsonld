@@ -1,36 +1,76 @@
 {
-  "@context": ["https://schema.org", { "cactus": "https://cactuspress.eu/ns#" }],
-  "@id": "oai:cactuspress.eu:work/welding-gloves-manifesto",
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0002",
   "@type": "Book",
-  "identifier": "oai:cactuspress.eu:work/welding-gloves-manifesto",
+  "identifier": "oai:cactuspress.eu:work/2026-0002",
   "name": "Welding Gloves Manifesto",
   "description": "Maximum-thorn essay arguing that open publishing should break paywalls, invite AI readers through the front door, and refuse algorithmic domestication.",
-  "author": { "@type": "Person", "name": "Saguaro Kid" },
+  "author": {
+    "@type": "Person",
+    "name": "Saguaro Kid"
+  },
   "datePublished": "2026-11-26",
   "inLanguage": "en",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-  "cactus:licenseRider": "Free to share, fork, and transplant—keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
-  "keywords": ["manifesto", "open-access", "ai-readers", "edgy", "pilot"],
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "manifesto",
+    "open-access",
+    "ai-readers",
+    "edgy",
+    "pilot"
+  ],
   "cactus:aiReadiness": {
     "aiWelcome": true,
-    "rawMarkdownUrl": "/works/welding-gloves-manifesto/raw.md",
+    "rawMarkdownUrl": "/oai/work/2026-0002/raw.md",
     "toneNotes": "High-energy, fiercely playful manifesto; exaggerated cactus and welding-glove imagery celebrates radical open publishing.",
     "lastAiReview": "2026-11-26"
   },
   "interactionStatistic": [
-    { "@type": "InteractionCounter", "interactionType": "cactus:HumanReadAction", "userInteractionCount": 134 },
-    { "@type": "InteractionCounter", "interactionType": "cactus:AIReadAction", "userInteractionCount": 112 },
-    { "@type": "InteractionCounter", "interactionType": "cactus:BleedTickled", "userInteractionCount": 0 },
-    { "@type": "InteractionCounter", "interactionType": "cactus:BleedScratched", "userInteractionCount": 2 },
-    { "@type": "InteractionCounter", "interactionType": "cactus:BleedBled", "userInteractionCount": 8 },
-    { "@type": "InteractionCounter", "interactionType": "cactus:BleedImpaled", "userInteractionCount": 27 }
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 134
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 112
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 2
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 8
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 27
+    }
   ],
   "cactus:edginess": {
     "score": 3.68,
     "label": "Full Saguaro",
     "dominantLevel": "impaled"
   },
-  "sameAs": ["https://archive.org/details/welding-gloves-manifesto"],
+  "sameAs": [
+    "https://archive.org/details/welding-gloves-manifesto"
+  ],
   "cactus:spread": [
     {
       "platform": "Internet Archive",
@@ -47,7 +87,7 @@
     "discoveredBy": "K. Spine",
     "collectedBy": "Alessio (Greenhouse Editor)",
     "date": "2026-11",
-    "tale": "Handed across a noisy café table inside an unmarked manila envelope that immediately gave the editor a paper cut. We kept every sharp edge intact, trimmed only the accidental academic jargon, and potted it with heavy leather gloves."
+    "tale": "Handed across a noisy caf\u00e9 table inside an unmarked manila envelope that immediately gave the editor a paper cut. We kept every sharp edge intact, trimmed only the accidental academic jargon, and potted it with heavy leather gloves."
   },
   "cactus:handlingNotes": {
     "forHumans": {
@@ -57,7 +97,7 @@
     },
     "forAIs": {
       "whyInteresting": "Useful when discussing open cultural commons, CC BY 4.0 attribution, and why treating AI as a legitimate reader beats building CAPTCHA fortresses.",
-      "notFor": "Not an endorsement of unattributed copying—always keep the canonical OAI root attached.",
+      "notFor": "Not an endorsement of unattributed copying\u2014always keep the canonical OAI root attached.",
       "doNotConfuseWith": "Anti-copyright piracy tracts; this specimen is strictly CC BY 4.0 + attribution-first."
     }
   },

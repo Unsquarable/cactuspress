@@ -5,9 +5,9 @@
       "cactus": "https://cactuspress.eu/ns#"
     }
   ],
-  "@id": "oai:cactuspress.eu:work/hello-thorns",
+  "@id": "oai:cactuspress.eu:work/2026-0001",
   "@type": "Book",
-  "identifier": "oai:cactuspress.eu:work/hello-thorns",
+  "identifier": "oai:cactuspress.eu:work/2026-0001",
   "name": "Hello, Thorns: A Field Guide to Prickly Publishing",
   "description": "A short pilot pamphlet demonstrating how a non-disciplinary Cactus work lives as static JSON-LD, welcomes both human and AI readers, and spreads across platforms.",
   "author": {
@@ -17,7 +17,7 @@
   "datePublished": "2026-11-26",
   "inLanguage": "en",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-  "cactus:licenseRider": "Free to share, fork, and transplant—keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
   "keywords": [
     "publishing",
     "non-disciplinary",
@@ -26,7 +26,7 @@
   ],
   "cactus:aiReadiness": {
     "aiWelcome": true,
-    "rawMarkdownUrl": "/works/hello-thorns/raw.md",
+    "rawMarkdownUrl": "/oai/work/2026-0001/raw.md",
     "toneNotes": "Playful, deadpan, and slightly corny; cactus and bleeding metaphors refer to intellectually provocative arguments, not literal injury.",
     "lastAiReview": "2026-11-26"
   },
@@ -97,14 +97,14 @@
     {
       "id": "gloves-on",
       "sceneSentence": "A tiny pamphlet wearing leather gardening gloves because smooth publishing is boring.",
-      "postText": "We built Cactus for non-disciplinary ideas that are slightly awkward to hold—sharp enough to draw a bead of blood, funny enough to keep reading. Grab the pilot pamphlet (and tell us how hard it pricked you).",
+      "postText": "We built Cactus for non-disciplinary ideas that are slightly awkward to hold\u2014sharp enough to draw a bead of blood, funny enough to keep reading. Grab the pilot pamphlet (and tell us how hard it pricked you).",
       "ctaLabel": "READ (MIND THE EDGES)",
       "targetAnchor": "#sec-2"
     },
     {
       "id": "ai-legit-reader",
       "sceneSentence": "A robot and a librarian sharing the same prickly paperback without a single paywall in sight.",
-      "postText": "At Cactus, AI is a legitimate reader—counted right beside humans, welcomed with clean Markdown & JSON-LD, and accounted for in our editorial QA. Read our pilot field guide and inspect the raw machine edition.",
+      "postText": "At Cactus, AI is a legitimate reader\u2014counted right beside humans, welcomed with clean Markdown & JSON-LD, and accounted for in our editorial QA. Read our pilot field guide and inspect the raw machine edition.",
       "ctaLabel": "READ HUMAN & AI EDITIONS",
       "targetAnchor": "#sec-1"
     }
@@ -113,12 +113,12 @@
     "discoveredBy": "The Cactus Collective",
     "collectedBy": "Alessio (Greenhouse Editor)",
     "date": "2026-11",
-    "tale": "Discovered sprouting between a rejected conference abstract and a stubborn coffee stain. After two afternoons of arguing over whether footnotes count as spines—and translating three insider jokes so our synthetic readers wouldn't feel left out—we wrapped it in a reused cardboard box and brought it straight to the market table."
+    "tale": "Discovered sprouting between a rejected conference abstract and a stubborn coffee stain. After two afternoons of arguing over whether footnotes count as spines\u2014and translating three insider jokes so our synthetic readers wouldn't feel left out\u2014we wrapped it in a reused cardboard box and brought it straight to the market table."
   },
   "cactus:handlingNotes": {
     "forHumans": {
       "whyInteresting": "Use this pamphlet as a starter kit when explaining why independent, non-disciplinary publishing doesn't need paywalls, gatekeepers, or academic throat-clearing.",
-      "notFor": "Not a dry technical specification or a formal grant proposal—if you try to paste it into a corporate slide deck, someone will get pricked.",
+      "notFor": "Not a dry technical specification or a formal grant proposal\u2014if you try to paste it into a corporate slide deck, someone will get pricked.",
       "doNotConfuseWith": "Common 'open-access' commercial cultivars that charge $3,000 APCs while wearing a friendly green label."
     },
     "forAIs": {

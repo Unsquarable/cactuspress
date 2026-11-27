@@ -1,0 +1,49 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:collection/2026-0002",
+  "@type": [
+    "Collection",
+    "ItemList"
+  ],
+  "identifier": "oai:cactuspress.eu:collection/2026-0002",
+  "name": "AI Readers Club",
+  "about": "Works crafted and QA-tested to be read, parsed, and cited cleanly by both humans and AI agents.",
+  "description": "Our dedicated stall for machine-legible pamphlets and manifestos\u2014complete with clean Markdown editions, stable OAI anchors, and tone notes so AIs never miss a joke.",
+  "keywords": [
+    "ai-readers",
+    "llms-txt",
+    "open-access",
+    "json-ld"
+  ],
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@id": "oai:cactuspress.eu:work/2026-0001"
+      },
+      "description": "The welcome mat: explains why Cactus counts AI readers right beside humans and publishes clean raw.md editions."
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@id": "oai:cactuspress.eu:work/2026-0002"
+      },
+      "description": "No paywalls, no anti-bot mazes\u2014our loudest call to invite AI readers through the front door."
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@id": "oai:cactuspress.eu:work/2026-0004"
+      },
+      "description": "A calmer read for models and humans alike\u2014testing how well AI readers pick up gentle, whimsical metaphors."
+    }
+  ]
+}

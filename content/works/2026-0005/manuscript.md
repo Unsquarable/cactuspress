@@ -1,5 +1,5 @@
 ---
-oai: oai:cactuspress.eu:work/tamed-succulent-notes
+oai: oai:cactuspress.eu:work/2026-0005
 title: "Notes on an Obedient Succulent"
 author: "Dr. Ficus Sellout"
 license: "CC BY 4.0 + Handle With Caution"

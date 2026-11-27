@@ -190,18 +190,31 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:48] or "latex-work"
 
 
+def next_oai_id(parent_dir: Path) -> str:
+    year = datetime.now(timezone.utc).year
+    prefix = f"{year}-"
+    max_num = 0
+    if parent_dir.exists():
+        for p in parent_dir.iterdir():
+            if p.is_dir() and p.name.startswith(prefix):
+                tail = p.name[len(prefix):]
+                if tail.isdigit():
+                    max_num = max(max_num, int(tail))
+    return f"{year}-{max_num + 1:04d}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Convert a LaTeX project into Cactus Press Markdown & EPUB 3")
     parser.add_argument("source", type=Path, help="Path to a .tex file or LaTeX project directory")
-    parser.add_argument("--slug", default="", help="Work slug (defaults to slugified LaTeX title)")
+    parser.add_argument("--slug", default="", help="Opaque OAI ID (defaults to next YYYY-NNNN when scaffolding)")
     parser.add_argument("--out", type=Path, default=None, help="Output directory for standalone .md + .epub")
-    parser.add_argument("--scaffold", action="store_true", help="Write directly into content/works/<slug>/ and build EPUB")
+    parser.add_argument("--scaffold", action="store_true", help="Write directly into content/works/<oai-id>/ and build EPUB")
     args = parser.parse_args()
 
     main_tex = find_main_tex(args.source.resolve())
     tex_raw = main_tex.read_text(encoding="utf-8", errors="replace")
     meta, md_body = latex_to_markdown(tex_raw, main_tex.parent)
-    slug = args.slug or slugify(meta["title"])
+    slug = args.slug or (next_oai_id(ROOT / "content" / "works") if args.scaffold else slugify(meta["title"]))
 
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     oai_prefix = cfg["publisher"]["oaiPrefix"]
@@ -228,7 +241,7 @@ def main() -> int:
             "keywords": ["latex-import", "non-disciplinary"],
             "cactus:aiReadiness": {
                 "aiWelcome": True,
-                "rawMarkdownUrl": f"/works/{slug}/raw.md",
+                "rawMarkdownUrl": f"/oai/work/{slug}/raw.md",
                 "toneNotes": "Imported from LaTeX; review jargon and embodied metaphors for synthetic readers.",
                 "lastAiReview": today,
             },

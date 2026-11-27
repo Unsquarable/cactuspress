@@ -239,7 +239,7 @@ def build_print_edition(slug: str, work: dict, body_xhtml: str, out_dir: Path, c
     <p>Canonical OAI: <code>{html.escape(oai)}</code><br/>
     Always resolves to: {html.escape(resolver_url)}</p>
     <p>{rider}</p>
-    <p>Human &amp; AI readers welcome. Clean machine edition available at {base_url}/works/{slug}/raw.md</p>
+    <p>Human &amp; AI readers welcome. Clean machine edition available at {base_url}/oai/work/{slug}/raw.md</p>
   </footer>
 </body>
 </html>
