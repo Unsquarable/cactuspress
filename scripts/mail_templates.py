@@ -124,3 +124,18 @@ def mailto_note(contact: str) -> str:
         "<Write whatever you'd like to drop in the jar>\n"
     )
     return build_mailto(contact, subject, body)
+
+
+def mailto_creature(contact: str) -> str:
+    subject = "[CREATURE] <Your Proposed Horizon Monster or Device>"
+    body = (
+        "--- CACTUS PRESS HORIZON BESTIARY SUGGESTION (SECRET EASTER EGG!) ---\n"
+        "Creature-Name: <Monster, cryptid, bird, or strange device>\n"
+        "Habitat: <sea | sky | dunes>\n"
+        "Edginess-Tier: <1 (peaceful) | 2 (weird) | 3 (chaotic) | 4 (eldritch)>\n"
+        "Suggested-By: <Your name or handle>\n"
+        "\n"
+        "Visual-Idea:\n"
+        "<Describe how it should look and animate when it appears on the horizon>\n"
+    )
+    return build_mailto(contact, subject, body)

@@ -26,6 +26,7 @@ from mail_templates import (
     mailto_accident,
     mailto_bleed,
     mailto_collection,
+    mailto_creature,
     mailto_domesticated,
     mailto_note,
     mailto_spread,
@@ -352,6 +353,10 @@ body.market-page footer.site-footer {{
 .horizon-cameo.play-ufo {{ animation: cameoUfo 4.8s ease-in-out forwards; }}
 .horizon-cameo.play-kraken {{ animation: cameoRise 4.4s ease-in-out forwards; }}
 .horizon-cameo.play-cthulhu {{ animation: cameoRise 5.0s ease-in-out forwards; }}
+.horizon-cameo {{
+  pointer-events: auto;
+  cursor: pointer;
+}}
 
 /* Top-of-Website Striped Stall Cover with "CACTUS PRESS" embedded */
 .stall-cover-top {{
@@ -410,6 +415,7 @@ body.market-page footer.site-footer {{
   flex-direction: column;
   position: relative;
   z-index: 2;
+  pointer-events: none;
 }}
 .stall-panel {{
   display: none;
@@ -417,6 +423,7 @@ body.market-page footer.site-footer {{
   min-height: 0;
   flex-direction: column;
   position: relative;
+  pointer-events: none;
 }}
 .stall-panel.active {{
   display: flex;
@@ -431,6 +438,7 @@ body.market-page footer.site-footer {{
   position: relative;
   background: transparent;
   padding: 0 18px;
+  pointer-events: none;
 }}
 /* Left & Right Timber Stall Pillars supporting the awning */
 .stall-open-frame::before,
@@ -663,6 +671,7 @@ body.market-page footer.site-footer {{
   flex: 0 0 auto;
   position: relative;
   z-index: 3;
+  pointer-events: auto;
 }}
 .table-surface {{
   height: 22px;
@@ -898,6 +907,7 @@ body.market-page footer.site-footer {{
   flex-direction: column;
   align-items: flex-start;
   gap: 0.45rem;
+  pointer-events: auto;
 }}
 .pillar-signs-right {{
   position: absolute;
@@ -908,6 +918,7 @@ body.market-page footer.site-footer {{
   flex-direction: column;
   align-items: flex-end;
   gap: 0.42rem;
+  pointer-events: auto;
 }}
 .signpost-header {{
   font-family: var(--font-mono);
@@ -3536,6 +3547,26 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         </div>
       </div>
     </dialog>
+
+    <!-- 6. SECRET HORIZON BESTIARY EASTER EGG MODAL (Triggered by 3 clicks on horizon creatures) -->
+    <dialog id="modal-bestiary-egg" class="cactus-modal" aria-label="Secret Horizon Bestiary — Suggest a Creature">
+      <div class="guide-placeholder-card" style="border-style:solid;background:#F3FAFD;">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close bestiary secret">✕</button>
+        <span class="guide-draft-badge" style="background:#FFD23F;">SECRET EASTER EGG · 3/3 SIGHTINGS</span>
+        <h2 style="margin:0 0 0.4rem;">You Woke the Horizon Bestiary!</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;line-height:1.48;">
+          Sharp eyes! Most visitors only look at the cacti—you actually poked the creatures drifting across the sea and sky
+          three times. Want to smuggle a new monster, cryptid, bird, or strange retro device onto the Cactus Press horizon?
+        </p>
+        <p style="margin:0 0 0.9rem;font-family:var(--font-mono);font-size:0.74rem;color:var(--sage);">
+          Click below to open a prefilled <code>[CREATURE]</code> email to <code>{html.escape(contact_email)}</code>
+          with your species idea, habitat, and edginess tier:
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <a class="paper-btn" style="background:#2D6A4F;color:#FFFFFF;" href="{html.escape(mailto_creature(contact_email))}">✉ Suggest a New Horizon Creature ([CREATURE])</a>
+        </div>
+      </div>
+    </dialog>
     """
 
     basket_svg = """<svg viewBox="0 0 110 92" width="92" height="78" aria-hidden="true">
@@ -3868,9 +3899,25 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         if (basketDrawer.classList.contains('open') && basketDock && !basketDock.contains(e.target)) {
           closeBasket();
         }
+        if (
+          walkerBubble.classList.contains('show') &&
+          !walkerBubble.contains(e.target) &&
+          !walkerAvatar.contains(e.target) &&
+          !e.target.closest('.cactus-hit') &&
+          !e.target.closest('.horizon-cameo')
+        ) {
+          walkerBubble.classList.remove('show');
+          clearTimeout(bubbleTimer);
+        }
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && basketDrawer.classList.contains('open')) closeBasket();
+        if (e.key === 'Escape') {
+          if (basketDrawer.classList.contains('open')) closeBasket();
+          if (walkerBubble.classList.contains('show')) {
+            walkerBubble.classList.remove('show');
+            clearTimeout(bubbleTimer);
+          }
+        }
       });
 
       /* Drag-and-Drop Wiring */
@@ -3972,7 +4019,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const modalReceipt = document.getElementById('modal-receipt');
       const modalMemorial = document.getElementById('modal-memorial');
       const modalGuide = document.getElementById('modal-guide');
-      const allModals = [modalNewspaper, modalTips, modalReceipt, modalMemorial, modalGuide].filter(Boolean);
+      const modalBestiaryEgg = document.getElementById('modal-bestiary-egg');
+      const allModals = [modalNewspaper, modalTips, modalReceipt, modalMemorial, modalGuide, modalBestiaryEgg].filter(Boolean);
 
       function wireModal(dlg) {
         if (!dlg) return;
@@ -3982,6 +4030,26 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         });
       }
       allModals.forEach(wireModal);
+
+      /* Secret Easter Egg: Click any horizon creature/monster 3 times to unlock [CREATURE] suggestion modal */
+      let cameoClicks = 0;
+      document.querySelectorAll('.horizon-cameo').forEach(creature => {
+        creature.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cameoClicks += 1;
+          if (cameoClicks === 1) {
+            say('Wait… did you just poke a creature on the horizon? (1/3)', 'Horizon Watch:');
+          } else if (cameoClicks === 2) {
+            say('Careful—one more poke and you will wake the Bestiary Keepers! (2/3)', 'Horizon Watch:');
+          } else {
+            cameoClicks = 0;
+            walkerBubble.classList.remove('show');
+            clearTimeout(bubbleTimer);
+            allModals.forEach(m => { if (m.open) m.close(); });
+            if (modalBestiaryEgg) modalBestiaryEgg.showModal();
+          }
+        });
+      });
 
       /* 1. Newspaper Page Flipping */
       let newsIdx = 0;
