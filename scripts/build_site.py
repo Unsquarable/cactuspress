@@ -4006,15 +4006,15 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         basketDownloadAll.disabled = items.length === 0;
         basketDownloadAll.style.display = isGift ? 'none' : 'block';
         basketDownloadAll.textContent = items.length
-          ? `⬇ Download all EPUBs (${items.length})`
-          : '⬇ Download all EPUBs';
+          ? `Download all EPUBs (${items.length})`
+          : 'Download all EPUBs';
         if (basketGiftBox) basketGiftBox.classList.toggle('is-gift', isGift);
         if (basketGiftActions) basketGiftActions.classList.toggle('show', isGift);
         if (basketSendGift) {
           basketSendGift.disabled = items.length === 0;
           basketSendGift.textContent = items.length
-            ? `🎁 Send Gift Email (${items.length})`
-            : '🎁 Send Gift Email';
+            ? `Send Gift Email (${items.length})`
+            : 'Send Gift Email';
         }
         if (basketPreviewGift) {
           basketPreviewGift.href = items.length ? buildGiftUrl(items, false) : 'gift/index.html';
@@ -4305,7 +4305,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             `Mind the spines!\r\n` +
             (sender ? `— ${sender} (via Cactus Press · https://cactuspress.eu)\r\n` : '— Via Cactus Press (https://cactuspress.eu)\r\n');
           window.location.href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-          say('Gift email drafted! Your friend can unwrap their Cactus Gift Box via the link.', '🎁 Gift Wrapped:');
+          say('Gift email drafted! Your friend can open their reused cardboard box via the link.', 'Gift Ready:');
         });
       }
 
@@ -4332,7 +4332,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           saveBasket(rebuilt);
           basketDrawer.classList.add('open');
           basketTrigger.setAttribute('aria-expanded', 'true');
-          say(`Loaded ${rebuilt.length} gifted ${rebuilt.length === 1 ? 'cactus' : 'cacti'} straight into your basket!`, '🎁 Basket Rebuilt:');
+          say(`Loaded ${rebuilt.length} gifted ${rebuilt.length === 1 ? 'cactus' : 'cacti'} straight into your basket!`, 'Basket Rebuilt:');
         }
         urlParams.delete('basket');
         const cleanQs = urlParams.toString();
@@ -4384,15 +4384,15 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         <div id="basket-gift-box" class="basket-gift-box">
           <label class="basket-gift-toggle">
             <input type="checkbox" id="basket-gift-flag"/>
-            <span>🎁 Wrap as a gift for someone else</span>
+            <span>Wrap as a gift</span>
           </label>
           <input type="text" id="basket-gift-from" class="basket-gift-from" placeholder="Your name (optional)"/>
         </div>
         <div class="basket-footer">
-          <button type="button" id="basket-download-all" class="basket-download-all" disabled>⬇ Download all EPUBs</button>
+          <button type="button" id="basket-download-all" class="basket-download-all" disabled>Download all EPUBs</button>
           <div id="basket-gift-actions" class="basket-gift-actions">
-            <button type="button" id="basket-send-gift" class="basket-gift-btn" disabled>🎁 Send Gift Email</button>
-            <a id="basket-preview-gift" class="basket-gift-preview" href="gift/index.html" target="_blank" rel="noopener">👀 Preview Gift Box</a>
+            <button type="button" id="basket-send-gift" class="basket-gift-btn" disabled>Send Gift Email</button>
+            <a id="basket-preview-gift" class="basket-gift-preview" href="gift/index.html" target="_blank" rel="noopener">Preview Gift Box</a>
           </div>
         </div>
         <div id="basket-thanks" class="basket-thanks" role="status">
@@ -5009,53 +5009,67 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       font-weight: 700;
       color: var(--crimson);
     }}
-    /* Illustrated Gift Box */
+    /* Reused Corrugated Cardboard Box */
     .gift-box-wrap {{
       position: relative;
       width: 100%;
       max-width: 740px;
-      margin-top: 0.5rem;
+      margin-top: 0.4rem;
     }}
-    .gift-lid {{
+    .cardboard-flaps {{
       position: relative;
       z-index: 5;
-      height: 56px;
-      margin: 0 -10px;
-      background: repeating-linear-gradient(90deg, #C81D25 0 28px, #FFFDF7 28px 56px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 54px;
+      margin: 0 -6px;
+      transition: transform 0.45s ease;
+    }}
+    .cardboard-flap {{
+      background: repeating-linear-gradient(90deg, #C89B6E 0 18px, #BE8F61 18px 36px);
       border: 3.5px solid var(--ink);
-      border-radius: 6px;
-      box-shadow: 0 5px 0 rgba(22, 22, 20, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }}
-    .gift-bow {{
+    .cardboard-flap.left {{
+      border-right-width: 2px;
+      transform-origin: left bottom;
+    }}
+    .cardboard-flap.right {{
+      border-left-width: 2px;
+      transform-origin: right bottom;
+    }}
+    .packing-tape {{
       position: absolute;
-      top: -32px;
       left: 50%;
-      transform: translateX(-50%);
-      width: 96px;
-      height: 44px;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-1.5deg);
+      width: 150px;
+      height: 22px;
+      background: rgba(236, 215, 168, 0.88);
+      border: 2px solid var(--ink);
+      z-index: 6;
+      transition: opacity 0.25s ease, transform 0.3s ease;
     }}
-    .gift-box-wrap.unwrapped .gift-lid {{
-      transform: translateY(-44px) rotate(-6deg);
+    .gift-box-wrap.unwrapped .packing-tape {{
       opacity: 0;
+      transform: translate(-50%, -140%) rotate(8deg);
       pointer-events: none;
-      height: 0;
-      border-width: 0;
-      margin: 0;
-      overflow: hidden;
+    }}
+    .gift-box-wrap.unwrapped .cardboard-flap.left {{
+      transform: rotate(-18deg) translate(-8px, -12px);
+    }}
+    .gift-box-wrap.unwrapped .cardboard-flap.right {{
+      transform: rotate(18deg) translate(8px, -12px);
     }}
     .gift-tray {{
       position: relative;
       z-index: 3;
-      background: #FFFDF7;
+      background: repeating-linear-gradient(90deg, #D4A77A 0 24px, #CA9D70 24px 48px);
       border: 3.5px solid var(--ink);
       border-top: none;
       box-shadow: 8px 8px 0 var(--ink);
-      padding: 1.2rem 1rem 1.35rem;
-      min-height: 220px;
+      padding: 1.25rem 1rem 1.4rem;
+      min-height: 235px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -5063,14 +5077,33 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     }}
     .gift-box-wrap.unwrapped .gift-tray {{
       border-top: 3.5px solid var(--ink);
-      background: #FAF8F2;
+      background: #9E734B;
+      box-shadow: inset 0 12px 0 rgba(22, 22, 20, 0.16), 8px 8px 0 var(--ink);
+    }}
+    .cardboard-stencil {{
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #4A321E;
+      border: 2px solid #4A321E;
+      padding: 0.18rem 0.55rem;
+      text-transform: uppercase;
+    }}
+    .shipping-label {{
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 0.7rem 1.1rem;
+      transform: rotate(-1.2deg);
+      max-width: 420px;
     }}
     .gift-sealed-cover {{
-      padding: 1.4rem 1rem;
+      padding: 0.8rem 0.5rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.8rem;
     }}
     .gift-box-wrap.unwrapped .gift-sealed-cover {{ display: none; }}
     .gift-cacti-grid {{
@@ -5090,7 +5123,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     }}
     .gift-cactus-card {{
       width: 196px;
-      background: #FFFFFF;
+      background: #FFFDF7;
       border: 2.5px solid var(--ink);
       box-shadow: 4px 4px 0 var(--ink);
       padding: 0.55rem 0.6rem 0.7rem;
@@ -5109,18 +5142,6 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       display: flex;
       gap: 0.35rem;
       margin-top: auto;
-    }}
-    .gift-sticker {{
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      background: #FFF3B0;
-      border: 2px dashed var(--crimson);
-      color: var(--crimson);
-      padding: 0.2rem 0.6rem;
-      transform: rotate(-2deg);
     }}
     .gift-btn {{
       font-family: var(--font-mono);
@@ -5166,33 +5187,33 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 <body>
   <main class="gift-stage">
     <div class="gift-header">
-      <h1>CACTUS PRESS · GIFT BOX</h1>
-      <span id="gift-from-tag" class="gift-from-tag">HANDLE WITH GLOVES · PRICKLY DELIVERY</span>
+      <h1>CACTUS PRESS · PARCEL</h1>
+      <span id="gift-from-tag" class="gift-from-tag">REUSED CARDBOARD · HANDLE WITH GLOVES</span>
     </div>
 
     <section id="gift-box-wrap" class="gift-box-wrap">
-      <div class="gift-lid" aria-hidden="true">
-        <svg class="gift-bow" viewBox="0 0 110 48">
-          <path d="M 55,34 C 34,4 8,10 14,28 C 18,40 42,38 55,34 Z" fill="#FFD23F" stroke="#161614" stroke-width="3"/>
-          <path d="M 55,34 C 76,4 102,10 96,28 C 92,40 68,38 55,34 Z" fill="#FFD23F" stroke="#161614" stroke-width="3"/>
-          <circle cx="55" cy="34" r="8" fill="#C81D25" stroke="#161614" stroke-width="3"/>
-        </svg>
+      <div class="cardboard-flaps" aria-hidden="true">
+        <div class="cardboard-flap left"></div>
+        <div class="cardboard-flap right"></div>
+        <div class="packing-tape"></div>
       </div>
       <div class="gift-tray">
         <div class="gift-sealed-cover">
-          <span class="gift-sticker">CAUTION: LIVE IDEAS INSIDE</span>
-          <p id="gift-sealed-msg" style="margin:0.2rem 0 0;font-size:0.95rem;max-width:440px;">
-            Someone hand-picked a box of wild, non-disciplinary cacti for you.
-          </p>
-          <button type="button" id="unwrap-btn" class="gift-btn crimson">🎀 Unwrap Gift Box</button>
+          <span class="cardboard-stencil">REUSED CARDBOARD · THIS SIDE UP ↑</span>
+          <div class="shipping-label">
+            <p id="gift-sealed-msg" style="margin:0;font-size:0.9rem;">
+              Someone packed a box of wild, non-disciplinary cacti for you.
+            </p>
+          </div>
+          <button type="button" id="unwrap-btn" class="gift-btn crimson">Open Box</button>
         </div>
         <div id="gift-cacti-grid" class="gift-cacti-grid" aria-live="polite"></div>
       </div>
     </section>
 
     <div id="gift-actions-bar" class="gift-actions-bar">
-      <button type="button" id="gift-dl-all" class="gift-btn primary">⬇ Download All Gifted EPUBs</button>
-      <a id="gift-rebuild-link" class="gift-btn" href="../index.html">🧺 Load into My Cactus Basket &rarr;</a>
+      <button type="button" id="gift-dl-all" class="gift-btn primary">Download All EPUBs</button>
+      <a id="gift-rebuild-link" class="gift-btn" href="../index.html">Load into My Basket &rarr;</a>
     </div>
     <p style="margin-top:1.1rem;font-family:var(--font-mono);font-size:0.74rem;">
       <a href="../index.html" style="color:var(--ink);font-weight:700;">&larr; Visit Cactus Press Marketplace</a>
@@ -5217,30 +5238,30 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const rebuildLink = document.getElementById('gift-rebuild-link');
 
       if (sender) {{
-        fromTag.textContent = `A PRICKLY GIFT FROM ${{sender.toUpperCase()}}`;
+        fromTag.textContent = `FROM ${{sender.toUpperCase()}} · REUSED CARDBOARD`;
       }}
 
       if (!gifted.length) {{
-        sealedMsg.textContent = 'This gift box is empty! Head over to the Cactus Press market to pick some wild specimens.';
+        sealedMsg.textContent = 'This cardboard box is empty! Visit the Cactus Press market to pick some wild specimens.';
         unwrapBtn.style.display = 'none';
         return;
       }}
 
       sealedMsg.textContent = sender
-        ? `${{sender}} hand-picked ${{gifted.length}} wild cactus ${{gifted.length === 1 ? 'edition' : 'editions'}} for you. Wear gloves!`
-        : `Someone hand-picked ${{gifted.length}} wild cactus ${{gifted.length === 1 ? 'edition' : 'editions'}} for you. Wear gloves!`;
+        ? `${{sender}} packed ${{gifted.length}} wild cactus ${{gifted.length === 1 ? 'edition' : 'editions'}} in a reused box for you. Wear gloves.`
+        : `Someone packed ${{gifted.length}} wild cactus ${{gifted.length === 1 ? 'edition' : 'editions'}} in a reused box for you. Wear gloves.`;
 
       grid.innerHTML = gifted.map(item => (
         `<article class="gift-cactus-card">` +
         item.svg +
         `<div class="gift-cactus-title">${{item.title}}</div>` +
         `<div class="gift-cactus-links">` +
-        `<a class="gift-mini-btn" href="${{item.epub}}" download>⬇ EPUB</a>` +
+        `<a class="gift-mini-btn" href="${{item.epub}}" download>EPUB</a>` +
         `<a class="gift-mini-btn" href="${{item.url}}">Read &rarr;</a>` +
         `</div></article>`
       )).join('');
 
-      dlAllBtn.textContent = `⬇ Download All Gifted EPUBs (${{gifted.length}})`;
+      dlAllBtn.textContent = `Download All EPUBs (${{gifted.length}})`;
       const slugList = gifted.map(i => i.slug).join(',');
       rebuildLink.href = `../index.html?basket=${{encodeURIComponent(slugList)}}`;
 
