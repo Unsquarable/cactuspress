@@ -979,6 +979,99 @@ body.market-page footer.site-footer {{
   background: #FFFFFF;
   color: var(--ink);
 }}
+/* Right-pole compact MAP pin + Top-Down Market Map Modal */
+.pole-map-btn {{
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+  background: #FFF7D6;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0.35rem 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transform: rotate(1.5deg);
+  transition: transform 0.14s ease, background 0.14s ease;
+}}
+.pole-map-btn:hover {{ background: #FFE680; transform: rotate(0deg) scale(1.04); }}
+.market-map-sheet {{
+  position: relative;
+  width: min(94vw, 760px);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #F4E8C8;
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 1.15rem 1.25rem 1.3rem;
+}}
+.market-map-head {{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.9rem;
+}}
+.market-map-head h2 {{
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}}
+.market-map-lanes {{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.95rem;
+  padding: 0.9rem;
+  background:
+    repeating-linear-gradient(90deg, rgba(180,145,95,0.12) 0 12px, transparent 12px 24px),
+    #EADBB4;
+  border: 3px dashed var(--ink);
+}}
+.map-stall-tile {{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  background: #FFFDF7;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  transition: transform 0.12s ease;
+}}
+.map-stall-tile:hover {{ transform: translateY(-2px); }}
+.map-stall-tile.active {{ display: flex !important; outline: 3px solid var(--crimson); outline-offset: 2px; }}
+.map-stall-roof {{
+  height: 22px;
+  border-bottom: 3px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--slat-accent, #2D6A4F) 0 14px, #FFFDF7 14px 28px);
+}}
+.map-stall-body {{ padding: 0.5rem 0.6rem; }}
+.map-stall-name {{ font-weight: 700; font-size: 0.8rem; display: block; margin-bottom: 0.2rem; }}
+.map-stall-meta {{ font-size: 0.66rem; color: var(--sage); display: block; }}
+
+@media (max-width: 720px) {{
+  .stall-cover-plaque {{ padding: 0.28rem 0.7rem; }}
+  .shop-name-link {{ font-size: 1.05rem; }}
+  .stall-cover-sub {{ font-size: 0.66rem; }}
+  .pillar-signs-left {{ left: 6px; top: 8px; gap: 0.3rem; }}
+  .pillar-signs-right {{ right: 6px; top: 8px; }}
+  .signpost-greenhouse, .welcome-stall-sign {{ font-size: 0.62rem; padding: 0.24rem 0.42rem; }}
+  .pole-map-btn {{ font-size: 0.64rem; padding: 0.28rem 0.36rem; }}
+  .newspaper-sheet {{ width: 96vw; height: 88dvh; padding: 0.85rem; }}
+  .newspaper-page {{ column-count: 1 !important; }}
+  .book-topbar {{ padding: 0.35rem 0.6rem; font-size: 0.68rem; }}
+  .book-pager {{ padding: 0.35rem 0.6rem; }}
+}}
+
 .signpost-slat {{
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -2106,12 +2199,25 @@ def main() -> int:
             works[p.name] = w
             work_slug_by_oai[w["@id"]] = p.name
 
-    # Load all collections
+    # Load all collections (enriched with federated curator metadata from stalls.json)
+    stalls_reg_by_id: dict[str, dict] = {}
+    reg_path = ROOT / "stalls.json"
+    if reg_path.exists():
+        try:
+            for st in json.loads(reg_path.read_text(encoding="utf-8")).get("stalls", []):
+                stalls_reg_by_id[st.get("id", "")] = st
+        except Exception:
+            pass
     collections: dict[str, dict] = {}
     work_to_collections: dict[str, list[tuple[str, dict]]] = {slug: [] for slug in works}
     for p in sorted(COLLECTIONS_DIR.iterdir()):
         if p.is_dir():
             c = load_json(p / "collection.jsonld")
+            reg_meta = stalls_reg_by_id.get(p.name) or {}
+            if reg_meta.get("curator") and not c.get("curator"):
+                c["curator"] = reg_meta["curator"]
+            if reg_meta.get("sourceUrl") and not c.get("sourceUrl"):
+                c["sourceUrl"] = reg_meta["sourceUrl"]
             collections[p.name] = c
             for entry in c.get("itemListElement", []):
                 ref_oai = entry.get("item", {}).get("@id", "")
@@ -2486,6 +2592,28 @@ def main() -> int:
             if (e.key === 'ArrowRight') btnNext.click();
           });
 
+          // Touch swipe gestures for page flipping on mobile/tablet
+          const spreadEl = document.querySelector('.book-spread');
+          if (spreadEl) {
+            let touchStartX = 0;
+            let touchStartY = 0;
+            spreadEl.addEventListener('touchstart', (e) => {
+              if (e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+              }
+            }, { passive: true });
+            spreadEl.addEventListener('touchend', (e) => {
+              if (!e.changedTouches.length) return;
+              const dx = e.changedTouches[0].clientX - touchStartX;
+              const dy = e.changedTouches[0].clientY - touchStartY;
+              if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                if (dx < 0) btnNext.click();
+                else btnPrev.click();
+              }
+            }, { passive: true });
+          }
+
           let resizeTimer = null;
           window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
@@ -2696,8 +2824,8 @@ def main() -> int:
         work_body = f"""
         <div class="botanical-book-shell">
           <div class="book-topbar">
-            <span>CACTUS BOTANICAL FIELD GUIDE · <code>{html.escape(work['@id'])}</code></span>
-            <a id="close-book-link" class="close-book-btn" href="../../../index.html" title="Close book and return to the shop">✕ Close Book</a>
+            <span><code>{html.escape(work['@id'])}</code></span>
+            <a id="close-book-link" class="close-book-btn" href="../../../index.html" aria-label="Close book" title="Close">✕</a>
           </div>
 
           <div class="book-spread">
@@ -2712,9 +2840,9 @@ def main() -> int:
           </div>
 
           <div class="book-pager">
-            <button type="button" id="book-prev" class="paper-btn">&larr; Flip Back</button>
-            <span id="book-page-status">Page 1</span>
-            <button type="button" id="book-next" class="paper-btn">Flip Page &rarr;</button>
+            <button type="button" id="book-prev" class="paper-btn" aria-label="Previous page">&larr;</button>
+            <span id="book-page-status">1</span>
+            <button type="button" id="book-next" class="paper-btn" aria-label="Next page">&rarr;</button>
           </div>
         </div>
 
@@ -2753,7 +2881,7 @@ def main() -> int:
           {bleeding_reports_html}
           <div class="back-section" style="margin-bottom:0.9rem;">
             <h3 style="margin-top:0;">File a Bleeding Report</h3>
-            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Tap a spine to send a prefilled <code>[BLEED]</code> email with a short comment—appended here as a reader addendum.</p>
+            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Tap a spine to email a short <code>[BLEED]</code> addendum.</p>
             <div class="bleed-bar">{bleed_buttons}</div>
           </div>
           <div class="back-section" style="margin-bottom:0.9rem;">
@@ -3445,11 +3573,16 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             first_sub_html = sub_label
             first_tier = tier
         stall_nav_buttons.append(
-            f'<button type="button" class="signpost-slat{" active" if is_first else ""}" '
+            f'<button type="button" class="signpost-slat map-stall-tile{" active" if is_first else ""}" '
             f'style="--slat-accent:{accent};" data-target="{stall_id}" data-accent="{accent}" '
             f'data-scene="{idx % 3}" data-tier="{tier}" data-pot="{stall_pot_style}" '
             f'data-title="{html.escape(c["name"])}" data-href="oai/collection/{c_slug}/index.html" '
-            f'data-feed="oai/collection/{c_slug}/feed.xml">{html.escape(c["name"])} &rarr;</button>'
+            f'data-feed="oai/collection/{c_slug}/feed.xml">'
+            f'<span class="map-stall-roof" aria-hidden="true"></span>'
+            f'<span class="map-stall-body">'
+            f'<span class="map-stall-name">{html.escape(c["name"])}</span>'
+            f'<span class="map-stall-meta">{len(ordered_entries)} cacti · {html.escape(c.get("curator", "Cactus Press"))}</span>'
+            f'</span></button>'
         )
         stalls_html.append(
             f"""<section class="stall-panel{" active" if is_first else ""}" id="{stall_id}">
@@ -3482,10 +3615,15 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     all_accent = stall_color_from_title("All Cacti")
     all_scene = len(collections) % 3
     stall_nav_buttons.append(
-        f'<button type="button" class="signpost-slat" style="--slat-accent:{all_accent};" '
+        f'<button type="button" class="signpost-slat map-stall-tile" style="--slat-accent:{all_accent};" '
         f'data-target="stall-all" data-accent="{all_accent}" data-scene="{all_scene}" '
         f'data-tier="{all_tier}" data-pot="{all_pot_style}" '
-        f'data-title="All Cacti" data-href="feeds/cactus.opml" data-feed="feeds/all.xml">All Cacti &rarr;</button>'
+        f'data-title="All Cacti" data-href="feeds/cactus.opml" data-feed="feeds/all.xml">'
+        f'<span class="map-stall-roof" aria-hidden="true"></span>'
+        f'<span class="map-stall-body">'
+        f'<span class="map-stall-name">All Cacti</span>'
+        f'<span class="map-stall-meta">{len(sorted_all)} wild specimens · Full Market</span>'
+        f'</span></button>'
     )
     stalls_html.append(
         f"""<section class="stall-panel" id="stall-all">
@@ -3830,13 +3968,22 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         </div>
 
         <div class="newspaper-pager">
-          <button type="button" id="news-prev" class="paper-btn">&larr; Flip Back</button>
-          <div style="display:flex;gap:0.35rem;">
-            <button type="button" class="paper-btn news-tab active" data-news-go="0">P.1 Manifesto</button>
-            <button type="button" class="paper-btn news-tab" data-news-go="1">P.2 Greenhouse</button>
-            <button type="button" class="paper-btn news-tab" data-news-go="2">P.3 AI Readers</button>
-          </div>
-          <button type="button" id="news-next" class="paper-btn">Flip Page &rarr;</button>
+          <button type="button" id="news-prev" class="paper-btn" aria-label="Previous page">&larr;</button>
+          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 3 · Manifesto</span>
+          <button type="button" id="news-next" class="paper-btn" aria-label="Next page">&rarr;</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 1B. TOP-DOWN MARKET MAP MODAL (Scalable Bird's-Eye View of All Stalls) -->
+    <dialog id="modal-market-map" class="cactus-modal" aria-label="Market Map — All Stalls">
+      <div class="market-map-sheet">
+        <div class="market-map-head">
+          <h2>MARKET MAP &middot; BIRD&apos;S-EYE VIEW</h2>
+          <button type="button" class="paper-btn" data-close-modal aria-label="Close map">✕</button>
+        </div>
+        <div class="market-map-lanes">
+          {''.join(stall_nav_buttons)}
         </div>
       </div>
     </dialog>
@@ -4522,13 +4669,14 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
          Single-Page Physical Object Modals (Newspaper, Tip Jar, Receipt)
          ====================================================================== */
       const modalNewspaper = document.getElementById('modal-newspaper');
+      const modalMarketMap = document.getElementById('modal-market-map');
       const modalTips = document.getElementById('modal-tips');
       const modalReceipt = document.getElementById('modal-receipt');
       const modalMemorial = document.getElementById('modal-memorial');
       const modalGuide = document.getElementById('modal-guide');
       const modalBestiaryEgg = document.getElementById('modal-bestiary-egg');
       const modalVisitorEgg = document.getElementById('modal-visitor-egg');
-      const allModals = [modalNewspaper, modalTips, modalReceipt, modalMemorial, modalGuide, modalBestiaryEgg, modalVisitorEgg].filter(Boolean);
+      const allModals = [modalNewspaper, modalMarketMap, modalTips, modalReceipt, modalMemorial, modalGuide, modalBestiaryEgg, modalVisitorEgg].filter(Boolean);
 
       function wireModal(dlg) {
         if (!dlg) return;
@@ -4559,23 +4707,43 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         });
       });
 
-      /* 1. Newspaper Page Flipping */
+      /* 1. Newspaper Page Flipping + Touch Swipe */
       let newsIdx = 0;
       const newsPages = Array.from(document.querySelectorAll('.newspaper-page'));
-      const newsTabs = Array.from(document.querySelectorAll('.news-tab'));
       const newsPrev = document.getElementById('news-prev');
       const newsNext = document.getElementById('news-next');
+      const newsStatus = document.getElementById('news-page-status');
+      const NEWS_TITLES = ['Manifesto', 'Greenhouse', 'AI Readers'];
 
       function showNewsPage(idx) {
         newsIdx = Math.max(0, Math.min(newsPages.length - 1, idx));
         newsPages.forEach((p, i) => p.classList.toggle('active', i === newsIdx));
-        newsTabs.forEach((t, i) => t.classList.toggle('active', i === newsIdx));
         if (newsPrev) newsPrev.disabled = newsIdx === 0;
         if (newsNext) newsNext.disabled = newsIdx === newsPages.length - 1;
+        if (newsStatus) newsStatus.textContent = `${newsIdx + 1} / ${newsPages.length} · ${NEWS_TITLES[newsIdx] || ''}`;
       }
       if (newsPrev) newsPrev.addEventListener('click', () => showNewsPage(newsIdx - 1));
       if (newsNext) newsNext.addEventListener('click', () => showNewsPage(newsIdx + 1));
-      newsTabs.forEach(t => t.addEventListener('click', () => showNewsPage(parseInt(t.dataset.newsGo || '0', 10))));
+
+      if (modalNewspaper) {
+        let gStartX = 0, gStartY = 0;
+        modalNewspaper.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) { gStartX = e.touches[0].clientX; gStartY = e.touches[0].clientY; }
+        }, { passive: true });
+        modalNewspaper.addEventListener('touchend', (e) => {
+          if (!e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - gStartX;
+          const dy = e.changedTouches[0].clientY - gStartY;
+          if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            showNewsPage(dx < 0 ? newsIdx + 1 : newsIdx - 1);
+          }
+        }, { passive: true });
+      }
+
+      // Close Market Map modal when a stall tile is chosen
+      slats.forEach(s => s.addEventListener('click', () => {
+        if (modalMarketMap && modalMarketMap.open) modalMarketMap.close();
+      }));
 
       function openNewspaper(pageIdx = 0) {
         showNewsPage(pageIdx);
@@ -4599,6 +4767,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           const kind = el.dataset.openModal;
           allModals.forEach(m => { if (m.open) m.close(); });
           if (kind === 'newspaper') openNewspaper(parseInt(el.dataset.newsPage || '0', 10));
+          else if (kind === 'map' && modalMarketMap) modalMarketMap.showModal();
           else if (kind === 'tips') modalTips.showModal();
           else if (kind === 'receipt') modalReceipt.showModal();
           else if (kind === 'memorial' && modalMemorial) modalMemorial.showModal();
@@ -4680,9 +4849,19 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         <a class="signpost-greenhouse" href="greenhouse/index.html" data-open-modal="newspaper" data-news-page="1">&larr; GREENHOUSE</a>
         <a class="welcome-stall-sign" href="llms.txt" data-open-modal="receipt" title="Human &amp; AI readers welcome — open Machine &amp; License Receipt">AI &amp; HUMAN WELCOME</a>
       </div>
-      <div class="pillar-signs-right" aria-label="Other market stalls">
-        <div class="signpost-header" aria-hidden="true">Other Stalls</div>
-        {''.join(stall_nav_buttons)}
+      <div class="pillar-signs-right" aria-label="Market map">
+        <button type="button" class="pole-map-btn" data-open-modal="map" aria-label="Open bird's-eye market map of all stalls">
+          <svg viewBox="0 0 64 46" width="54" height="38" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="42" rx="3" fill="#EADBB4" stroke="#161614" stroke-width="2.5"/>
+            <line x1="2" y1="23" x2="62" y2="23" stroke="#C49A6C" stroke-width="4"/>
+            <line x1="32" y1="2" x2="32" y2="44" stroke="#C49A6C" stroke-width="4"/>
+            <rect x="7" y="7" width="18" height="10" fill="#2D6A4F" stroke="#161614" stroke-width="1.8"/>
+            <rect x="39" y="7" width="18" height="10" fill="#E76F51" stroke="#161614" stroke-width="1.8"/>
+            <rect x="7" y="29" width="18" height="10" fill="#F4A261" stroke="#161614" stroke-width="1.8"/>
+            <rect x="39" y="29" width="18" height="10" fill="#457B9D" stroke="#161614" stroke-width="1.8"/>
+          </svg>
+          <span>MAP</span>
+        </button>
       </div>
       {''.join(stalls_html)}
     </div>

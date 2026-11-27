@@ -13,6 +13,7 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parent
 
 PIPELINE = [
+    ["sync_stalls.py"],
     ["validate.py"],
     ["ai_review.py", "--all"],
     ["make_cover.py", "--all"],

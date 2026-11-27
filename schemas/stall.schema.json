@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cactus Press Federated Stall Manifest (stall.json)",
+  "type": "object",
+  "required": ["@context", "@id", "name", "about", "description", "curator", "contact", "works"],
+  "properties": {
+    "@context": { "oneOf": [{ "type": "string" }, { "type": "array" }, { "type": "object" }] },
+    "@id": { "type": "string", "pattern": "^oai:[a-z0-9.-]+:collection/[a-z0-9-]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "about": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "curator": { "type": "string", "minLength": 1 },
+    "contact": { "type": "string", "minLength": 3 },
+    "keywords": { "type": "array", "items": { "type": "string" } },
+    "works": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "oai", "curatorialNote"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "oai": { "type": "string", "pattern": "^oai:[a-z0-9.-]+:work/[a-z0-9-]+$" },
+          "curatorialNote": { "type": "string", "minLength": 1 },
+          "workUrl": { "type": "string" },
+          "manuscriptUrl": { "type": "string" }
+        }
+      }
+    }
+  }
+}
