@@ -2582,7 +2582,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f"| OAI: `{w['@id']}` · {edge_txt} · [JSON-LD]({base_url}/works/{slug}/work.jsonld) · [EPUB]({base_url}/works/{slug}/{slug}.epub)"
         )
     if dom_list:
-        llms_lines += ["", "## Sold Out / Domesticated Works (Acquired by Conventional Publishers)"]
+        llms_lines += ["", "## Cultivars / Sold Out (Domesticated Varieties Acquired by Proper Publishers)"]
         for slug, w in dom_list:
             dom = w["cactus:domesticated"]
             llms_lines.append(
@@ -2978,21 +2978,21 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       </g>
       <!-- Cover Title Plate -->
       <rect x="82" y="150" width="90" height="44" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
-      <text x="127" y="167" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#161614">SOLD OUT</text>
-      <text x="127" y="182" text-anchor="middle" font-family="monospace" font-size="8.2" font-weight="700" fill="#C81D25">{"EMPTY ARCHIVE" if dom_is_empty else f"{dom_count} LOST SPECIES"}</text>
+      <text x="127" y="167" text-anchor="middle" font-family="Georgia, serif" font-size="11.2" font-weight="700" fill="#161614">CULTIVARS</text>
+      <text x="127" y="182" text-anchor="middle" font-family="monospace" font-size="8.2" font-weight="700" fill="#C81D25">{"NONE YET" if dom_is_empty else f"{dom_count} SOLD OUT"}</text>
     </svg>"""
 
     memorial_empty_cls = " empty" if dom_is_empty else ""
     memorial_btn_attrs = 'disabled aria-disabled="true"' if dom_is_empty else 'data-open-modal="memorial"'
     memorial_label_html = (
-        '<span class="plant-label" style="--tag-size:0.78rem;"><span class="label-title">Memorial of Lost Species (None Yet)</span></span>'
+        '<span class="plant-label" style="--tag-size:0.78rem;"><span class="label-title">Cultivars · Lost Species (None Yet)</span></span>'
         if dom_is_empty
-        else f'<button type="button" class="plant-label" data-open-modal="memorial" style="--tag-size:0.8rem;cursor:pointer;"><span class="label-title">Memorial of Lost Species ({dom_count})</span></button>'
+        else f'<button type="button" class="plant-label" data-open-modal="memorial" style="--tag-size:0.8rem;cursor:pointer;"><span class="label-title">Cultivars · Lost Species ({dom_count})</span></button>'
     )
     memorial_display_html = (
         f'<div class="memorial-catalogue-item{memorial_empty_cls}">'
         f'<button type="button" class="memorial-book-hit" {memorial_btn_attrs} '
-        f'aria-label="{"Empty Sold Out Memorial Book" if dom_is_empty else f"Open Memorial Book-Catalogue of {dom_count} Lost Species"}">'
+        f'aria-label="{"Empty Cultivars Memorial Book" if dom_is_empty else f"Open Cultivars Memorial Book-Catalogue ({dom_count} Lost Species)"}">'
         f'{memorial_book_svg}</button>'
         f'{memorial_label_html}</div>'
     )
@@ -3001,8 +3001,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         f'<button type="button" class="signpost-slat" style="--slat-accent:{dom_accent};" '
         f'data-target="stall-sold-out" data-accent="{dom_accent}" data-scene="2" '
         f'data-tier="1" data-pot="{dom_pot_style}" '
-        f'data-title="Sold Out · Memorial of Lost Species" data-href="feeds/all.xml" data-feed="feeds/all.xml">'
-        f'Sold Out{" (0)" if dom_is_empty else f" ({dom_count})"} &rarr;</button>'
+        f'data-title="Cultivars · Sold Out Memorial" data-href="feeds/all.xml" data-feed="feeds/all.xml">'
+        f'Cultivars{" (0)" if dom_is_empty else f" ({dom_count})"} &rarr;</button>'
     )
     stalls_html.append(
         f"""<section class="stall-panel" id="stall-sold-out">
@@ -3381,8 +3381,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       <div class="memorial-album-card">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close memorial book">✕</button>
         <div class="memorial-album-header">
-          <h2>MEMORIAL OF LOST SPECIES</h2>
-          <p>In loving memory of wild cacti accepted, de-thorned, and patented by proper publishers.</p>
+          <h2>CULTIVARS · MEMORIAL OF LOST SPECIES</h2>
+          <p>In loving memory of wild cacti bred, de-thorned, and patented as cultivated varieties by proper publishers.</p>
         </div>
         <div class="memorial-polaroid-grid">
           {"".join(memorial_album_cards) if memorial_album_cards else "<p style='text-align:center;font-family:var(--font-mono);font-size:0.8rem;'>No species lost yet — every cactus is still wild.</p>"}
