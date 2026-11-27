@@ -33,5 +33,10 @@ cactus.press {
         format console
     }
 
+    handle_errors {
+        rewrite * /404.html
+        file_server
+    }
+
     file_server
 }

@@ -3404,6 +3404,503 @@ def main() -> int:
     ).replace("</body>", f"{bottom_bar}\n</body>")
     (SITE_DIR / "index.html").write_text(landing_html, encoding="utf-8")
 
+    # Standalone Self-Contained 404 Page (Beach, Sea Monsters & Signpost Back to Marketplace)
+    not_found_html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>404 — Lost at Sea · Cactus Press</title>
+  <style>
+    :root {
+      --ink: #161614;
+      --cream: #FFFDF7;
+      --sage: #2D5A3D;
+      --crimson: #C81D25;
+      --wood: #B07D56;
+      --wood-light: #D4A373;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #74C2E1 0%, #B3E2F4 46%, #FFF1C9 60%, #FDE4A6 100%);
+      font-family: var(--font-display);
+      color: var(--ink);
+      user-select: none;
+    }
+    .sea-404-stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .sea-404-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .sun-rays {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 46s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .cloud-drift-1 { animation: cloudDrift 34s ease-in-out infinite alternate; }
+    .cloud-drift-2 { animation: cloudDrift 44s ease-in-out infinite alternate-reverse; }
+    @keyframes cloudDrift {
+      from { transform: translateX(-28px); }
+      to { transform: translateX(36px); }
+    }
+    .wave-shimmer { animation: waveBob 5.5s ease-in-out infinite alternate; }
+    @keyframes waveBob {
+      from { transform: translateX(-10px); opacity: 0.55; }
+      to { transform: translateX(12px); opacity: 0.88; }
+    }
+
+    /* Sea & Sky Monsters */
+    .sea-creature {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+    .sea-creature.visible {
+      opacity: 1;
+      animation: creatureRise 4.8s ease-in-out forwards;
+    }
+    @keyframes creatureRise {
+      0% { opacity: 0; transform: translateY(22px) scale(0.92); }
+      14% { opacity: 1; transform: translateY(0px) scale(1); }
+      50% { opacity: 1; transform: translateY(-6px) scale(1.03); }
+      82% { opacity: 1; transform: translateY(2px) scale(1); }
+      100% { opacity: 0; transform: translateY(20px) scale(0.94); }
+    }
+
+    /* Tiny Field-Log Sighting Pill (Top-Left) */
+    .sighting-log {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(255, 253, 247, 0.92);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 0.42rem 0.78rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.35;
+      max-width: min(390px, calc(100vw - 40px));
+      pointer-events: auto;
+    }
+    .sighting-log strong { color: var(--sage); }
+    .sighting-hint {
+      display: block;
+      font-size: 0.65rem;
+      color: #5C5B55;
+      margin-top: 0.15rem;
+    }
+
+    /* Wooden Beach Signpost (404 Board + Arrow Sign Underneath) */
+    .beach-signpost {
+      position: fixed;
+      left: 50%;
+      bottom: 6vh;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .signpost-pole-top {
+      width: 24px;
+      height: 18px;
+      background: linear-gradient(90deg, #C69363 0 11px, #9C6B46 11px 24px);
+      border: 3px solid var(--ink);
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+    }
+    .board-404 {
+      position: relative;
+      background: repeating-linear-gradient(
+        180deg,
+        #E0B589 0 22px,
+        #D4A373 22px 44px
+      );
+      border: 3.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 0.65rem 2.1rem 0.72rem;
+      text-align: center;
+      transform: rotate(-2.2deg);
+      pointer-events: auto;
+      z-index: 3;
+    }
+    .board-404::before,
+    .board-404::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4A4E69;
+      border: 2px solid var(--ink);
+    }
+    .board-404::before { left: 10px; }
+    .board-404::after { right: 10px; }
+    .board-404-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 6vw, 3.8rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 rgba(255, 253, 247, 0.7);
+    }
+    .board-404-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #4A3525;
+      margin-top: 0.25rem;
+    }
+    .signpost-pole-mid {
+      width: 24px;
+      height: 16px;
+      background: linear-gradient(90deg, #C69363 0 11px, #9C6B46 11px 24px);
+      border-left: 3px solid var(--ink);
+      border-right: 3px solid var(--ink);
+      z-index: 1;
+    }
+    .arrow-sign-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.35rem 0.58rem 1.85rem;
+      background: #FFF7D6;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: clamp(0.76rem, 1.9vw, 0.92rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      transform: rotate(1.6deg);
+      pointer-events: auto;
+      z-index: 3;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .arrow-sign-link::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 21px solid transparent;
+      border-bottom: 21px solid transparent;
+      border-right: 20px solid var(--ink);
+    }
+    .arrow-sign-link::after {
+      content: "";
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 17px solid transparent;
+      border-bottom: 17px solid transparent;
+      border-right: 16px solid #FFF7D6;
+      transition: border-right-color 0.16s ease;
+    }
+    .arrow-sign-link:hover,
+    .arrow-sign-link:focus-visible {
+      background: #2D6A4F;
+      color: #FFFFFF;
+      transform: rotate(0deg) translateX(-5px);
+      outline: none;
+    }
+    .arrow-sign-link:hover::after,
+    .arrow-sign-link:focus-visible::after {
+      border-right-color: #2D6A4F;
+    }
+    .signpost-pole-base {
+      width: 24px;
+      height: clamp(64px, 12vh, 118px);
+      background: linear-gradient(90deg, #C69363 0 11px, #9C6B46 11px 24px);
+      border-left: 3px solid var(--ink);
+      border-right: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      z-index: 1;
+    }
+    .sand-mound {
+      width: 118px;
+      height: 22px;
+      margin-top: -10px;
+      background: #F6D08A;
+      border: 3px solid var(--ink);
+      border-radius: 50% 50% 42% 42% / 75% 75% 25% 25%;
+      z-index: 2;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sun-rays, .cloud-drift-1, .cloud-drift-2, .wave-shimmer, .sea-creature.visible {
+        animation: none !important;
+      }
+      .sea-creature.visible { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sea-404-stage" aria-label="404 Lost at Sea">
+    <div id="sighting-log" class="sighting-log" role="status" aria-live="polite">
+      <strong>Horizon Watch:</strong> Scanning the sea for that page&hellip;
+      <span class="sighting-hint">Click the sea to summon another sighting.</span>
+    </div>
+
+    <svg id="sea-404-svg" class="sea-404-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <!-- Spinning Golden Sun -->
+      <g transform="translate(1160, 130)">
+        <g class="sun-rays" stroke="#FFD23F" stroke-width="6" stroke-linecap="round">
+          <line x1="0" y1="-82" x2="0" y2="-58"/><line x1="0" y1="58" x2="0" y2="82"/>
+          <line x1="-82" y1="0" x2="-58" y2="0"/><line x1="58" y1="0" x2="82" y2="0"/>
+          <line x1="-58" y1="-58" x2="-42" y2="-42"/><line x1="42" y1="42" x2="58" y2="58"/>
+          <line x1="58" y1="-58" x2="42" y2="-42"/><line x1="-42" y1="42" x2="-58" y2="58"/>
+        </g>
+        <circle cx="0" cy="0" r="46" fill="#FFD23F" stroke="#161614" stroke-width="3.5"/>
+      </g>
+
+      <!-- Soft Hand-Inked Clouds -->
+      <g class="cloud-drift-1" transform="translate(260, 135)">
+        <path d="M -52,18 Q -64,18 -64,6 Q -64,-8 -48,-8 Q -42,-28 -18,-26 Q 4,-26 12,-10 Q 34,-14 42,4 Q 48,18 30,18 Z"
+              fill="#FFFDF7" stroke="#161614" stroke-width="2.5"/>
+      </g>
+      <g class="cloud-drift-2" transform="translate(860, 108)">
+        <path d="M -42,14 Q -52,14 -52,4 Q -52,-8 -38,-8 Q -30,-24 -10,-20 Q 10,-22 18,-6 Q 36,-8 40,6 Q 44,14 28,14 Z"
+              fill="#FFFDF7" stroke="#161614" stroke-width="2.5"/>
+      </g>
+
+      <!-- Wide Sunlit Sea -->
+      <rect x="0" y="340" width="1440" height="260" fill="#48CAE4"/>
+      <rect x="0" y="340" width="1440" height="72" fill="#00B4D8" opacity="0.45"/>
+      <line x1="0" y1="340" x2="1440" y2="340" stroke="#161614" stroke-width="2.5" opacity="0.5"/>
+
+      <!-- Shimmering Sea Waves -->
+      <g class="wave-shimmer" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round">
+        <line x1="120" y1="382" x2="215" y2="382"/>
+        <line x1="430" y1="368" x2="520" y2="368"/>
+        <line x1="880" y1="392" x2="985" y2="392"/>
+        <line x1="1180" y1="374" x2="1285" y2="374"/>
+        <line x1="290" y1="436" x2="395" y2="436"/>
+        <line x1="740" y1="452" x2="860" y2="452"/>
+        <line x1="1060" y1="428" x2="1150" y2="428"/>
+      </g>
+
+      <!-- Distant Monster & Phenomena Layer (Active Horizon Bestiary) -->
+      <g id="monster-layer">
+        <!-- Slot A (Left-Center Sea) -->
+        <g id="slot-a" transform="translate(360, 326)">
+          <!-- Rising Cthulhu -->
+          <g class="sea-creature" data-name="Rising Cthulhu" data-note="Stared into the abyss. Still 404.">
+            <g transform="scale(1.45)">
+              <path d="M -8,14 L -38,-8 L -28,16 L -40,26 L -14,24 Z" fill="#3A5A40" stroke="#161614" stroke-width="2"/>
+              <path d="M 8,14 L 38,-8 L 28,16 L 40,26 L 14,24 Z" fill="#3A5A40" stroke="#161614" stroke-width="2"/>
+              <path d="M -14,36 L -12,8 Q 0,-12 12,8 L 14,36 L 8,24 L 4,38 L 0,24 L -4,38 L -8,24 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2"/>
+              <circle cx="-5" cy="4" r="2.2" fill="#FF595E"/><circle cx="5" cy="4" r="2.2" fill="#FF595E"/>
+            </g>
+          </g>
+          <!-- Giant Kraken Tentacles -->
+          <g class="sea-creature" data-name="Giant Kraken Tentacles" data-note="Probably ate your URL.">
+            <g transform="scale(1.45)">
+              <path d="M -26,34 Q -32,6 -16,-6 Q -10,-12 -18,-18 Q -4,-16 -10,4 Q -14,18 -12,34 Z" fill="#B8336A" stroke="#161614" stroke-width="2"/>
+              <path d="M 4,34 Q 16,4 6,-14 Q 20,-18 22,-2 Q 24,14 18,34 Z" fill="#9B5DE5" stroke="#161614" stroke-width="2"/>
+              <path d="M 24,34 Q 36,16 32,0 Q 42,6 36,34 Z" fill="#B8336A" stroke="#161614" stroke-width="2"/>
+            </g>
+          </g>
+          <!-- Loch Ness Monster -->
+          <g class="sea-creature" data-name="Loch Ness Monster" data-note="Even Nessie could not find this page.">
+            <g transform="scale(1.45)">
+              <path d="M -34,24 Q -24,6 -14,24 Q -4,8 6,24 L 14,24 L 18,-6 Q 22,-16 32,-12 Q 26,-4 22,0 L 22,24 Z"
+                    fill="#3B7A57" stroke="#161614" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="24" cy="-10" r="1.6" fill="#FFCA3A"/>
+            </g>
+          </g>
+          <!-- Jumping Dolphin -->
+          <g class="sea-creature" data-name="Jumping Dolphin" data-note="Helpful splash, zero hyperlinks.">
+            <g transform="scale(1.45)">
+              <path d="M -18,16 Q 0,-14 24,6 Q 8,4 -4,16 Z" fill="#2A6F97" stroke="#161614" stroke-width="2"/>
+              <path d="M -2,2 L 4,-10 L 8,2 Z" fill="#2A6F97" stroke="#161614" stroke-width="1.8"/>
+              <circle cx="15" cy="4" r="1.5" fill="#FFFFFF"/>
+            </g>
+          </g>
+          <!-- Vintage Submarine Periscope -->
+          <g class="sea-creature" data-name="Submarine Periscope" data-note="Checking the coast. Nothing here either.">
+            <g transform="scale(1.35)">
+              <rect x="-4" y="-8" width="8" height="36" fill="#6C757D" stroke="#161614" stroke-width="2"/>
+              <rect x="-4" y="-12" width="18" height="9" rx="2" fill="#495057" stroke="#161614" stroke-width="2"/>
+              <circle cx="13" cy="-7.5" r="3" fill="#4CC9F0" stroke="#161614" stroke-width="1.5"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Slot B (Right-Center Sea & Sky) -->
+        <g id="slot-b" transform="translate(1040, 322)">
+          <!-- Far-Away Godzilla -->
+          <g class="sea-creature" data-name="Far-Away Godzilla" data-note="Roaring politely at a broken link.">
+            <g transform="scale(1.5)">
+              <path d="M -14,34 L -12,12 L -18,6 L -10,4 L -15,-3 L -6,-2 L -10,-10 L 0,-6 L 10,-14 L 18,-10 L 14,-2 L 22,4 L 12,10 L 16,34 Z"
+                    fill="#2D5A3D" stroke="#161614" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="12" cy="-9" r="1.7" fill="#FFCA3A"/>
+            </g>
+          </g>
+          <!-- UFO Flying Saucer -->
+          <g class="sea-creature" data-name="UFO Flying Saucer" data-note="Abducted the page? Unconfirmed.">
+            <g transform="translate(0, -120) scale(1.4)">
+              <polygon points="-10,6 10,6 24,48 -24,48" fill="#FFCA3A" opacity="0.34"/>
+              <ellipse cx="0" cy="-2" rx="12" ry="8" fill="#4CC9F0" stroke="#161614" stroke-width="2"/>
+              <ellipse cx="0" cy="4" rx="24" ry="7" fill="#ADB5BD" stroke="#161614" stroke-width="2"/>
+              <circle cx="-12" cy="4" r="2" fill="#FF595E"/><circle cx="0" cy="5" r="2" fill="#FFCA3A"/><circle cx="12" cy="4" r="2" fill="#80ED99"/>
+            </g>
+          </g>
+          <!-- Drifting Hot-Air Balloon -->
+          <g class="sea-creature" data-name="Hot-Air Balloon" data-note="Even from up here, no cacti on this shore.">
+            <g transform="translate(0, -110) scale(1.4)">
+              <ellipse cx="0" cy="-12" rx="14" ry="16" fill="#FF595E" stroke="#161614" stroke-width="2"/>
+              <path d="M -6,-27 Q 0,-12 -4,3 M 6,-27 Q 0,-12 4,3" fill="none" stroke="#FFCA3A" stroke-width="2.5"/>
+              <rect x="-4" y="6" width="8" height="6" fill="#B07D56" stroke="#161614" stroke-width="1.6"/>
+            </g>
+          </g>
+          <!-- Gliding Seagull -->
+          <g class="sea-creature" data-name="Gliding Seagull" data-note="Squawked 404 and kept flying.">
+            <g transform="translate(0, -115) scale(1.45)">
+              <path d="M -22,6 Q -10,-8 0,2 Q 10,-8 22,6 Q 10,-1 0,6 Q -10,-1 -22,6 Z" fill="#FFFFFF" stroke="#161614" stroke-width="2"/>
+            </g>
+          </g>
+          <!-- Tiny Sailboat -->
+          <g class="sea-creature" data-name="Wandering Sailboat" data-note="Sailing back toward Cactus Press.">
+            <g transform="translate(-18, -12) scale(1.15)">
+              <polygon points="18,0 18,36 46,36" fill="#FFFFFF" stroke="#161614" stroke-width="2.4"/>
+              <polygon points="14,8 14,36 -6,36" fill="#FFCA3A" stroke="#161614" stroke-width="2.4"/>
+              <path d="M -10,38 L 52,38 L 42,48 L 0,48 Z" fill="#C81D25" stroke="#161614" stroke-width="2.4"/>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- Warm Sandy Beach Foreground -->
+      <path d="M 0,538 Q 290,486 640,536 T 1440,516 L 1440,820 L 0,820 Z" fill="#FDE4A6" stroke="#161614" stroke-width="3"/>
+      <path d="M 0,628 Q 410,578 820,636 T 1440,612 L 1440,820 L 0,820 Z" fill="#F6D08A" stroke="#161614" stroke-width="2.5"/>
+
+      <!-- Leaning Coastal Palm (Left Edge) -->
+      <g transform="translate(76, 368)">
+        <path d="M 24,250 Q 6,130 34,26" fill="none" stroke="#8C583A" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 34,26 Q -28,6 -66,46 Q -16,30 34,26 Z" fill="#40916C" stroke="#161614" stroke-width="3"/>
+        <path d="M 34,26 Q 4,-34 -38,-10 Q 4,4 34,26 Z" fill="#52B788" stroke="#161614" stroke-width="3"/>
+        <path d="M 34,26 Q 82,-22 118,16 Q 72,16 34,26 Z" fill="#40916C" stroke="#161614" stroke-width="3"/>
+        <path d="M 34,26 Q 92,34 114,80 Q 74,48 34,26 Z" fill="#2D6A4F" stroke="#161614" stroke-width="3"/>
+      </g>
+
+      <!-- Tiny Lone Beach Cactus (Right Edge) -->
+      <g transform="translate(1248, 558)">
+        <rect x="-14" y="18" width="28" height="62" rx="14" fill="#40916C" stroke="#161614" stroke-width="3"/>
+        <path d="M -14,52 L -32,52 Q -38,52 -38,40 L -38,24 Q -38,16 -30,16 Q -22,16 -22,24 L -22,38 L -14,38 Z" fill="#52B788" stroke="#161614" stroke-width="3"/>
+        <path d="M 14,44 L 30,44 Q 36,44 36,34 L 36,22 Q 36,14 28,14 Q 20,14 20,22 L 20,32 L 14,32 Z" fill="#52B788" stroke="#161614" stroke-width="3"/>
+        <circle cx="0" cy="14" r="6" fill="#FF595E" stroke="#161614" stroke-width="2.4"/>
+      </g>
+    </svg>
+
+    <!-- Wooden 404 Beach Signpost + Arrow Sign Back to Marketplace -->
+    <nav class="beach-signpost" aria-label="404 Signpost">
+      <div class="signpost-pole-top" aria-hidden="true"></div>
+      <div class="board-404">
+        <span class="board-404-num">404</span>
+        <span class="board-404-sub">LOST AT SEA · NOTHING GROWS HERE</span>
+      </div>
+      <div class="signpost-pole-mid" aria-hidden="true"></div>
+      <a id="back-market-link" class="arrow-sign-link" href="/index.html">
+        &larr; GO BACK TO THE MARKETPLACE
+      </a>
+      <div class="signpost-pole-base" aria-hidden="true"></div>
+      <div class="sand-mound" aria-hidden="true"></div>
+    </nav>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const backLink = document.getElementById('back-market-link');
+      if (backLink && window.location.protocol === 'file:') {
+        backLink.setAttribute('href', 'index.html');
+      }
+
+      const slotA = document.getElementById('slot-a');
+      const slotB = document.getElementById('slot-b');
+      const logEl = document.getElementById('sighting-log');
+      const seaSvg = document.getElementById('sea-404-svg');
+      const creaturesA = Array.from(slotA.querySelectorAll('.sea-creature'));
+      const creaturesB = Array.from(slotB.querySelectorAll('.sea-creature'));
+      let sightings = 0;
+      let toggleSlot = 0;
+
+      function spawnCreature(preferredSlot = null, customX = null) {
+        const useA = preferredSlot !== null ? preferredSlot === 0 : (toggleSlot++ % 2 === 0);
+        const slot = useA ? slotA : slotB;
+        const pool = useA ? creaturesA : creaturesB;
+        pool.forEach(c => c.classList.remove('visible'));
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const minX = useA ? 180 : 760;
+        const maxX = useA ? 640 : 1260;
+        const x = customX !== null
+          ? Math.max(140, Math.min(1300, Math.round(customX)))
+          : Math.round(minX + Math.random() * (maxX - minX));
+        const y = 316 + Math.round(Math.random() * 24);
+        slot.setAttribute('transform', `translate(${x}, ${y})`);
+        void pick.offsetWidth;
+        pick.classList.add('visible');
+
+        sightings += 1;
+        const name = pick.dataset.name || 'Sea Mystery';
+        const note = pick.dataset.note || 'Still no sign of that page.';
+        logEl.innerHTML =
+          `<strong>Sighting #${sightings}: ${name}</strong> — ${note}` +
+          `<span class="sighting-hint">Click the sea to summon another sighting.</span>`;
+      }
+
+      // First sighting right away, then a lively sea watch
+      setTimeout(() => spawnCreature(0), 500);
+      setTimeout(() => spawnCreature(1), 2200);
+      setInterval(() => spawnCreature(), 3400);
+
+      seaSvg.addEventListener('click', (e) => {
+        const pt = seaSvg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const svgP = pt.matrixTransform(seaSvg.getScreenCTM().inverse());
+        spawnCreature(svgP.x < 720 ? 0 : 1, svgP.x);
+      });
+    });
+  </script>
+</body>
+</html>
+"""
+    (SITE_DIR / "404.html").write_text(not_found_html, encoding="utf-8")
+
     print(f"Built static Cactus portal -> {SITE_DIR} ({len(works)} work(s), {len(collections)} collection(s))")
     return 0
 
