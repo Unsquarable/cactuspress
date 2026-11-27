@@ -529,8 +529,8 @@ body.market-page footer.site-footer {{
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .table-scroll {{
-  padding: 0.4rem max(5.5rem, 7%) 0 max(11.8rem, 15%);
-  gap: 1.6rem;
+  padding: 0.4rem 86px 0 186px;
+  gap: 1.4rem;
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .shop-specimen,
@@ -553,12 +553,14 @@ body.market-page footer.site-footer {{
   height: 52px;
 }}
 
-/* Horizontal Table Browse Track with Left/Right Scroll Arrows */
+/* Horizontal Table Browse Track with Left/Right Scroll Arrows (Strictly Inset Inside Poles) */
 .table-browse-wrap {{
   position: relative;
   z-index: 4;
+  margin: 0 4px;
   display: flex;
   align-items: flex-end;
+  overflow: hidden;
   pointer-events: none;
 }}
 .table-scroll {{
@@ -567,10 +569,10 @@ body.market-page footer.site-footer {{
   flex-wrap: nowrap;
   align-items: flex-end;
   justify-content: space-evenly;
-  gap: 1.5rem;
+  gap: 1.25rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.4rem 5.5rem 0 11.8rem;
+  padding: 0.4rem 86px 0 186px;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   pointer-events: none;
@@ -3614,14 +3616,16 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         ];
         allSpecs.forEach(el => mainScroll.appendChild(el));
 
-        // Harmonious space-filling grid rule:
-        // Fit as many cacti cleanly in 1 row as usable table width allows;
-        // once a stall would crowd (or has 4+ items on a narrower viewport), split into
-        // 2 connected stepped rows with a stable pyramid/brick-stagger distribution.
-        const usableW = Math.max(320, (panel.clientWidth || window.innerWidth) - 160);
-        const maxFront = Math.max(2, Math.floor(usableW / 215));
+        // Consistent Harmonic Placement Rule Set (applies uniformly to all stalls):
+        // 1. Measure true free width between left tabletop props (186px), right basket (86px), and poles (72px).
+        // 2. Keep 1 harmonious row (space-evenly) whenever all cacti fit comfortably (<= availW).
+        // 3. Once 3+ cacti would crowd 1 row, split into 2 connected stepped rows:
+        //    backCount = floor(n/2), frontCount = ceil(n/2) -> pyramid (1+2), trapezoid (2+2), or brick stagger (2+3).
+        const frameW = panel.clientWidth || window.innerWidth;
+        const availW = Math.max(220, frameW - 72 - 186 - 86);
         const tallEnough = window.innerHeight >= 640;
-        const useTwoTier = tallEnough && allSpecs.length >= 4 && allSpecs.length > maxFront;
+        const singleRowNeed = allSpecs.length * 212 + Math.max(0, allSpecs.length - 1) * 18;
+        const useTwoTier = tallEnough && allSpecs.length >= 3 && singleRowNeed > availW;
         panel.classList.toggle('two-tier', useTwoTier);
 
         if (useTwoTier) {
@@ -3634,7 +3638,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         }
 
         [mainScroll, upperScroll].forEach(sc => {
-          sc.classList.toggle('is-overflowing', sc.scrollWidth > sc.clientWidth + 6);
+          sc.classList.toggle('is-overflowing', sc.scrollWidth > sc.clientWidth + 14);
         });
         updateTableArrows(panel);
       }
@@ -3645,11 +3649,15 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         const nextBtn = panel.querySelector('.table-arrow.next');
         if (!scroller || !prevBtn || !nextBtn) return;
         const scRect = scroller.getBoundingClientRect();
-        if (scRect.width === 0) return;
-        // Only show "More" when a cactus label is genuinely offscreen (not just minor edge padding/scroll)
+        if (scRect.width === 0 || scroller.scrollWidth <= scroller.clientWidth + 24) {
+          prevBtn.classList.add('hidden');
+          nextBtn.classList.add('hidden');
+          return;
+        }
+        // Only show "More" when a cactus label is genuinely offscreen beyond the scroll viewport
         const labels = Array.from(scroller.querySelectorAll('.plant-label'));
-        const hasMoreLeft = labels.some(el => el.getBoundingClientRect().left < scRect.left - 24);
-        const hasMoreRight = labels.some(el => el.getBoundingClientRect().right > scRect.right + 24);
+        const hasMoreLeft = labels.some(el => el.getBoundingClientRect().left < scRect.left - 28);
+        const hasMoreRight = labels.some(el => el.getBoundingClientRect().right > scRect.right + 28);
         prevBtn.classList.toggle('hidden', !hasMoreLeft);
         nextBtn.classList.toggle('hidden', !hasMoreRight);
       }
