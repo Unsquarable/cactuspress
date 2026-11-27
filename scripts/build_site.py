@@ -521,8 +521,8 @@ body.market-page footer.site-footer {{
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .table-scroll {{
-  padding: 0.4rem max(5.5rem, 7%) 0 max(5.5rem, 7%);
-  gap: 2rem;
+  padding: 0.4rem max(5.5rem, 7%) 0 max(11.8rem, 15%);
+  gap: 1.6rem;
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .shop-specimen,
@@ -562,7 +562,7 @@ body.market-page footer.site-footer {{
   gap: 1.5rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.4rem 5.5rem 0 5.5rem;
+  padding: 0.4rem 5.5rem 0 11.8rem;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   pointer-events: none;
@@ -603,7 +603,7 @@ body.market-page footer.site-footer {{
 /* Illustrated Glass Tip Jar resting flush on the LEFT side of the Market Table */
 .tip-jar-link {{
   position: absolute;
-  left: 20px;
+  left: 14px;
   bottom: calc(100% - 4px);
   z-index: 6;
   display: inline-flex;
@@ -619,6 +619,35 @@ body.market-page footer.site-footer {{
 }}
 .tip-jar-link svg {{
   filter: drop-shadow(3px 3px 0 rgba(22, 22, 20, 0.2));
+}}
+/* Compact Cultivars Memorial Book-Catalogue resting flush on the left tabletop beside the Tip Jar */
+.table-cultivars-book {{
+  position: absolute;
+  left: 84px;
+  bottom: calc(100% - 6px);
+  z-index: 6;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}}
+.table-cultivars-book:hover,
+.table-cultivars-book:focus-visible {{
+  transform: translateY(-4px) rotate(-2deg);
+  filter: drop-shadow(0 0 10px rgba(255, 224, 102, 0.9));
+  outline: none;
+}}
+.table-cultivars-book.empty {{
+  cursor: default;
+  filter: grayscale(0.5) opacity(0.8);
+}}
+.table-cultivars-book.empty:hover {{
+  transform: none;
+  filter: grayscale(0.5) opacity(0.8);
 }}
 @keyframes hintLeft {{
   0%, 100% {{ transform: translateY(-50%) translateX(0); }}
@@ -2882,6 +2911,59 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'</a></div>'
         )
 
+    wild_works = [(s, w) for s, w in works.items() if not w.get("cactus:domesticated")]
+    dom_works = [(s, w) for s, w in works.items() if w.get("cactus:domesticated")]
+    dom_count = len(dom_works)
+    dom_is_empty = dom_count == 0
+    popping_polaroids_svg = (
+        """
+        <!-- Small Polaroid corners & crimson bookmark peeking out of the Cultivars Memorial Book -->
+        <g transform="translate(152, 22) rotate(14)">
+          <rect x="0" y="0" width="48" height="58" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.8"/>
+          <rect x="6" y="6" width="36" height="34" fill="#D8DDD2" stroke="#161614" stroke-width="2"/>
+          <rect x="18" y="16" width="12" height="22" rx="6" fill="#7D9B84" stroke="#161614" stroke-width="1.8"/>
+        </g>
+        <g transform="translate(52, 16) rotate(-11)">
+          <rect x="0" y="0" width="52" height="62" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.8"/>
+          <rect x="6" y="6" width="40" height="38" fill="#E3DFD3" stroke="#161614" stroke-width="2"/>
+          <circle cx="26" cy="24" r="10" fill="#8A7E96" stroke="#161614" stroke-width="1.8"/>
+        </g>
+        <!-- Crimson memorial bookmark ribbon -->
+        <polygon points="154,196 170,196 170,236 162,226 154,236" fill="#C81D25" stroke="#161614" stroke-width="2.6"/>
+        """
+        if not dom_is_empty
+        else ""
+    )
+    compact_memorial_book_svg = f"""<svg viewBox="0 0 240 248" width="94" height="98" aria-hidden="true">
+      <!-- Wooden tabletop book easel stand -->
+      <path d="M 46,226 L 194,226 L 184,242 L 56,242 Z" fill="#B07D56" stroke="#161614" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="92" y="212" width="56" height="14" rx="2" fill="#9C6B46" stroke="#161614" stroke-width="3.5"/>
+      {popping_polaroids_svg}
+      <!-- Hardcover Book Pages Edge -->
+      <rect x="52" y="42" width="144" height="176" rx="5" fill="#F4F1E8" stroke="#161614" stroke-width="4"/>
+      <!-- Book Spine & Linen Cover -->
+      <rect x="44" y="48" width="146" height="176" rx="5" fill="#3D3A4B" stroke="#161614" stroke-width="4"/>
+      <rect x="44" y="48" width="22" height="176" rx="3" fill="#2C2A35" stroke="#161614" stroke-width="4"/>
+      <!-- Gold-Embossed Botanical Frame -->
+      <rect x="76" y="62" width="102" height="148" rx="3" fill="none" stroke="#F4D35E" stroke-width="2.6" stroke-dasharray="5 3"/>
+      <!-- Tiny Ghost Cactus Silhouette Emblem -->
+      <g transform="translate(127, 114)" opacity="0.9">
+        <rect x="-8" y="-18" width="16" height="36" rx="8" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
+        <path d="M -8,2 L -19,2 Q -23,2 -23,-6 L -23,-14 Q -23,-18 -18,-18 Q -14,-18 -14,-14 L -14,-6 L -8,-6 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
+        <path d="M 8,-2 L 19,-2 Q 23,-2 23,-10 L 23,-16 Q 23,-20 18,-20 Q 14,-20 14,-16 L 14,-10 L 8,-10 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2.2"/>
+      </g>
+      <!-- Cover Title Plate -->
+      <rect x="78" y="148" width="98" height="48" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.6"/>
+      <text x="127" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-weight="700" fill="#161614">CULTIVARS</text>
+      <text x="127" y="185" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#C81D25">{"NONE YET" if dom_is_empty else f"{dom_count} SOLD OUT"}</text>
+    </svg>"""
+    cultivars_book_html = (
+        f'<button type="button" class="table-cultivars-book{" empty" if dom_is_empty else ""}" '
+        f'{"disabled aria-disabled=\"true\" title=\"Cultivars · Memorial of Lost Species (None Yet)\"" if dom_is_empty else f"data-open-modal=\"memorial\" title=\"Open Cultivars · Memorial of Lost Species ({dom_count})\""} '
+        f'aria-label="{"Empty Cultivars Memorial Book" if dom_is_empty else f"Open Cultivars Memorial Book-Catalogue ({dom_count} Lost Species)"}">'
+        f'{compact_memorial_book_svg}</button>'
+    )
+
     tip_jar_svg = """<svg viewBox="0 0 88 104" width="68" height="80" aria-hidden="true">
       <!-- Metal Lid -->
       <rect x="20" y="10" width="48" height="12" rx="4" fill="#B0B8C1" stroke="#161614" stroke-width="3.5"/>
@@ -2959,6 +3041,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 </div>
                 <div class="market-table-body">
                   {tip_jar_link_html}
+                  {cultivars_book_html}
                   <div class="table-surface" aria-hidden="true"></div>
                   <div class="table-apron" aria-hidden="true"></div>
                   <div class="table-legs" aria-hidden="true"></div>
@@ -2966,9 +3049,6 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               </div>
             </section>"""
         )
-
-    wild_works = [(s, w) for s, w in works.items() if not w.get("cactus:domesticated")]
-    dom_works = [(s, w) for s, w in works.items() if w.get("cactus:domesticated")]
 
     sorted_all = sorted(wild_works, key=lambda kv: kv[1].get("cactus:edginess", {}).get("score", 2.0))
     all_pot_style = POT_SHAPES[len(collections) % len(POT_SHAPES)]
@@ -2997,6 +3077,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             </div>
             <div class="market-table-body">
               {tip_jar_link_html}
+              {cultivars_book_html}
               <div class="table-surface" aria-hidden="true"></div>
               <div class="table-apron" aria-hidden="true"></div>
               <div class="table-legs" aria-hidden="true"></div>
@@ -3005,100 +3086,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         </section>"""
     )
 
-    # Always-Present Special Category: Memorial Book-Catalogue of Lost (Domesticated) Species
-    dom_count = len(dom_works)
-    dom_accent = "#4A4E69"
-    dom_pot_style = "scalloped"
-    dom_is_empty = dom_count == 0
-    popping_polaroids_svg = (
-        """
-        <!-- Small Polaroid corners & dried flower bookmark peeking out of the Memorial Catalogue -->
-        <g transform="translate(152, 24) rotate(14)">
-          <rect x="0" y="0" width="48" height="58" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.6"/>
-          <rect x="6" y="6" width="36" height="34" fill="#D8DDD2" stroke="#161614" stroke-width="1.8"/>
-          <rect x="18" y="16" width="12" height="22" rx="6" fill="#7D9B84" stroke="#161614" stroke-width="1.6"/>
-        </g>
-        <g transform="translate(52, 18) rotate(-11)">
-          <rect x="0" y="0" width="52" height="62" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.6"/>
-          <rect x="6" y="6" width="40" height="38" fill="#E3DFD3" stroke="#161614" stroke-width="1.8"/>
-          <circle cx="26" cy="24" r="10" fill="#8A7E96" stroke="#161614" stroke-width="1.6"/>
-        </g>
-        <!-- Crimson memorial bookmark ribbon -->
-        <polygon points="154,196 170,196 170,236 162,226 154,236" fill="#C81D25" stroke="#161614" stroke-width="2.4"/>
-        """
-        if not dom_is_empty
-        else ""
-    )
-    memorial_book_svg = f"""<svg viewBox="0 0 240 248" width="212" height="218" aria-hidden="true">
-      <!-- Wooden tabletop book easel stand -->
-      <path d="M 46,226 L 194,226 L 184,242 L 56,242 Z" fill="#B07D56" stroke="#161614" stroke-width="3.5" stroke-linejoin="round"/>
-      <rect x="92" y="212" width="56" height="14" rx="2" fill="#9C6B46" stroke="#161614" stroke-width="3"/>
-      {popping_polaroids_svg}
-      <!-- Hardcover Book Pages Edge -->
-      <rect x="52" y="42" width="144" height="176" rx="5" fill="#F4F1E8" stroke="#161614" stroke-width="3.5"/>
-      <!-- Book Spine & Linen Cover -->
-      <rect x="44" y="48" width="146" height="176" rx="5" fill="#3D3A4B" stroke="#161614" stroke-width="3.5"/>
-      <rect x="44" y="48" width="22" height="176" rx="3" fill="#2C2A35" stroke="#161614" stroke-width="3.5"/>
-      <!-- Gold-Embossed Botanical Frame -->
-      <rect x="76" y="62" width="102" height="148" rx="3" fill="none" stroke="#F4D35E" stroke-width="2.2" stroke-dasharray="5 3"/>
-      <!-- Tiny Ghost Cactus Silhouette Emblem -->
-      <g transform="translate(127, 118)" opacity="0.88">
-        <rect x="-8" y="-18" width="16" height="36" rx="8" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2"/>
-        <path d="M -8,2 L -19,2 Q -23,2 -23,-6 L -23,-14 Q -23,-18 -18,-18 Q -14,-18 -14,-14 L -14,-6 L -8,-6 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2"/>
-        <path d="M 8,-2 L 19,-2 Q 23,-2 23,-10 L 23,-16 Q 23,-20 18,-20 Q 14,-20 14,-16 L 14,-10 L 8,-10 Z" fill="#8E8A9E" stroke="#F4D35E" stroke-width="2"/>
-      </g>
-      <!-- Cover Title Plate -->
-      <rect x="82" y="150" width="90" height="44" rx="2" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
-      <text x="127" y="167" text-anchor="middle" font-family="Georgia, serif" font-size="11.2" font-weight="700" fill="#161614">CULTIVARS</text>
-      <text x="127" y="182" text-anchor="middle" font-family="monospace" font-size="8.2" font-weight="700" fill="#C81D25">{"NONE YET" if dom_is_empty else f"{dom_count} SOLD OUT"}</text>
-    </svg>"""
-
-    memorial_empty_cls = " empty" if dom_is_empty else ""
-    memorial_btn_attrs = 'disabled aria-disabled="true"' if dom_is_empty else 'data-open-modal="memorial"'
-    memorial_label_html = (
-        '<span class="plant-label" style="--tag-size:0.78rem;"><span class="label-title">Cultivars · Lost Species (None Yet)</span></span>'
-        if dom_is_empty
-        else f'<button type="button" class="plant-label" data-open-modal="memorial" style="--tag-size:0.8rem;cursor:pointer;"><span class="label-title">Cultivars · Lost Species ({dom_count})</span></button>'
-    )
-    memorial_display_html = (
-        f'<div class="memorial-catalogue-item{memorial_empty_cls}">'
-        f'<button type="button" class="memorial-book-hit" {memorial_btn_attrs} '
-        f'aria-label="{"Empty Cultivars Memorial Book" if dom_is_empty else f"Open Cultivars Memorial Book-Catalogue ({dom_count} Lost Species)"}">'
-        f'{memorial_book_svg}</button>'
-        f'{memorial_label_html}</div>'
-    )
-
-    stall_nav_buttons.append(
-        f'<button type="button" class="signpost-slat" style="--slat-accent:{dom_accent};" '
-        f'data-target="stall-sold-out" data-accent="{dom_accent}" data-scene="2" '
-        f'data-tier="1" data-pot="{dom_pot_style}" '
-        f'data-title="Cultivars · Sold Out Memorial" data-href="feeds/all.xml" data-feed="feeds/all.xml">'
-        f'Cultivars{" (0)" if dom_is_empty else f" ({dom_count})"} &rarr;</button>'
-    )
-    stalls_html.append(
-        f"""<section class="stall-panel" id="stall-sold-out">
-          <div class="stall-open-frame">
-            <div class="upper-shelf-wrap">
-              <div class="table-scroll upper-scroll"></div>
-              <div class="upper-shelf-ledge" aria-hidden="true"></div>
-              <div class="upper-shelf-riser" aria-hidden="true"></div>
-            </div>
-            <div class="table-browse-wrap">
-              <button type="button" class="table-arrow prev hidden" aria-label="Scroll table left">&larr; More</button>
-              <div class="table-scroll main-scroll">{memorial_display_html}</div>
-              <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
-            </div>
-            <div class="market-table-body">
-              {tip_jar_link_html}
-              <div class="table-surface" aria-hidden="true"></div>
-              <div class="table-apron" aria-hidden="true"></div>
-              <div class="table-legs" aria-hidden="true"></div>
-            </div>
-          </div>
-        </section>"""
-    )
-
-    # Build Polaroid Memorial Album Entries for #modal-memorial
+    # Build Polaroid Memorial Album Entries for #modal-memorial (opened via left-tabletop Cultivars Book)
     memorial_album_cards = []
     for s, w in dom_works:
         dom = w["cactus:domesticated"]
@@ -3141,7 +3129,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'<p>{html.escape(dom["badEnding"])}</p>'
             f'<div class="memorial-entry-actions">'
             f'<a class="paper-btn" href="{html.escape(dom["newUrl"])}" target="_blank" rel="noopener">Visit Domesticated Edition &rarr;</a>'
-            f'<a class="paper-btn" href="works/{s}/index.html?stall=stall-sold-out">Archive Guide</a>'
+            f'<a class="paper-btn" href="works/{s}/index.html?stall=stall-all">Archive Guide</a>'
             f'</div></article>'
         )
 
