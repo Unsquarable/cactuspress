@@ -998,8 +998,7 @@ body.market-page footer.site-footer {{
   filter: brightness(1.08);
 }}
 .signpost-slat.active {{
-  transform: rotate(0deg) translateX(-6px);
-  outline: 3px solid #FFF3B0;
+  display: none;
 }}
 
 /* Larger Back-View Character standing right in front of the table */
