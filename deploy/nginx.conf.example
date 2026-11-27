@@ -26,6 +26,10 @@ server {
         add_header Access-Control-Allow-Origin "*";
     }
 
+    location ~* \.(svg|json)$ {
+        add_header Access-Control-Allow-Origin "*";
+    }
+
     error_page 404 /404.html;
 
     location / {
