@@ -20,3 +20,9 @@ Every species dynamically scales its spine count, length, and geometry (fine nee
 
 ## Observations in the Wild (Rejection Field Sketches)
 Each species entry in the Botanical Field Guide also records **rejections** from journals, publishers, or committees as a badge of pride (`cactus:wildObservations`), paired with procedural woodcut field sketches of someone in the wild getting pricked (`stepped_on`, `sat_on`, `hugged`, `dropped_in_lap`, `tripped_into`).
+
+## Next Iteration Notes (Procedural Generator Roadmap)
+- **Word-Count–Driven Cactus Size**: In the next iteration of `scripts/cactus_gen.py` and the marketplace table renderer in `scripts/build_site.py`, the physical size of each generated cactus should reflect how large the contribution is in terms of words (computed from `manuscript.md` or stored via Schema.org `wordCount`):
+  - Short pamphlets / notes (e.g. `< 1,000` words) → compact, low-profile seedlings or small pots.
+  - Medium essays (e.g. `1,000–5,000` words) → standard mid-height specimens.
+  - Long-form monographs / books (`> 5,000` words) → taller, denser, multi-pad or branching columnar specimens (using a smooth logarithmic scale clamped to safe shelf/pole bounds so big works feel substantial without crowding neighbors).

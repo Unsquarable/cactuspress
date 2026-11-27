@@ -72,12 +72,13 @@ def mailto_bleed(contact: str, oai: str, level_code: str, level_label: str, work
     subject = f"[BLEED] {oai}"
     title_line = f"Title: {work_title}\n" if work_title else ""
     body = (
-        "--- CACTUS PRESS BLEED SCALE ---\n"
+        "--- CACTUS PRESS BLEEDING REPORT (READER ADDENDUM) ---\n"
         f"OAI: {oai}\n"
         f"{title_line}"
         f"Level: {level_code} ({level_label})\n"
         "Reader: human\n"
-        "Comment: <Optional: tell us where it pricked you or made you laugh>\n"
+        "Reader-Name: <Your name, handle, or Anonymous>\n"
+        "Comment: <Short comment (max 280 chars) to append to the botanical entry>\n"
     )
     return build_mailto(contact, subject, body)
 

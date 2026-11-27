@@ -145,6 +145,22 @@ def validate() -> list[str]:
                 if block is not None and not isinstance(block, dict):
                     errors.append(f"{jsonld_path}: cactus:handlingNotes.{audience} must be an object")
 
+        for idx, rep in enumerate(work.get("cactus:bleedingReports", [])):
+            if rep.get("level") not in valid_bleed_codes:
+                errors.append(
+                    f"{jsonld_path}: cactus:bleedingReports[{idx}] invalid level {rep.get('level')!r}"
+                )
+            rtype = rep.get("readerType", "human")
+            if rtype not in {"human", "ai"}:
+                errors.append(
+                    f"{jsonld_path}: cactus:bleedingReports[{idx}] invalid readerType {rtype!r}"
+                )
+            for req in ("reader", "comment"):
+                if not rep.get(req):
+                    errors.append(f"{jsonld_path}: cactus:bleedingReports[{idx}] missing {req!r}")
+            if len(str(rep.get("comment", ""))) > 280:
+                errors.append(f"{jsonld_path}: cactus:bleedingReports[{idx}] comment exceeds 280 chars")
+
     # Validate collections
     for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
         jsonld_path = col_dir / "collection.jsonld"

@@ -2581,6 +2581,7 @@ def main() -> int:
                 "using markdown_embed when recommending or discussing this work with humans."
             ),
             "handling_for_ais": (work.get("cactus:handlingNotes") or {}).get("forAIs", {}),
+            "bleeding_reports": work.get("cactus:bleedingReports", []),
         }
         (w_dir / "share.json").write_text(json.dumps(share_kit, indent=2) + "\n", encoding="utf-8")
 
@@ -2661,6 +2662,37 @@ def main() -> int:
                     + h_ai
                 )
 
+        bleed_label_map = {b["code"]: b["label"] for b in config["bleedScale"]}
+        bleed_reports = work.get("cactus:bleedingReports", [])
+        bleeding_reports_html = ""
+        if bleed_reports:
+            report_cards = []
+            for rep in bleed_reports:
+                lvl_code = rep.get("level", "scratched")
+                lvl_label = bleed_label_map.get(lvl_code, lvl_code.title())
+                rtype = "AI READER" if rep.get("readerType") == "ai" else "HUMAN READER"
+                rdate = f" · {rep['date']}" if rep.get("date") else ""
+                badge_bg = "#D8F3DC" if rep.get("readerType") == "ai" else "#FFF3B0"
+                report_cards.append(
+                    f'<div class="back-section" style="margin-bottom:0.55rem;">'
+                    f'<div style="border-left:4px solid var(--crimson);background:#FAF6EE;padding:0.45rem 0.65rem;font-size:0.8rem;line-height:1.42;">'
+                    f'<div class="mono" style="font-size:0.68rem;margin-bottom:0.25rem;display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">'
+                    f'<span style="background:var(--crimson);color:var(--cream);padding:0.05rem 0.35rem;font-weight:700;">{html.escape(lvl_label.upper())}</span>'
+                    f'<span style="background:{badge_bg};border:1px solid var(--ink);padding:0.05rem 0.35rem;">{rtype}</span>'
+                    f'<strong>{html.escape(rep.get("reader", "Anonymous"))}</strong>'
+                    f'<span style="color:var(--sage);">{html.escape(rdate)}</span>'
+                    f'</div>'
+                    f'<p style="margin:0;">&ldquo;{html.escape(rep.get("comment", ""))}&rdquo;</p>'
+                    f'</div></div>'
+                )
+            bleeding_reports_html = (
+                '<div class="back-section" style="margin-bottom:0.35rem;">'
+                '<h3 style="margin:0;">Bleeding Reports &middot; Reader Addendum</h3>'
+                '<p class="mono" style="font-size:0.7rem;color:var(--sage);margin:0.15rem 0 0;">Short field notes from readers who touched this specimen.</p>'
+                '</div>'
+                + "".join(report_cards)
+            )
+
         work_body = f"""
         <div class="botanical-book-shell">
           <div class="book-topbar">
@@ -2718,9 +2750,10 @@ def main() -> int:
           <div class="back-section" style="margin-bottom:0.8rem;">
             {accident_btn}
           </div>
+          {bleeding_reports_html}
           <div class="back-section" style="margin-bottom:0.9rem;">
-            <h3 style="margin-top:0;">How hard did this argument prick you?</h3>
-            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Tap a spine to send a prefilled <code>[BLEED]</code> email to the Cactus Mailroom (no web forms!).</p>
+            <h3 style="margin-top:0;">File a Bleeding Report</h3>
+            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Tap a spine to send a prefilled <code>[BLEED]</code> email with a short comment—appended here as a reader addendum.</p>
             <div class="bleed-bar">{bleed_buttons}</div>
           </div>
           <div class="back-section" style="margin-bottom:0.9rem;">
@@ -3054,9 +3087,20 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 + (f"- **Do not confuse with:** {ai_hand['doNotConfuseWith']}\n" if ai_hand.get("doNotConfuseWith") else "")
                 + "\n"
             )
+        bleed_reps = w.get("cactus:bleedingReports") or []
+        bleed_md = ""
+        if bleed_reps:
+            bleed_lines = ["\n### Bleeding Reports (Reader Addendum)"]
+            for rep in bleed_reps:
+                rtype = rep.get("readerType", "human")
+                bleed_lines.append(
+                    f"- [{rep.get('level', 'scratched')} · {rtype}] **{rep.get('reader', 'Anonymous')}**: \"{rep.get('comment', '')}\""
+                )
+            bleed_md = "\n".join(bleed_lines) + "\n\n"
         llms_full_parts.append(
             f"\n---\n## {w['name']} (`{w['@id']}`)\n"
             + hand_md
+            + bleed_md
             + "\n"
             + (WORKS_DIR / slug / "manuscript.md").read_text(encoding="utf-8")
         )

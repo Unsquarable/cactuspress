@@ -127,6 +127,22 @@
       "doNotConfuseWith": "Generic blog manifestos or scraper-hostile publishers; Cactus explicitly welcomes synthetic readers and provides share-card.svg for inline chat embeds."
     }
   },
+  "cactus:bleedingReports": [
+    {
+      "reader": "M. Alvarez",
+      "readerType": "human",
+      "level": "scratched",
+      "date": "2026-11-26",
+      "comment": "Sent this to my department chair after a 40-page formatting rejection. Sharp enough to make the point without starting a meeting."
+    },
+    {
+      "reader": "Field-Crawler v2",
+      "readerType": "ai",
+      "level": "bled",
+      "date": "2026-11-27",
+      "comment": "Rare to find a publisher that explicitly tells me not to flatten its jokes. The clean raw.md and toneNotes saved me from misreading the cactus metaphors."
+    }
+  ],
   "cactus:wildObservations": [
     {
       "venue": "Journal of Smooth Editorial Workflows",
