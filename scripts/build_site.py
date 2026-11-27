@@ -901,60 +901,27 @@ body.market-page footer.site-footer {{
 }}
 .pillar-signs-right {{
   position: absolute;
-  top: 12px;
-  right: 26px;
+  top: 14px;
+  right: 34px;
   z-index: 8;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.34rem;
-  padding: 0.25rem 0.45rem 0.35rem 0;
-}}
-.pillar-signs-right::before {{
-  content: "";
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  right: 8px;
-  width: 11px;
-  background: repeating-linear-gradient(180deg, #8C583A 0 16px, #7A4B31 16px 32px);
-  border: 2.5px solid var(--ink);
-  border-radius: 3px;
-  z-index: 0;
-  pointer-events: none;
+  gap: 0.42rem;
 }}
 .signpost-header {{
-  position: relative;
-  z-index: 2;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.24rem 1.2rem;
-  background: repeating-linear-gradient(180deg, #8C583A 0 8px, #7A4B31 8px 16px);
-  color: #FFF7D6;
+  padding: 0.24rem 0.68rem;
+  background: #FFF7D6;
+  color: var(--ink);
   border: 2.5px solid var(--ink);
-  border-radius: 2px 4px 3px 2px;
-  box-shadow: inset 0 2px 0 rgba(255, 247, 214, 0.2), 3px 3px 0 var(--ink);
-  transform: rotate(-1.4deg);
-  margin-bottom: 0.08rem;
-  text-shadow: 1px 1px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-1.2deg);
 }}
-.signpost-header::before,
-.signpost-header::after {{
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #4A4E69;
-  border: 1.5px solid var(--ink);
-  transform: translateY(-50%);
-}}
-.signpost-header::before {{ left: 6px; }}
-.signpost-header::after {{ right: 6px; }}
 .signpost-greenhouse {{
   display: inline-flex;
   align-items: center;
@@ -998,51 +965,27 @@ body.market-page footer.site-footer {{
   color: var(--ink);
 }}
 .signpost-slat {{
-  position: relative;
-  z-index: 1;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.3rem 1.05rem 0.3rem 0.78rem;
-  background: repeating-linear-gradient(
-    180deg,
-    #F3DFC1 0 11px,
-    #E8CCA4 11px 22px
-  );
-  color: #2B1F16;
+  padding: 0.32rem 0.82rem;
+  background: var(--slat-accent, var(--sage));
+  color: #FFFFFF;
   border: 2.5px solid var(--ink);
-  border-right: 9px solid var(--slat-accent, var(--sage));
-  border-radius: 2px 5px 4px 2px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(74, 53, 37, 0.16), 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
   cursor: pointer;
   text-align: right;
-  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+  transition: transform 0.14s ease, filter 0.14s ease;
 }}
-.signpost-slat::before {{
-  content: "";
-  position: absolute;
-  right: 5px;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #4A4E69;
-  border: 1.5px solid var(--ink);
-  transform: translateY(-50%);
-}}
-.signpost-slat:nth-of-type(4n+1) {{ transform: rotate(-1.5deg); }}
-.signpost-slat:nth-of-type(4n+2) {{ transform: rotate(1.1deg); }}
-.signpost-slat:nth-of-type(4n+3) {{ transform: rotate(-0.8deg); }}
-.signpost-slat:nth-of-type(4n) {{ transform: rotate(1.4deg); }}
+.signpost-slat:nth-of-type(odd) {{ transform: rotate(1.2deg); }}
+.signpost-slat:nth-of-type(even) {{ transform: rotate(-1.4deg); }}
 .signpost-slat:hover {{
-  background: repeating-linear-gradient(180deg, #FFF3B0 0 11px, #F9E58B 11px 22px);
   transform: rotate(0deg) translateX(3px);
+  filter: brightness(1.08);
 }}
 .signpost-slat.active {{
-  background: var(--slat-accent, var(--ink));
-  background-image: repeating-linear-gradient(180deg, rgba(255,255,255,0.08) 0 10px, rgba(0,0,0,0.08) 10px 20px);
-  color: #FFFFFF;
-  transform: rotate(0deg) translateX(-4px);
+  transform: rotate(0deg) translateX(-6px);
+  outline: 3px solid #FFF3B0;
 }}
 
 /* Larger Back-View Character standing right in front of the table */
