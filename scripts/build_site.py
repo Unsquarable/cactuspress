@@ -2610,6 +2610,26 @@ def main() -> int:
             f'</div>'
         )
 
+        enc_info = work.get("cactus:editorialEncounter")
+        encounter_row_html = ""
+        encounter_block_html = ""
+        if enc_info:
+            disc = enc_info.get("discoveredBy") or author_disp
+            coll = enc_info.get("collectedBy", "Cactus Press Editor")
+            enc_date = f" ({enc_info['date']})" if enc_info.get("date") else ""
+            encounter_row_html = f'<tr><td>Catalogued by</td><td>{html.escape(coll)}</td></tr>'
+            encounter_block_html = (
+                f'<div class="back-section" style="margin-bottom:0.85rem;">'
+                f'<h3 style="margin:0 0 0.3rem;">Field Encounter &amp; Provenance</h3>'
+                f'<div style="border:2px dashed var(--sage);background:#F5F2E8;padding:0.55rem 0.7rem;font-size:0.82rem;line-height:1.45;">'
+                f'<div class="mono" style="font-size:0.7rem;color:var(--sage);margin-bottom:0.3rem;">'
+                f'<strong>Discovered by:</strong> {html.escape(disc)} · '
+                f'<strong>Collected &amp; catalogued by:</strong> {html.escape(coll)}{html.escape(enc_date)}'
+                f'</div>'
+                f'<p style="margin:0;font-style:italic;">{html.escape(enc_info["tale"])}</p>'
+                f'</div></div>'
+            )
+
         work_body = f"""
         <div class="botanical-book-shell">
           <div class="book-topbar">
@@ -2643,6 +2663,7 @@ def main() -> int:
           <table class="botanical-props">
             <tr><td>OAI Root</td><td><code>{html.escape(work['@id'])}</code></td></tr>
             <tr><td>Author</td><td>{html.escape(author_disp)}</td></tr>
+            {encounter_row_html}
             <tr><td>Species</td><td>{html.escape(species_name)}</td></tr>
             <tr><td>Edginess</td><td>{html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</td></tr>
             <tr><td>Readers</td><td>👤 {humans} Humans · 🤖 {ais} AIs</td></tr>
@@ -2660,6 +2681,7 @@ def main() -> int:
         </article>
 
         <section id="src-backmatter" class="book-source-hidden">
+          {encounter_block_html}
           {''.join(wild_obs_blocks)}
           <div class="back-section" style="margin-bottom:0.8rem;">
             {accident_btn}

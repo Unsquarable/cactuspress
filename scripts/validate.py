@@ -132,6 +132,12 @@ def validate() -> list[str]:
                 if not dom_info.get(req):
                     errors.append(f"{jsonld_path}: cactus:domesticated missing {req!r}")
 
+        enc_info = work.get("cactus:editorialEncounter")
+        if enc_info:
+            for req in ("collectedBy", "tale"):
+                if not enc_info.get(req):
+                    errors.append(f"{jsonld_path}: cactus:editorialEncounter missing {req!r}")
+
     # Validate collections
     for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
         jsonld_path = col_dir / "collection.jsonld"

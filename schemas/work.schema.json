@@ -134,11 +134,22 @@
       "description": "Marks a work that was accepted by a proper/corporate publisher ('Sold Out / Domesticated') with its tragic bad ending and link to the new home.",
       "required": ["acquirer", "year", "badEnding", "newUrl"],
       "properties": {
-        "status": { "type": "string", "enum": ["sold-out", "domesticated"] },
+        "status": { "type": "string", "enum": ["sold-out", "domesticated", "cultivar"] },
         "acquirer": { "type": "string", "minLength": 1 },
         "year": { "type": "integer", "minimum": 1900 },
         "badEnding": { "type": "string", "minLength": 1 },
         "newUrl": { "type": "string", "format": "uri" }
+      }
+    },
+    "cactus:editorialEncounter": {
+      "type": "object",
+      "description": "Botanical provenance & short tale of the encounter between the author who discovered the species and the Cactus editor who brought it back and wrote the entry.",
+      "required": ["collectedBy", "tale"],
+      "properties": {
+        "discoveredBy": { "type": "string", "minLength": 1 },
+        "collectedBy": { "type": "string", "minLength": 1 },
+        "date": { "type": "string" },
+        "tale": { "type": "string", "minLength": 1 }
       }
     },
     "interactionStatistic": {
