@@ -1044,20 +1044,25 @@ body.market-page footer.site-footer {{
   margin: 0 auto;
   padding: 0.25rem 0.5rem 0.6rem;
 }}
-/* Designed Boulevard Ring Roads (Top & Bottom Connectors) */
+/* Connected Pebbled Gravel Market Road System (zero car-lane stripes!) */
 .map-ring-road {{
   width: 100%;
-  height: 34px;
-  background:
-    repeating-linear-gradient(90deg, rgba(22,22,20,0.22) 0 12px, transparent 12px 26px) center / 100% 3px no-repeat,
-    #D6BA82;
+  height: 36px;
+  background-color: #D9C293;
+  background-image:
+    radial-gradient(#B99B66 1.5px, transparent 1.6px),
+    radial-gradient(#EFE0BE 1.3px, transparent 1.5px),
+    radial-gradient(#9B7E4E 1.2px, transparent 1.4px);
+  background-size: 22px 18px, 17px 15px, 29px 23px;
+  background-position: 0 0, 7px 6px, 13px 11px;
   border-top: 3px solid var(--ink);
   border-bottom: 3px solid var(--ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 0.8rem;
+  padding: 0 0.85rem;
   position: relative;
+  z-index: 1;
 }}
 .map-road-pill {{
   font-family: var(--font-mono);
@@ -1069,6 +1074,8 @@ body.market-page footer.site-footer {{
   border: 2px solid #161614;
   padding: 0.08rem 0.42rem;
   white-space: nowrap;
+  position: relative;
+  z-index: 4;
 }}
 .map-bazaar-body {{
   display: flex;
@@ -1085,22 +1092,28 @@ body.market-page footer.site-footer {{
 }}
 .map-avenue-block {{
   display: grid;
-  grid-template-columns: 176px 56px 176px;
-  row-gap: 0.65rem;
+  grid-template-columns: 176px 64px 176px;
+  row-gap: 0.7rem;
   column-gap: 0;
-  padding: 0.7rem 0;
+  padding: 0.75rem 0;
   position: relative;
 }}
 .map-avenue-road {{
   grid-column: 2;
   grid-row: 1 / -1;
-  background:
-    repeating-linear-gradient(180deg, rgba(22,22,20,0.22) 0 10px, transparent 10px 24px) center / 3px 100% no-repeat,
-    #D6BA82;
+  margin: -0.95rem 0;
+  background-color: #D9C293;
+  background-image:
+    radial-gradient(#B99B66 1.5px, transparent 1.6px),
+    radial-gradient(#EFE0BE 1.3px, transparent 1.5px),
+    radial-gradient(#9B7E4E 1.2px, transparent 1.4px);
+  background-size: 22px 18px, 17px 15px, 29px 23px;
+  background-position: 3px 2px, 10px 8px, 15px 14px;
   border-left: 3px solid var(--ink);
   border-right: 3px solid var(--ink);
-  min-height: 220px;
+  min-height: 240px;
   position: relative;
+  z-index: 2;
 }}
 .map-verge-side {{
   width: 78px;
@@ -1123,7 +1136,7 @@ body.market-page footer.site-footer {{
   text-align: center;
   margin-top: 3px;
 }}
-/* Compact, Consistent-Size Stall Allotments Oriented Toward the Road */
+/* Compact, Consistent-Size Stall Allotments Flush Against & Facing the Gravel Road */
 .map-stall-tile {{
   width: 176px;
   height: 84px;
@@ -1138,20 +1151,50 @@ body.market-page footer.site-footer {{
   font-family: var(--font-mono);
   color: #161614;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
+  z-index: 3;
 }}
-.map-stall-tile.face-right {{ grid-column: 1; flex-direction: row-reverse; }}
-.map-stall-tile.face-left {{ grid-column: 3; flex-direction: row; }}
-.map-stall-tile:hover {{ transform: translateY(-2px); box-shadow: 4px 5px 0 var(--ink); }}
-.map-stall-tile.active {{ display: flex !important; outline: 3px solid var(--crimson); outline-offset: 2px; }}
-.map-stall-tile.selected-plot {{ outline: 3px solid #161614; outline-offset: 2px; }}
+.map-stall-tile.face-right {{
+  grid-column: 1;
+  flex-direction: row-reverse;
+  margin-right: -3px;
+}}
+.map-stall-tile.face-left {{
+  grid-column: 3;
+  flex-direction: row;
+  margin-left: -3px;
+}}
+.map-stall-tile:hover {{ transform: translateY(-2px); box-shadow: 4px 5px 0 var(--ink); z-index: 6; }}
+.map-stall-tile.active {{ display: flex !important; outline: 3px solid var(--crimson); outline-offset: 2px; z-index: 5; }}
+.map-stall-tile.selected-plot {{ outline: 3px solid #161614; outline-offset: 2px; z-index: 5; }}
 .map-stall-roof {{
-  width: 22px;
-  flex: 0 0 22px;
+  width: 28px;
+  flex: 0 0 28px;
   background: repeating-linear-gradient(180deg, var(--slat-accent, #2D6A4F) 0 11px, #FFFFFF 11px 22px);
+  position: relative;
 }}
-.map-stall-tile.face-right .map-stall-roof {{ border-left: 3px solid var(--ink); }}
-.map-stall-tile.face-left .map-stall-roof {{ border-right: 3px solid var(--ink); }}
+/* Awning front edge & mini wooden counter facing directly onto the gravel path */
+.map-stall-tile.face-right .map-stall-roof {{
+  border-left: 3px solid var(--ink);
+  box-shadow: 5px 0 0 rgba(22,22,20,0.18);
+}}
+.map-stall-tile.face-left .map-stall-roof {{
+  border-right: 3px solid var(--ink);
+  box-shadow: -5px 0 0 rgba(22,22,20,0.18);
+}}
+.map-stall-tile.face-right .map-stall-roof::after,
+.map-stall-tile.face-left .map-stall-roof::after {{
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 6px;
+  background: #C48B57;
+  border: 2px solid #161614;
+}}
+.map-stall-tile.face-right .map-stall-roof::after {{ right: -7px; }}
+.map-stall-tile.face-left .map-stall-roof::after {{ left: -7px; }}
 .map-stall-body {{
   flex: 1 1 auto;
   padding: 0.36rem 0.48rem;
@@ -1202,6 +1245,7 @@ body.market-page footer.site-footer {{
 .map-stall-empty .map-stall-roof {{
   background: repeating-linear-gradient(135deg, #E2CFA3 0 7px, #FFFFFF 7px 14px);
 }}
+.map-stall-empty .map-stall-roof::after {{ display: none; }}
 #map-walker {{
   position: absolute;
   left: 50%;
