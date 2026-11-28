@@ -92,6 +92,8 @@ Feed `content/works/{slug}/work.jsonld` and `content/works/{slug}/manuscript.md`
 """
     report_path.write_text(report, encoding="utf-8")
     print(f"AI Readability QA for '{slug}': {status} -> {report_path}")
+    for iss in issues:
+        print(f"  [!] {iss}")
     return 0 if not issues else 1
 
 
