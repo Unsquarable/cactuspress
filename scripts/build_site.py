@@ -1030,158 +1030,197 @@ body.market-page footer.site-footer {{
 .market-map-viewport {{
   position: relative;
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow: auto;
   border: 3px solid var(--ink);
   background: #EFE1BC;
-  padding: 0.85rem 0.65rem 1.2rem;
+  padding: 0.9rem;
 }}
 .market-map-world {{
   position: relative;
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 86px minmax(0, 1fr) 84px;
-  gap: 0.55rem 0.45rem;
-  align-items: stretch;
-  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: max-content;
+  margin: 0 auto;
+  padding: 0.25rem 0.5rem 0.6rem;
 }}
-.map-road-strip {{
-  grid-column: 3;
-  grid-row: 1 / -1;
-  position: relative;
+/* Designed Boulevard Ring Roads (Top & Bottom Connectors) */
+.map-ring-road {{
+  width: 100%;
+  height: 34px;
   background:
-    repeating-linear-gradient(180deg, rgba(22,22,20,0.22) 0 12px, transparent 12px 28px) center / 3px 100% no-repeat,
-    #D9BE8A;
-  border-left: 3px solid var(--ink);
-  border-right: 3px solid var(--ink);
-  border-radius: 6px;
-  min-height: 360px;
+    repeating-linear-gradient(90deg, rgba(22,22,20,0.22) 0 12px, transparent 12px 26px) center / 100% 3px no-repeat,
+    #D6BA82;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.8rem;
+  position: relative;
 }}
-.map-road-label {{
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+.map-road-pill {{
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #5C4728;
-  background: #EFE1BC;
-  border: 1.5px solid #5C4728;
-  padding: 0.06rem 0.28rem;
+  color: #161614;
+  background: #FFFFFF;
+  border: 2px solid #161614;
+  padding: 0.08rem 0.42rem;
   white-space: nowrap;
 }}
-.map-road-label.top {{ top: 8px; }}
-.map-road-label.bottom {{ bottom: 8px; }}
-.map-verge-left {{
-  grid-column: 1;
-  grid-row: 1 / -1;
+.map-bazaar-body {{
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  pointer-events: none;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.85rem;
+  width: 100%;
 }}
-.map-verge-right {{
-  grid-column: 5;
+.map-avenues-row {{
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1.15rem;
+}}
+.map-avenue-block {{
+  display: grid;
+  grid-template-columns: 176px 56px 176px;
+  row-gap: 0.65rem;
+  column-gap: 0;
+  padding: 0.7rem 0;
+  position: relative;
+}}
+.map-avenue-road {{
+  grid-column: 2;
   grid-row: 1 / -1;
+  background:
+    repeating-linear-gradient(180deg, rgba(22,22,20,0.22) 0 10px, transparent 10px 24px) center / 3px 100% no-repeat,
+    #D6BA82;
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  min-height: 220px;
+  position: relative;
+}}
+.map-verge-side {{
+  width: 78px;
+  flex: 0 0 78px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: space-around;
   align-items: center;
-  padding: 0.5rem 0;
+  padding: 0.6rem 0;
   pointer-events: none;
 }}
 .map-prop-caption {{
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: 0.56rem;
   font-weight: 700;
-  color: #4A3D28;
+  color: #161614;
+  background: #FFFFFF;
+  border: 1.5px solid #161614;
+  padding: 0.05rem 0.28rem;
   text-align: center;
-  margin-top: 2px;
+  margin-top: 3px;
 }}
-.map-plot-col-left {{ grid-column: 2; }}
-.map-plot-col-right {{ grid-column: 4; }}
+/* Compact, Consistent-Size Stall Allotments Oriented Toward the Road */
 .map-stall-tile {{
+  width: 176px;
+  height: 84px;
   display: flex;
-  flex-direction: column;
   align-items: stretch;
   text-align: left;
-  background: #FFFDF7;
+  background: #FFFFFF;
   border: 3px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
   padding: 0;
   cursor: pointer;
   font-family: var(--font-mono);
-  color: var(--ink);
+  color: #161614;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+  overflow: hidden;
 }}
-.map-stall-tile:hover {{ transform: translateY(-2px); box-shadow: 5px 6px 0 var(--ink); }}
+.map-stall-tile.face-right {{ grid-column: 1; flex-direction: row-reverse; }}
+.map-stall-tile.face-left {{ grid-column: 3; flex-direction: row; }}
+.map-stall-tile:hover {{ transform: translateY(-2px); box-shadow: 4px 5px 0 var(--ink); }}
 .map-stall-tile.active {{ display: flex !important; outline: 3px solid var(--crimson); outline-offset: 2px; }}
-.map-stall-tile.selected-plot {{ outline: 3px solid #2D6A4F; outline-offset: 2px; }}
+.map-stall-tile.selected-plot {{ outline: 3px solid #161614; outline-offset: 2px; }}
 .map-stall-roof {{
-  height: 20px;
-  border-bottom: 3px solid var(--ink);
-  background: repeating-linear-gradient(90deg, var(--slat-accent, #2D6A4F) 0 14px, #FFFDF7 14px 28px);
+  width: 22px;
+  flex: 0 0 22px;
+  background: repeating-linear-gradient(180deg, var(--slat-accent, #2D6A4F) 0 11px, #FFFFFF 11px 22px);
+}}
+.map-stall-tile.face-right .map-stall-roof {{ border-left: 3px solid var(--ink); }}
+.map-stall-tile.face-left .map-stall-roof {{ border-right: 3px solid var(--ink); }}
+.map-stall-body {{
+  flex: 1 1 auto;
+  padding: 0.36rem 0.48rem;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 0.4rem;
+  flex-direction: column;
+  justify-content: center;
+  background: #FFFFFF;
+  min-width: 0;
 }}
 .map-plot-num {{
-  font-size: 0.58rem;
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.56rem;
   font-weight: 700;
   background: #161614;
-  color: #FFFDF7;
-  padding: 0.04rem 0.3rem;
+  color: #FFFFFF;
+  padding: 0.04rem 0.28rem;
+  margin-bottom: 0.18rem;
 }}
-.map-stall-body {{ padding: 0.55rem 0.65rem; }}
 .map-stall-name-link {{
-  display: inline-block;
+  display: block;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.84rem;
-  color: var(--ink);
+  font-size: 0.76rem;
+  line-height: 1.2;
+  color: #161614;
   background: none;
   border: none;
   padding: 0;
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.16rem;
   text-decoration: underline;
   text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
   cursor: pointer;
   text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }}
 .map-stall-name-link:hover {{ color: var(--crimson); }}
-.map-stall-meta {{ font-size: 0.68rem; color: #2D5A3D; display: block; font-weight: 700; }}
+.map-stall-meta {{ font-size: 0.64rem; color: #3D3A34; display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .map-stall-empty {{
-  background: rgba(255, 253, 247, 0.72);
-  border: 3px dashed #4A3D28;
+  background: #FFFDF7;
+  border: 3px dashed #161614;
   box-shadow: none;
 }}
-.map-stall-empty:hover {{ background: #FFFDF7; box-shadow: 3px 3px 0 var(--ink); }}
+.map-stall-empty:hover {{ background: #FFFFFF; box-shadow: 3px 3px 0 var(--ink); }}
 .map-stall-empty .map-stall-roof {{
-  background: repeating-linear-gradient(135deg, #EADBB4 0 8px, #FFFDF7 8px 16px);
-  border-bottom: 2.5px dashed #4A3D28;
+  background: repeating-linear-gradient(135deg, #E2CFA3 0 7px, #FFFFFF 7px 14px);
 }}
 #map-walker {{
   position: absolute;
   left: 50%;
   top: 48px;
   transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
-  z-index: 12;
+  width: 38px;
+  height: 38px;
+  z-index: 20;
   pointer-events: none;
-  transition: top 0.42s cubic-bezier(.22,.8,.36,1), left 0.42s ease;
+  transition: top 0.42s cubic-bezier(.22,.8,.36,1), left 0.42s cubic-bezier(.22,.8,.36,1);
   filter: drop-shadow(0 3px 0 rgba(22,22,20,0.35));
 }}
 .map-popup-bar {{
   flex: 0 0 auto;
-  margin-top: 0.7rem;
-  background: #FFFDF7;
+  margin-top: 0.65rem;
+  background: #FFFFFF;
   border: 3px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
-  padding: 0.65rem 0.85rem;
+  padding: 0.6rem 0.85rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1190,16 +1229,14 @@ body.market-page footer.site-footer {{
   font-family: var(--font-mono);
 }}
 .map-popup-info {{ flex: 1 1 280px; }}
-.map-popup-title {{ font-weight: 700; font-size: 0.88rem; color: var(--ink); }}
-.map-popup-desc {{ font-family: var(--font-display); font-size: 0.84rem; color: #2B2A26; margin: 0.2rem 0 0; line-height: 1.38; }}
+.map-popup-title {{ font-weight: 700; font-size: 0.86rem; color: #161614; }}
+.map-popup-desc {{ font-family: var(--font-display); font-size: 0.84rem; color: #161614; margin: 0.18rem 0 0; line-height: 1.38; }}
 
 @media (max-width: 720px) {{
-  .market-map-sheet {{ width: 96vw; height: 90dvh; padding: 0.65rem; }}
-  .market-map-world {{ grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); }}
-  .map-verge-left, .map-verge-right {{ display: none; }}
-  .map-road-strip {{ grid-column: 2; }}
-  .map-plot-col-left {{ grid-column: 1; }}
-  .map-plot-col-right {{ grid-column: 3; }}
+  .market-map-sheet {{ width: 96vw; height: 90dvh; padding: 0.6rem; }}
+  .map-verge-side {{ display: none; }}
+  .map-avenue-block {{ grid-template-columns: 142px 44px 142px; }}
+  .map-stall-tile {{ width: 142px; height: 80px; }}
   .stall-cover-plaque {{ padding: 0.28rem 0.7rem; }}
   .shop-name-link {{ font-size: 1.05rem; }}
   .stall-cover-sub {{ font-size: 0.66rem; }}
@@ -3713,22 +3750,40 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             first_accent = accent
             first_sub_html = sub_label
             first_tier = tier
-        plot_col = "map-plot-col-left" if (idx % 2 == 0) else "map-plot-col-right"
-        plot_row = (idx // 2) + 1
-        plot_num = f"PLOT {idx + 1:02d}"
+        plot_num = f"P{idx + 1:02d}"
         stall_nav_buttons.append(
-            f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile {plot_col}{" active" if is_first else ""}" '
-            f'style="--slat-accent:{accent};grid-row:{plot_row};" data-target="{stall_id}" data-accent="{accent}" '
-            f'data-scene="{idx % 3}" data-tier="{tier}" data-pot="{stall_pot_style}" '
-            f'data-title="{html.escape(c["name"])}" data-desc="{html.escape(c.get("description", ""))}" '
-            f'data-curator="{html.escape(c.get("curator", "Cactus Press"))}" data-count="{len(ordered_entries)}" '
-            f'data-plot="{plot_num}" data-href="oai/collection/{c_slug}/index.html" '
-            f'data-feed="oai/collection/{c_slug}/feed.xml">'
-            f'<span class="map-stall-roof" aria-hidden="true"><span class="map-plot-num">{plot_num}</span></span>'
-            f'<span class="map-stall-body">'
-            f'<button type="button" class="map-stall-name-link" data-visit-direct="1">{html.escape(c["name"])}</button>'
-            f'<span class="map-stall-meta">{len(ordered_entries)} cacti · {html.escape(c.get("curator", "Cactus Press"))}</span>'
-            f'</span></div>'
+            {
+                "html_left": (
+                    f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile face-right{" active" if is_first else ""}" '
+                    f'style="--slat-accent:{accent};grid-row:{{row}};" data-target="{stall_id}" data-accent="{accent}" '
+                    f'data-scene="{idx % 3}" data-tier="{tier}" data-pot="{stall_pot_style}" '
+                    f'data-title="{html.escape(c["name"])}" data-desc="{html.escape(c.get("description", ""))}" '
+                    f'data-curator="{html.escape(c.get("curator", "Cactus Press"))}" data-count="{len(ordered_entries)}" '
+                    f'data-plot="{plot_num}" data-href="oai/collection/{c_slug}/index.html" '
+                    f'data-feed="oai/collection/{c_slug}/feed.xml">'
+                    f'<span class="map-stall-roof" aria-hidden="true"></span>'
+                    f'<span class="map-stall-body">'
+                    f'<span class="map-plot-num">{plot_num}</span>'
+                    f'<button type="button" class="map-stall-name-link" data-visit-direct="1">{html.escape(c["name"])}</button>'
+                    f'<span class="map-stall-meta">{len(ordered_entries)} cacti · {html.escape(c.get("curator", "Cactus Press"))}</span>'
+                    f'</span></div>'
+                ),
+                "html_right": (
+                    f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile face-left{" active" if is_first else ""}" '
+                    f'style="--slat-accent:{accent};grid-row:{{row}};" data-target="{stall_id}" data-accent="{accent}" '
+                    f'data-scene="{idx % 3}" data-tier="{tier}" data-pot="{stall_pot_style}" '
+                    f'data-title="{html.escape(c["name"])}" data-desc="{html.escape(c.get("description", ""))}" '
+                    f'data-curator="{html.escape(c.get("curator", "Cactus Press"))}" data-count="{len(ordered_entries)}" '
+                    f'data-plot="{plot_num}" data-href="oai/collection/{c_slug}/index.html" '
+                    f'data-feed="oai/collection/{c_slug}/feed.xml">'
+                    f'<span class="map-stall-roof" aria-hidden="true"></span>'
+                    f'<span class="map-stall-body">'
+                    f'<span class="map-plot-num">{plot_num}</span>'
+                    f'<button type="button" class="map-stall-name-link" data-visit-direct="1">{html.escape(c["name"])}</button>'
+                    f'<span class="map-stall-meta">{len(ordered_entries)} cacti · {html.escape(c.get("curator", "Cactus Press"))}</span>'
+                    f'</span></div>'
+                ),
+            }
         )
         stalls_html.append(
             f"""<section class="stall-panel{" active" if is_first else ""}" id="{stall_id}">
@@ -3761,39 +3816,80 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     all_accent = stall_color_from_title("All Cacti")
     all_scene = len(collections) % 3
     all_idx = len(collections)
-    all_col = "map-plot-col-left" if (all_idx % 2 == 0) else "map-plot-col-right"
-    all_row = (all_idx // 2) + 1
-    all_plot = f"PLOT {all_idx + 1:02d}"
-    stall_nav_buttons.append(
-        f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile {all_col}" '
-        f'style="--slat-accent:{all_accent};grid-row:{all_row};" '
+    all_plot = f"P{all_idx + 1:02d}"
+    all_tile_tpl = (
+        f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile {{face}}" '
+        f'style="--slat-accent:{all_accent};grid-row:{{row}};" '
         f'data-target="stall-all" data-accent="{all_accent}" data-scene="{all_scene}" '
         f'data-tier="{all_tier}" data-pot="{all_pot_style}" '
         f'data-title="All Cacti" data-desc="Every wild specimen currently growing across the Cactus Press desert market." '
         f'data-curator="Full Market" data-count="{len(sorted_all)}" data-plot="{all_plot}" '
         f'data-href="feeds/cactus.opml" data-feed="feeds/all.xml">'
-        f'<span class="map-stall-roof" aria-hidden="true"><span class="map-plot-num">{all_plot}</span></span>'
+        f'<span class="map-stall-roof" aria-hidden="true"></span>'
         f'<span class="map-stall-body">'
+        f'<span class="map-plot-num">{all_plot}</span>'
         f'<button type="button" class="map-stall-name-link" data-visit-direct="1">All Cacti</button>'
-        f'<span class="map-stall-meta">{len(sorted_all)} wild specimens · Full Market</span>'
+        f'<span class="map-stall-meta">{len(sorted_all)} specimens · Full Market</span>'
         f'</span></div>'
     )
-    open_idx = all_idx + 1
-    open_col = "map-plot-col-left" if (open_idx % 2 == 0) else "map-plot-col-right"
-    open_row = (open_idx // 2) + 1
-    open_plot = f"PLOT {open_idx + 1:02d}"
     stall_nav_buttons.append(
-        f'<div role="button" tabindex="0" class="map-stall-tile map-stall-empty {open_col}" '
-        f'style="grid-row:{open_row};" data-empty-plot="1" data-plot="{open_plot}" '
+        {"html_left": all_tile_tpl.replace("{face}", "face-right"), "html_right": all_tile_tpl.replace("{face}", "face-left")}
+    )
+
+    open_idx = all_idx + 1
+    open_plot = f"P{open_idx + 1:02d}"
+    open_tile_tpl = (
+        f'<div role="button" tabindex="0" class="map-stall-tile map-stall-empty {{face}}" '
+        f'style="grid-row:{{row}};" data-empty-plot="1" data-plot="{open_plot}" '
         f'data-title="Open Your Own Stall" '
-        f'data-desc="Want to curate your own non-disciplinary stall? Host a simple stall.json in a shared Drive or GitHub repo and send us the link—zero merge conflicts." '
+        f'data-desc="Host a simple stall.json in a shared Drive or GitHub repo and send us the link—curate independently with zero merge conflicts." '
         f'data-mailto="{html.escape(mailto_collection(contact_email, oai_prefix))}">'
-        f'<span class="map-stall-roof" aria-hidden="true"><span class="map-plot-num">{open_plot} · OPEN</span></span>'
+        f'<span class="map-stall-roof" aria-hidden="true"></span>'
         f'<span class="map-stall-body">'
+        f'<span class="map-plot-num">{open_plot} · OPEN</span>'
         f'<span class="map-stall-name-link" style="text-decoration:none;">+ Open Your Stall</span>'
-        f'<span class="map-stall-meta">Empty allotment · Curate your own link</span>'
+        f'<span class="map-stall-meta">Empty plot · Add your link</span>'
         f'</span></div>'
     )
+    stall_nav_buttons.append(
+        {"html_left": open_tile_tpl.replace("{face}", "face-right"), "html_right": open_tile_tpl.replace("{face}", "face-left")}
+    )
+
+    # Incremental Multi-Avenue Road System (scales cleanly up to 50+ stalls)
+    total_plots = len(stall_nav_buttons)
+    if total_plots <= 8:
+        num_avenues = 1
+        district_label = "VILLAGE LANE (1 AVENUE)"
+    elif total_plots <= 20:
+        num_avenues = 2
+        district_label = "CROSSROADS MARKET (2 AVENUES)"
+    elif total_plots <= 36:
+        num_avenues = 3
+        district_label = "DESERT BAZAAR (3 AVENUES)"
+    else:
+        num_avenues = 4
+        district_label = "GRAND CACTUS BAZAAR (4 AVENUES)"
+
+    per_avenue = (total_plots + num_avenues - 1) // num_avenues
+    if per_avenue % 2 != 0:
+        per_avenue += 1  # keep balanced left/right pairs along each avenue
+    avenue_blocks_html = []
+    for av in range(num_avenues):
+        chunk = stall_nav_buttons[av * per_avenue : (av + 1) * per_avenue]
+        if not chunk:
+            continue
+        tiles_rendered = []
+        for local_i, item in enumerate(chunk):
+            row_n = (local_i // 2) + 1
+            tpl = item["html_left"] if (local_i % 2 == 0) else item["html_right"]
+            tiles_rendered.append(tpl.replace("{row}", str(row_n)))
+        avenue_blocks_html.append(
+            f'<div class="map-avenue-block" data-avenue="{av + 1}">'
+            f'<div class="map-avenue-road" aria-hidden="true"></div>'
+            f'{"".join(tiles_rendered)}'
+            f'</div>'
+        )
+    market_avenues_html = "".join(avenue_blocks_html)
     stalls_html.append(
         f"""<section class="stall-panel" id="stall-all">
           <div class="stall-open-frame">
@@ -4154,81 +4250,93 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
         <div id="market-map-viewport" class="market-map-viewport">
           <div id="market-map-world" class="market-map-world">
-            <!-- Left Desert Verge (Funny Landscape Props) -->
-            <div class="map-verge-left" aria-hidden="true">
-              <div>
-                <svg viewBox="0 0 70 64" width="66" height="60">
-                  <ellipse cx="35" cy="52" rx="22" ry="7" fill="#D5C295"/>
-                  <rect x="28" y="20" width="14" height="32" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.4"/>
-                  <rect x="16" y="28" width="12" height="8" rx="4" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
-                  <rect x="42" y="24" width="12" height="8" rx="4" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
-                  <rect x="12" y="42" width="46" height="14" rx="2" fill="#FFF7D6" stroke="#161614" stroke-width="2"/>
-                  <text x="35" y="51.5" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#C81D25">NO HUGS</text>
-                </svg>
+            <!-- Animated Map Character positioned in world coordinates along the road system -->
+            <div id="map-walker" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="38" height="38">
+                <ellipse cx="24" cy="26" rx="18" ry="15" fill="#F4D35E" stroke="#161614" stroke-width="3"/>
+                <circle cx="24" cy="24" r="9.5" fill="#E9C46A" stroke="#161614" stroke-width="2.5"/>
+                <circle cx="24" cy="24" r="11" fill="none" stroke="#C81D25" stroke-width="2.5" stroke-dasharray="14 6"/>
+              </svg>
+            </div>
+
+            <!-- North Ring Road -->
+            <div class="map-ring-road" aria-hidden="true">
+              <span class="map-road-pill">NORTH GREENHOUSE BLVD &uarr;</span>
+              <span class="map-road-pill">{district_label}</span>
+            </div>
+
+            <div class="map-bazaar-body">
+              <!-- Left Desert Verge (Funny Landscape Props) -->
+              <div class="map-verge-side" aria-hidden="true">
+                <div>
+                  <svg viewBox="0 0 70 64" width="64" height="58">
+                    <ellipse cx="35" cy="52" rx="22" ry="7" fill="#D5C295"/>
+                    <rect x="28" y="20" width="14" height="32" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.4"/>
+                    <rect x="16" y="28" width="12" height="8" rx="4" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+                    <rect x="42" y="24" width="12" height="8" rx="4" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+                    <rect x="12" y="42" width="46" height="14" rx="2" fill="#FFFFFF" stroke="#161614" stroke-width="2"/>
+                    <text x="35" y="51.5" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#161614">NO HUGS</text>
+                  </svg>
+                </div>
+                <div>
+                  <svg viewBox="0 0 70 58" width="64" height="52">
+                    <ellipse cx="35" cy="36" rx="20" ry="13" fill="#52B788" stroke="#161614" stroke-width="2.4"/>
+                    <circle cx="56" cy="36" r="6" fill="#74C69D" stroke="#161614" stroke-width="2.2"/>
+                    <circle cx="58" cy="34" r="1.3" fill="#161614"/>
+                    <path d="M 24,36 L 46,36 M 35,24 L 35,48" stroke="#161614" stroke-width="1.6"/>
+                    <text x="56" y="20" font-family="monospace" font-size="9" font-weight="700" fill="#161614">Zzz</text>
+                  </svg>
+                  <div class="map-prop-caption">SLOW READER</div>
+                </div>
+                <div>
+                  <svg viewBox="0 0 72 56" width="64" height="50">
+                    <rect x="14" y="16" width="38" height="24" rx="3" fill="#C89B6E" stroke="#161614" stroke-width="2.4"/>
+                    <line x1="14" y1="28" x2="52" y2="28" stroke="#161614" stroke-width="2"/>
+                    <line x1="52" y1="22" x2="66" y2="18" stroke="#161614" stroke-width="3"/>
+                    <line x1="52" y1="34" x2="66" y2="38" stroke="#161614" stroke-width="3"/>
+                    <circle cx="12" cy="28" r="6" fill="#5C4728" stroke="#161614" stroke-width="2.2"/>
+                  </svg>
+                  <div class="map-prop-caption">SPARE BOXES</div>
+                </div>
               </div>
-              <div>
-                <svg viewBox="0 0 70 58" width="66" height="54">
-                  <ellipse cx="35" cy="36" rx="20" ry="13" fill="#52B788" stroke="#161614" stroke-width="2.4"/>
-                  <circle cx="56" cy="36" r="6" fill="#74C69D" stroke="#161614" stroke-width="2.2"/>
-                  <circle cx="58" cy="34" r="1.3" fill="#161614"/>
-                  <path d="M 24,36 L 46,36 M 35,24 L 35,48" stroke="#161614" stroke-width="1.6"/>
-                  <text x="58" y="22" font-family="monospace" font-size="9" font-weight="700" fill="#4A3D28">Zzz</text>
-                </svg>
-                <div class="map-prop-caption">SLOW READER</div>
+
+              <!-- Incremental Multi-Avenue Road & Allotment Grid (scales 1..50+ stalls) -->
+              <div class="map-avenues-row">
+                {market_avenues_html}
               </div>
-              <div>
-                <svg viewBox="0 0 72 56" width="68" height="52">
-                  <rect x="14" y="16" width="38" height="24" rx="3" fill="#C89B6E" stroke="#161614" stroke-width="2.4"/>
-                  <line x1="14" y1="28" x2="52" y2="28" stroke="#161614" stroke-width="2"/>
-                  <line x1="52" y1="22" x2="66" y2="18" stroke="#161614" stroke-width="3"/>
-                  <line x1="52" y1="34" x2="66" y2="38" stroke="#161614" stroke-width="3"/>
-                  <circle cx="12" cy="28" r="6" fill="#5C4728" stroke="#161614" stroke-width="2.2"/>
-                </svg>
-                <div class="map-prop-caption">SPARE BOXES</div>
+
+              <!-- Right Desert Verge (Funny Landscape Props) -->
+              <div class="map-verge-side" aria-hidden="true">
+                <div>
+                  <svg viewBox="0 0 72 60" width="64" height="54">
+                    <ellipse cx="36" cy="44" rx="24" ry="10" fill="#90E0EF" stroke="#161614" stroke-width="2.2"/>
+                    <path d="M 28,44 Q 24,24 34,20 Q 40,22 36,36 Q 42,26 48,30 Q 46,40 42,44 Z" fill="#9B5DE5" stroke="#161614" stroke-width="2.2"/>
+                  </svg>
+                  <div class="map-prop-caption">MONSTER PUDDLE</div>
+                </div>
+                <div>
+                  <svg viewBox="0 0 70 56" width="64" height="50">
+                    <rect x="20" y="18" width="24" height="24" rx="4" fill="#4EA8DE" stroke="#161614" stroke-width="2.4"/>
+                    <path d="M 44,24 L 58,14 L 62,18 L 44,32 Z" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
+                    <path d="M 20,22 Q 10,28 20,38" fill="none" stroke="#161614" stroke-width="3"/>
+                  </svg>
+                  <div class="map-prop-caption">FREE WATER</div>
+                </div>
+                <div>
+                  <svg viewBox="0 0 70 56" width="64" height="50">
+                    <ellipse cx="35" cy="34" rx="22" ry="9" fill="#B0B8C1" stroke="#161614" stroke-width="2.2"/>
+                    <ellipse cx="35" cy="27" rx="11" ry="7" fill="#90E0EF" stroke="#161614" stroke-width="2.2"/>
+                    <circle cx="24" cy="35" r="2.2" fill="#FFD23F"/><circle cx="35" cy="37" r="2.2" fill="#FF595E"/><circle cx="46" cy="35" r="2.2" fill="#FFD23F"/>
+                  </svg>
+                  <div class="map-prop-caption">PARKING ONLY</div>
+                </div>
               </div>
             </div>
 
-            <!-- Central Compacted Dirt Market Road + Animated Character -->
-            <div id="map-road-strip" class="map-road-strip" aria-hidden="true">
-              <span class="map-road-label top">GREENHOUSE &uarr;</span>
-              <span class="map-road-label bottom">MARKET GATE</span>
-              <div id="map-walker">
-                <svg viewBox="0 0 48 48" width="44" height="44">
-                  <ellipse cx="24" cy="26" rx="18" ry="15" fill="#F4D35E" stroke="#161614" stroke-width="3"/>
-                  <circle cx="24" cy="24" r="9.5" fill="#E9C46A" stroke="#161614" stroke-width="2.5"/>
-                  <circle cx="24" cy="24" r="11" fill="none" stroke="#C81D25" stroke-width="2.5" stroke-dasharray="14 6"/>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Scalable Stall Allotments (Left & Right of Road) -->
-            {''.join(stall_nav_buttons)}
-
-            <!-- Right Desert Verge (Funny Landscape Props) -->
-            <div class="map-verge-right" aria-hidden="true">
-              <div>
-                <svg viewBox="0 0 72 60" width="68" height="56">
-                  <ellipse cx="36" cy="44" rx="24" ry="10" fill="#90E0EF" stroke="#161614" stroke-width="2.2"/>
-                  <path d="M 28,44 Q 24,24 34,20 Q 40,22 36,36 Q 42,26 48,30 Q 46,40 42,44 Z" fill="#9B5DE5" stroke="#161614" stroke-width="2.2"/>
-                </svg>
-                <div class="map-prop-caption">MONSTER PUDDLE</div>
-              </div>
-              <div>
-                <svg viewBox="0 0 70 56" width="66" height="52">
-                  <rect x="20" y="18" width="24" height="24" rx="4" fill="#4EA8DE" stroke="#161614" stroke-width="2.4"/>
-                  <path d="M 44,24 L 58,14 L 62,18 L 44,32 Z" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
-                  <path d="M 20,22 Q 10,28 20,38" fill="none" stroke="#161614" stroke-width="3"/>
-                </svg>
-                <div class="map-prop-caption">FREE WATER</div>
-              </div>
-              <div>
-                <svg viewBox="0 0 70 56" width="66" height="52">
-                  <ellipse cx="35" cy="34" rx="22" ry="9" fill="#B0B8C1" stroke="#161614" stroke-width="2.2"/>
-                  <ellipse cx="35" cy="27" rx="11" ry="7" fill="#90E0EF" stroke="#161614" stroke-width="2.2"/>
-                  <circle cx="24" cy="35" r="2.2" fill="#FFD23F"/><circle cx="35" cy="37" r="2.2" fill="#FF595E"/><circle cx="46" cy="35" r="2.2" fill="#FFD23F"/>
-                </svg>
-                <div class="map-prop-caption">PARKING ONLY</div>
-              </div>
+            <!-- South Ring Road -->
+            <div class="map-ring-road" aria-hidden="true">
+              <span class="map-road-pill">SOUTH MARKET GATE RD</span>
+              <span class="map-road-pill">SCALES TO 50+ STALLS</span>
             </div>
           </div>
         </div>
@@ -4995,8 +5103,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         }, { passive: true });
       }
 
-      // Interactive Bird's-Eye Market Map: walk character to clicked plot & show popup, or visit directly on name click
-      const mapRoad = document.getElementById('map-road-strip');
+      // Interactive Multi-Avenue Bird's-Eye Market Map: walk character along the road right to the clicked stall's storefront
+      const mapWorld = document.getElementById('market-map-world');
       const mapWalker = document.getElementById('map-walker');
       const mapPopupTitle = document.getElementById('map-popup-title');
       const mapPopupDesc = document.getElementById('map-popup-desc');
@@ -5006,14 +5114,18 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       function focusMapPlot(plotEl) {
         if (!plotEl) return;
         allMapPlots.forEach(p => p.classList.toggle('selected-plot', p === plotEl));
-        if (mapWalker && mapRoad) {
-          const roadRect = mapRoad.getBoundingClientRect();
+        if (mapWalker && mapWorld) {
+          const worldRect = mapWorld.getBoundingClientRect();
           const plotRect = plotEl.getBoundingClientRect();
-          if (roadRect.height > 0) {
-            const targetTop = Math.max(32, Math.min(roadRect.height - 32, (plotRect.top - roadRect.top) + plotRect.height / 2));
-            const isLeft = plotEl.classList.contains('map-plot-col-left');
+          const avBlock = plotEl.closest('.map-avenue-block');
+          const avRoad = avBlock ? avBlock.querySelector('.map-avenue-road') : null;
+          if (worldRect.width > 0 && avRoad) {
+            const roadRect = avRoad.getBoundingClientRect();
+            const isFaceRight = plotEl.classList.contains('face-right');
+            const targetLeft = (roadRect.left - worldRect.left) + (isFaceRight ? roadRect.width * 0.32 : roadRect.width * 0.68);
+            const targetTop = (plotRect.top - worldRect.top) + plotRect.height / 2;
+            mapWalker.style.left = `${Math.round(targetLeft)}px`;
             mapWalker.style.top = `${Math.round(targetTop)}px`;
-            mapWalker.style.left = isLeft ? '30%' : '70%';
           }
         }
         const plotNum = plotEl.dataset.plot || '';
