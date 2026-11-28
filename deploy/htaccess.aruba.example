@@ -1,11 +1,22 @@
 # Cactus Press — Apache .htaccess for Aruba Linux Shared Hosting
+# Subfolder-safe: works whether hosted at `/` OR in any subfolder like `/cactus/`!
 # Auto-copied to dist/site/.htaccess on every `python3 scripts/build.py`.
 
 DirectoryIndex index.html
-ErrorDocument 404 /404.html
 
-# Prevent raw directory listings
+# Prevent raw directory listings (avoid +FollowSymLinks on Aruba shared hosting)
 Options -Indexes
+
+# Subfolder-safe 404 handling: redirects any missing file/folder to this directory's 404.html
+# (If you want a strict HTTP 404 status without URL change, uncomment ErrorDocument below
+#  and replace `/SUBFOLDER` with your actual folder path, or `/404.html` at domain root.)
+# ErrorDocument 404 /SUBFOLDER/404.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ 404.html [L,R=302]
+</IfModule>
 
 # Correct MIME types for JSON-LD, Markdown, EPUB 3, SVG, OPML, and AI manifests
 <IfModule mod_mime.c>
