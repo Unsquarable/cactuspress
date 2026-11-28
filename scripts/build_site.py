@@ -6015,6 +6015,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 """
     (SITE_DIR / "404.html").write_text(not_found_html, encoding="utf-8")
 
+    # Apache .htaccess for Aruba Linux shared hosting (custom 404, MIME types, CORS for AI/SVG)
+    htaccess_src = ROOT / "deploy" / "htaccess.aruba.example"
+    if htaccess_src.exists():
+        shutil.copy2(htaccess_src, SITE_DIR / ".htaccess")
+
     # Standalone Gift Box Unboxing View (gift/index.html?cacti=slug1,slug2&from=Name)
     gift_catalog = {}
     for slug, w in works.items():
