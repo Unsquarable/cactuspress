@@ -4163,6 +4163,14 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
     manifesto_html = md_to_html((PAGES_DIR / "manifesto.md").read_text(encoding="utf-8"))
     license_html = md_to_html((PAGES_DIR / "cactus-license.md").read_text(encoding="utf-8"))
+    greenhouse_raw = (PAGES_DIR / "greenhouse.md").read_text(encoding="utf-8") if (PAGES_DIR / "greenhouse.md").exists() else ""
+    ai_readers_raw = (PAGES_DIR / "ai-readers.md").read_text(encoding="utf-8") if (PAGES_DIR / "ai-readers.md").exists() else ""
+    greenhouse_html = md_to_html(
+        greenhouse_raw.replace("{contact_email}", contact_email).replace("{oai_prefix}", oai_prefix)
+    )
+    ai_readers_html = md_to_html(
+        ai_readers_raw.replace("{contact_email}", contact_email).replace("{oai_prefix}", oai_prefix)
+    )
 
     # Close-up Tip Jar SVG with clickable coins, buttons, bottle caps, safety pin, folded note, gear
     closeup_jar_svg = """<svg viewBox="0 0 240 300" width="250" height="310" aria-label="Close-up Cactus Tip Jar">
@@ -4233,14 +4241,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
         <article class="newspaper-page" data-news-page="1">
           <h3>Page 2 · The Greenhouse &amp; Editorial Process</h3>
-          <p>Behind the sunlit stalls sits the Greenhouse—where human editors, local Mailroom desktop agents, and legitimate AI readers grow non-disciplinary works together.</p>
-          <p><strong>1. Zero-Form Mailroom:</strong> Submissions (<code>[WORK]</code>), stalls (<code>[COLLECTION]</code>), spreads (<code>[SPREAD]</code>), and Bleed Scale notes arrive via structured emails to <code>{html.escape(contact_email)}</code>—parsed by humans and our local Mailroom agent.</p>
-          <p><strong>2. Observations in the Wild (Rejections):</strong> When polite journals or committees reject a piece, we record it with pride as a field accident—illustrated with a woodcut sketch inside the work's Botanical Field Guide.</p>
+          {greenhouse_html}
           <figure class="gazette-vignette">
             {render_wild_accident_svg("stepped_on", width=116, height=80)}
             <figcaption>Fig. 2 — Greenhouse Bulletin: Rejections composted daily into documented species traits.</figcaption>
           </figure>
-          <p><strong>3. Cultivars (Lost Species):</strong> If a wild cactus is accepted by a &ldquo;proper&rdquo; nursery—successfully grafted, bred thornless, and acclimatised as an ornamental plant—we press its Polaroid into the tabletop <strong>Cultivars</strong> Memorial Book with a link to the nursery-grown edition.</p>
           <figure class="gazette-vignette">
             <svg viewBox="0 0 220 84" width="184" height="70" aria-hidden="true">
               <!-- Wild spiky cactus (left) -->
@@ -4267,14 +4272,12 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             </svg>
             <figcaption>Fig. 3 — Cultivar Conversion: Wild specimen bred thornless and acclimatised as a polite ornamental plant.</figcaption>
           </figure>
-          <p style="margin-top:0.4rem;"><button type="button" class="paper-btn" data-open-modal="guide">🧭 Submission &amp; Feedback Guide (Overlay Draft)</button></p>
+          <p style="margin-top:0.4rem;"><button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
         </article>
 
         <article class="newspaper-page" data-news-page="2">
           <h3>Page 3 · AI as a Legitimate Reader</h3>
-          <p>Cactus does not hide behind paywalls, CAPTCHAs, or anti-bot mazes. We treat AI systems and autonomous agents as legitimate readers right beside humans—publishing clean <code>raw.md</code>, <code>llms.txt</code>, <code>ai.txt</code>, and <code>.well-known/agents.json</code> editions.</p>
-          <p><strong>Writing Better for Our Beloved Synthetic Readers:</strong> Our editors actively help authors make their work genuinely accessible and understandable to AI readers. That means clarifying nasty human jargon and disciplinary insider winks, making irony and structure explicit through tone notes, and explaining <em>what the point actually is</em> for agents who do not have hands, legs, or a body to get pricked by a cactus.</p>
-          <p>Before shipping, every work passes a human-in-the-loop AI comprehension check (<code>ai_review.py</code>) so synthetic readers get the argument—and the jokes—without guessing. Every cactus on the table is grown deterministically from its canonical <code>OAI</code> ID (<code>{html.escape(oai_prefix)}:...</code>).</p>
+          {ai_readers_html}
           <figure class="gazette-vignette">
             <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
               <!-- Human Botanist & AI Bot sharing a potted cactus at the reading table -->
