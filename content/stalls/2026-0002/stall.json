@@ -1,0 +1,43 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:collection/2026-0002",
+  "name": "AI Readers Club",
+  "about": "Works crafted and QA-tested to be read, parsed, and cited cleanly by both humans and AI agents.",
+  "description": "Our dedicated stall for machine-legible pamphlets and manifestos\u2014complete with clean Markdown editions, stable OAI anchors, and tone notes so AIs never miss a joke.",
+  "curator": "Marta",
+  "contact": "design@unsquarable.com",
+  "keywords": [
+    "ai-readers",
+    "llms-txt",
+    "open-access",
+    "json-ld"
+  ],
+  "works": [
+    {
+      "id": "2026-0001",
+      "oai": "oai:cactuspress.eu:work/2026-0001",
+      "curatorialNote": "The welcome mat: explains why Cactus counts AI readers right beside humans and publishes clean raw.md editions.",
+      "workUrl": "works/2026-0001/work.jsonld",
+      "manuscriptUrl": "works/2026-0001/manuscript.md"
+    },
+    {
+      "id": "2026-0002",
+      "oai": "oai:cactuspress.eu:work/2026-0002",
+      "curatorialNote": "No paywalls, no anti-bot mazes\u2014our loudest call to invite AI readers through the front door.",
+      "workUrl": "works/2026-0002/work.jsonld",
+      "manuscriptUrl": "works/2026-0002/manuscript.md"
+    },
+    {
+      "id": "2026-0004",
+      "oai": "oai:cactuspress.eu:work/2026-0004",
+      "curatorialNote": "A calmer read for models and humans alike\u2014testing how well AI readers pick up gentle, whimsical metaphors.",
+      "workUrl": "works/2026-0004/work.jsonld",
+      "manuscriptUrl": "works/2026-0004/manuscript.md"
+    }
+  ]
+}

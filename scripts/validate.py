@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "cactus.config.json"
 WORKS_DIR = ROOT / "content" / "works"
 COLLECTIONS_DIR = ROOT / "content" / "collections"
-CHARACTERS_PATH = ROOT / "content" / "characters.json"
+WORLD_DIR = ROOT / "content" / "world"
+CHARACTERS_PATH = WORLD_DIR / "characters.json"
+CREATURES_PATH = WORLD_DIR / "creatures.json"
+LANDSCAPES_PATH = WORLD_DIR / "landscapes.json"
 
 OAI_WORK_RE = re.compile(r"^oai:[a-z0-9.-]+:work/[a-z0-9-]+$")
 OAI_COLLECTION_RE = re.compile(r"^oai:[a-z0-9.-]+:collection/[a-z0-9-]+$")
@@ -225,6 +228,29 @@ def validate() -> list[str]:
                     )
                 if "<script" in svg_val.lower():
                     errors.append(f"{CHARACTERS_PATH}: characters[{idx}] ({cid}) {view_field!r} must not contain <script>")
+
+    # Validate world mini-creatures & landscape props
+    if CREATURES_PATH.exists():
+        cdoc = load_json(CREATURES_PATH)
+        for idx, cr in enumerate(cdoc.get("creatures", [])):
+            cid = cr.get("id", "")
+            if not re.match(r"^[a-z0-9-]+$", cid):
+                errors.append(f"{CREATURES_PATH}: creatures[{idx}] invalid id {cid!r}")
+            if cr.get("habitat") not in {"sea", "sky", "dunes"}:
+                errors.append(f"{CREATURES_PATH}: creatures[{idx}] invalid habitat {cr.get('habitat')!r}")
+            svg_val = str(cr.get("svg") or "")
+            if "<svg" not in svg_val or "viewBox=" not in svg_val or "<script" in svg_val.lower():
+                errors.append(f"{CREATURES_PATH}: creatures[{idx}] ({cid}) invalid SVG")
+
+    if LANDSCAPES_PATH.exists():
+        ldoc = load_json(LANDSCAPES_PATH)
+        for idx, pr in enumerate(ldoc.get("props", [])):
+            pid = pr.get("id", "")
+            if not re.match(r"^[a-z0-9-]+$", pid):
+                errors.append(f"{LANDSCAPES_PATH}: props[{idx}] invalid id {pid!r}")
+            svg_val = str(pr.get("svg") or "")
+            if "<svg" not in svg_val or "viewBox=" not in svg_val or "<script" in svg_val.lower():
+                errors.append(f"{LANDSCAPES_PATH}: props[{idx}] ({pid}) invalid SVG")
 
     return errors
 

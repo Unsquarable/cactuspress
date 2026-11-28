@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Data-driven registry of Cactus Press landscape & Market Map verge props. Validated by scripts/validate.py.",
+  "props": [
+    {
+      "id": "no-hugs-cactus",
+      "caption": "NO HUGS",
+      "placement": "north-verge",
+      "svg": "<svg viewBox=\"0 0 70 50\" width=\"52\" height=\"38\"><rect x=\"28\" y=\"8\" width=\"14\" height=\"32\" rx=\"7\" fill=\"#40916C\" stroke=\"#161614\" stroke-width=\"2.4\"/><rect x=\"16\" y=\"16\" width=\"12\" height=\"8\" rx=\"4\" fill=\"#40916C\" stroke=\"#161614\" stroke-width=\"2.2\"/><rect x=\"42\" y=\"12\" width=\"12\" height=\"8\" rx=\"4\" fill=\"#40916C\" stroke=\"#161614\" stroke-width=\"2.2\"/></svg>"
+    },
+    {
+      "id": "slow-reader-tortoise",
+      "caption": "SLOW READER",
+      "placement": "north-verge",
+      "svg": "<svg viewBox=\"0 0 70 46\" width=\"52\" height=\"34\"><ellipse cx=\"30\" cy=\"26\" rx=\"18\" ry=\"12\" fill=\"#52B788\" stroke=\"#161614\" stroke-width=\"2.4\"/><circle cx=\"51\" cy=\"26\" r=\"5.5\" fill=\"#74C69D\" stroke=\"#161614\" stroke-width=\"2.2\"/><circle cx=\"53\" cy=\"24\" r=\"1.2\" fill=\"#161614\"/></svg>"
+    },
+    {
+      "id": "spare-cardboard-barrow",
+      "caption": "SPARE BOXES",
+      "placement": "south-verge",
+      "svg": "<svg viewBox=\"0 0 72 46\" width=\"52\" height=\"34\"><rect x=\"14\" y=\"10\" width=\"38\" height=\"22\" rx=\"3\" fill=\"#C89B6E\" stroke=\"#161614\" stroke-width=\"2.4\"/><circle cx=\"12\" cy=\"21\" r=\"5.5\" fill=\"#5C4728\" stroke=\"#161614\" stroke-width=\"2.2\"/></svg>"
+    },
+    {
+      "id": "free-water-can",
+      "caption": "FREE WATER",
+      "placement": "south-verge",
+      "svg": "<svg viewBox=\"0 0 70 46\" width=\"52\" height=\"34\"><rect x=\"20\" y=\"12\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#4EA8DE\" stroke=\"#161614\" stroke-width=\"2.4\"/><path d=\"M 44,18 L 58,8 L 62,12 L 44,26 Z\" fill=\"#4EA8DE\" stroke=\"#161614\" stroke-width=\"2.2\"/></svg>"
+    }
+  ]
+}

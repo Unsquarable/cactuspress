@@ -143,7 +143,49 @@ def main() -> int:
                 sync_remote_stall(s)
                 remote_n += 1
         else:
-            # Enrich local collection.jsonld curator metadata if missing
+            local_manifest = (ROOT / src).resolve()
+            if local_manifest.exists() and local_manifest.name == "stall.json":
+                manifest = json.loads(local_manifest.read_text(encoding="utf-8"))
+                stall_dir = local_manifest.parent
+                item_list = []
+                for pos, wref in enumerate(manifest.get("works", []), start=1):
+                    wid = wref["id"]
+                    oai = wref["oai"]
+                    dst_w = WORKS_DIR / wid
+                    dst_w.mkdir(parents=True, exist_ok=True)
+                    if wref.get("workUrl"):
+                        src_wf = (stall_dir / wref["workUrl"]).resolve()
+                        if src_wf.exists():
+                            (dst_w / "work.jsonld").write_text(src_wf.read_text(encoding="utf-8"), encoding="utf-8")
+                    if wref.get("manuscriptUrl"):
+                        src_mf = (stall_dir / wref["manuscriptUrl"]).resolve()
+                        if src_mf.exists():
+                            (dst_w / "manuscript.md").write_text(src_mf.read_text(encoding="utf-8"), encoding="utf-8")
+                    item_list.append(
+                        {
+                            "@type": "ListItem",
+                            "position": pos,
+                            "item": {"@id": oai},
+                            "description": wref.get("curatorialNote", ""),
+                        }
+                    )
+                col_dir = COLLECTIONS_DIR / s["id"]
+                col_dir.mkdir(parents=True, exist_ok=True)
+                col_doc = {
+                    "@context": manifest.get("@context", ["https://schema.org", {"cactus": "https://cactuspress.eu/ns#"}]),
+                    "@id": manifest["@id"],
+                    "@type": ["Collection", "ItemList"],
+                    "identifier": manifest["@id"],
+                    "name": manifest["name"],
+                    "about": manifest.get("about", "Curated Cactus Stall"),
+                    "description": manifest.get("description", ""),
+                    "curator": manifest.get("curator", s.get("curator", "Cactus Press")),
+                    "contact": manifest.get("contact", s.get("contact", "")),
+                    "sourceUrl": src,
+                    "keywords": manifest.get("keywords", ["cactus-stall"]),
+                    "itemListElement": item_list,
+                }
+                (col_dir / "collection.jsonld").write_text(json.dumps(col_doc, indent=2) + "\n", encoding="utf-8")
             local_n += 1
     print(f"Federated stall sync complete ({local_n} local, {remote_n} remote stall(s) in stalls.json).")
     return 0

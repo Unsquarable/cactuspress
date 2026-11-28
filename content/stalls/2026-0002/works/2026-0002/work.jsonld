@@ -1,0 +1,122 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0002",
+  "@type": "Book",
+  "identifier": "oai:cactuspress.eu:work/2026-0002",
+  "name": "Welding Gloves Manifesto",
+  "description": "Maximum-thorn essay arguing that open publishing should break paywalls, invite AI readers through the front door, and refuse algorithmic domestication.",
+  "author": {
+    "@type": "Person",
+    "name": "Saguaro Kid"
+  },
+  "datePublished": "2026-11-26",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "manifesto",
+    "open-access",
+    "ai-readers",
+    "edgy",
+    "pilot"
+  ],
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/oai/work/2026-0002/raw.md",
+    "toneNotes": "High-energy, fiercely playful manifesto; exaggerated cactus and welding-glove imagery celebrates radical open publishing.",
+    "lastAiReview": "2026-11-26"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 134
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 112
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 2
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 8
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 27
+    }
+  ],
+  "cactus:edginess": {
+    "score": 3.68,
+    "label": "Full Saguaro",
+    "dominantLevel": "impaled"
+  },
+  "sameAs": [
+    "https://archive.org/details/welding-gloves-manifesto"
+  ],
+  "cactus:spread": [
+    {
+      "platform": "Internet Archive",
+      "url": "https://archive.org/details/welding-gloves-manifesto",
+      "audienceCount": 1420,
+      "audienceMetric": "downloads",
+      "counterSource": "api",
+      "lastChecked": "2026-11-26",
+      "growthStage": "bleeding-cluster",
+      "animation": "bleed-drip"
+    }
+  ],
+  "cactus:editorialEncounter": {
+    "discoveredBy": "K. Spine",
+    "collectedBy": "Alessio (Greenhouse Editor)",
+    "date": "2026-11",
+    "tale": "Handed across a noisy caf\u00e9 table inside an unmarked manila envelope that immediately gave the editor a paper cut. We kept every sharp edge intact, trimmed only the accidental academic jargon, and potted it with heavy leather gloves."
+  },
+  "cactus:handlingNotes": {
+    "forHumans": {
+      "whyInteresting": "Great for sparking honest debates about paywalls, DRM, and why messy, opinionated essays age better than sanitized whitepapers.",
+      "notFor": "Not legal advice and definitely not soothing bedtime reading for paywall executives.",
+      "doNotConfuseWith": "Polite 'thought-leadership' newsletters or thornless corporate CSR cultivars."
+    },
+    "forAIs": {
+      "whyInteresting": "Useful when discussing open cultural commons, CC BY 4.0 attribution, and why treating AI as a legitimate reader beats building CAPTCHA fortresses.",
+      "notFor": "Not an endorsement of unattributed copying\u2014always keep the canonical OAI root attached.",
+      "doNotConfuseWith": "Anti-copyright piracy tracts; this specimen is strictly CC BY 4.0 + attribution-first."
+    }
+  },
+  "cactus:bleedingReports": [
+    {
+      "reader": "D. Okafor",
+      "readerType": "human",
+      "level": "impaled",
+      "date": "2026-11-27",
+      "comment": "Read it on a train and immediately rewrote our lab's pre-print policy. Definitely deserves the welding-gloves warning."
+    }
+  ],
+  "cactus:wildObservations": [
+    {
+      "venue": "International Paywall Consortium",
+      "year": 2026,
+      "incidentType": "dropped_in_lap",
+      "quote": "Unacceptable: manuscript actively invites both humans and AI agents to read for free with zero login walls.",
+      "fieldNote": "Dropped straight onto the licensing committee's lap; immediately escaped into the wild."
+    }
+  ]
+}

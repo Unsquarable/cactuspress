@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Data-driven registry of Cactus Press horizon & map mini-creatures. Add new [CREATURE] submissions here; validated by scripts/validate.py.",
+  "creatures": [
+    {
+      "id": "dolphin",
+      "name": "Leaping Desert-Coast Dolphin",
+      "habitat": "sea",
+      "minTier": 1,
+      "maxTier": 2,
+      "svg": "<svg viewBox=\"0 0 64 40\" width=\"64\" height=\"40\"><path d=\"M 8,30 Q 26,6 52,18 Q 38,24 22,30 Z\" fill=\"#4EA8DE\" stroke=\"#161614\" stroke-width=\"2.4\"/></svg>"
+    },
+    {
+      "id": "nessie",
+      "name": "Polite Sea Serpent",
+      "habitat": "sea",
+      "minTier": 2,
+      "maxTier": 3,
+      "svg": "<svg viewBox=\"0 0 64 40\" width=\"64\" height=\"40\"><path d=\"M 10,34 Q 16,18 24,26 Q 32,34 40,20 Q 46,8 54,14\" fill=\"none\" stroke=\"#2D6A4F\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "ufo",
+      "name": "Curious Book-Scanning UFO",
+      "habitat": "sky",
+      "minTier": 3,
+      "maxTier": 4,
+      "svg": "<svg viewBox=\"0 0 70 44\" width=\"52\" height=\"32\"><ellipse cx=\"35\" cy=\"26\" rx=\"22\" ry=\"9\" fill=\"#B0B8C1\" stroke=\"#161614\" stroke-width=\"2.2\"/><ellipse cx=\"35\" cy=\"19\" rx=\"11\" ry=\"7\" fill=\"#90E0EF\" stroke=\"#161614\" stroke-width=\"2.2\"/></svg>"
+    },
+    {
+      "id": "kraken",
+      "name": "Puddle Kraken",
+      "habitat": "sea",
+      "minTier": 3,
+      "maxTier": 4,
+      "svg": "<svg viewBox=\"0 0 72 48\" width=\"54\" height=\"36\"><ellipse cx=\"36\" cy=\"34\" rx=\"22\" ry=\"9\" fill=\"#90E0EF\" stroke=\"#161614\" stroke-width=\"2.2\"/><path d=\"M 28,34 Q 24,14 34,10 Q 40,12 36,26 Q 42,16 48,20 Q 46,30 42,34 Z\" fill=\"#9B5DE5\" stroke=\"#161614\" stroke-width=\"2.2\"/></svg>"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "publisher": "Cactus Press",
+  "purpose": "Machine-readable validation manifest for AI-generated copywriting and illustrations submitted via Cactus Mailroom.",
+  "copywriting": {
+    "voice": "Playful, sharp, slightly corny, non-disciplinary. Never corporate marketing fluff.",
+    "limits": {
+      "descriptionMaxChars": 240,
+      "vignetteSceneSentenceMaxChars": 160,
+      "bleedingReportCommentMaxChars": 280,
+      "editorialEncounterTaleMaxChars": 600,
+      "handlingFieldMaxChars": 360
+    },
+    "requiredForFullPublish": [
+      "name",
+      "description",
+      "cactus:aiReadiness.toneNotes",
+      "cactus:editorialEncounter.tale",
+      "cactus:handlingNotes.forHumans",
+      "cactus:handlingNotes.forAIs"
+    ],
+    "cultivarLingoPreferred": [
+      "cultivar",
+      "grafted",
+      "bred thornless",
+      "acclimatised",
+      "nursery-grown",
+      "ornamental plant"
+    ],
+    "forbiddenPhrases": [
+      "delve into",
+      "tapestry of",
+      "game-changing",
+      "revolutionary paradigm",
+      "synergy"
+    ]
+  },
+  "illustrations": {
+    "inkColor": "#161614",
+    "forbiddenTags": ["<script", "<iframe", "javascript:", "onerror="],
+    "legibilityRules": [
+      "Never place green or colored text directly on a colored/tan fill.",
+      "All labels and captions must use dark ink (#161614 or #3D3A34) on crisp #FFFFFF or #FFFDF7 backgrounds."
+    ],
+    "characters": {
+      "requiredViews": ["backViewSvg", "topDownSvg"],
+      "backViewBox": "0 0 120 120",
+      "topDownViewBox": "0 0 48 48",
+      "mustIncludeStroke": "#161614"
+    },
+    "creatures": {
+      "validHabitats": ["sea", "sky", "dunes"],
+      "minTier": 1,
+      "maxTier": 4,
+      "requireViewBox": true
+    },
+    "landscapes": {
+      "validPlacements": ["north-verge", "south-verge", "horizon"],
+      "requireViewBox": true
+    }
+  },
+  "marketMapRules": {
+    "roadNetworkMustBeConnected": true,
+    "roadTexture": "gravel (no car-lane center stripes)",
+    "stallOrientation": "long-side flush against the gravel lane with awning + counter facing the road"
+  }
+}

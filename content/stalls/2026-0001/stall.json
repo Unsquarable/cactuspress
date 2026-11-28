@@ -1,0 +1,50 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:collection/2026-0001",
+  "name": "First Prick",
+  "about": "Inaugural non-disciplinary works introducing the Cactus ethos across all four levels of the Bleed Scale.",
+  "description": "Our opening cluster of sharp, corny, and AI-ready publications\u2014from fuzzy-spine meditations to welding-gloves-required manifestos.",
+  "curator": "Alessio",
+  "contact": "design@unsquarable.com",
+  "keywords": [
+    "inaugural",
+    "manifesto",
+    "publishing",
+    "ai-readers"
+  ],
+  "works": [
+    {
+      "id": "2026-0004",
+      "oai": "oai:cactuspress.eu:work/2026-0004",
+      "curatorialNote": "Start gentle (Level 1 \u2014 Fuzzy Spine): why weird, undisciplined notes need loose gravel before committees touch them.",
+      "workUrl": "works/2026-0004/work.jsonld",
+      "manuscriptUrl": "works/2026-0004/manuscript.md"
+    },
+    {
+      "id": "2026-0001",
+      "oai": "oai:cactuspress.eu:work/2026-0001",
+      "curatorialNote": "The field guide (Level 2 \u2014 Paper Cut): our cheeky pilot pamphlet explaining why Cactus treats both humans and AIs as legitimate readers.",
+      "workUrl": "works/2026-0001/work.jsonld",
+      "manuscriptUrl": "works/2026-0001/manuscript.md"
+    },
+    {
+      "id": "2026-0003",
+      "oai": "oai:cactuspress.eu:work/2026-0003",
+      "curatorialNote": "Sharper edges (Level 3 \u2014 Properly Pricked): a satirical polemic on how disciplinary silos sand down the best questions.",
+      "workUrl": "works/2026-0003/work.jsonld",
+      "manuscriptUrl": "works/2026-0003/manuscript.md"
+    },
+    {
+      "id": "2026-0002",
+      "oai": "oai:cactuspress.eu:work/2026-0002",
+      "curatorialNote": "Maximum thorns (Level 4 \u2014 Full Saguaro): our loudest manifesto for open roots, zero paywalls, and AI-ready publishing.",
+      "workUrl": "works/2026-0002/work.jsonld",
+      "manuscriptUrl": "works/2026-0002/manuscript.md"
+    }
+  ]
+}
