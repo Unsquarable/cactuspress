@@ -145,9 +145,10 @@ def mailto_creature(contact: str) -> str:
 def mailto_character(contact: str) -> str:
     subject = "[CHARACTER] <Your Proposed Market Visitor>"
     body = (
-        "--- CACTUS PRESS VISITOR CHARACTER SUGGESTION (SECRET EASTER EGG!) ---\n"
+        "--- CACTUS PRESS VISITOR CHARACTER SUGGESTION (DUAL-VIEW SPEC) ---\n"
         "Character-Name: <Short fun name, e.g. Desert Cyclist, Sleepy Owl, Vintage Robot>\n"
-        "Back-View-Look: <Hat, hair, jacket, backpack, scarf, antenna, or prop seen from behind>\n"
+        "Back-View-Look: <Hat, hair, jacket, backpack, scarf, antenna, or prop seen from behind at the stall>\n"
+        "Top-Down-Map-Look: <Same character seen from directly above on the bird's-eye Market Map>\n"
         "Greeting-Line: <One short greeting when they step up to the stall>\n"
         "Suggested-By: <Your name or handle>\n"
     )

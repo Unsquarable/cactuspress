@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "cactus.config.json"
 WORKS_DIR = ROOT / "content" / "works"
 COLLECTIONS_DIR = ROOT / "content" / "collections"
+CHARACTERS_PATH = ROOT / "content" / "characters.json"
 
 OAI_WORK_RE = re.compile(r"^oai:[a-z0-9.-]+:work/[a-z0-9-]+$")
 OAI_COLLECTION_RE = re.compile(r"^oai:[a-z0-9.-]+:collection/[a-z0-9-]+$")
@@ -199,6 +200,31 @@ def validate() -> list[str]:
                 errors.append(
                     f"{jsonld_path}: itemListElement[{idx}] missing dedicated per-entry 'description'"
                 )
+
+    # Validate visitor characters (dual-view requirement: backViewSvg + topDownSvg)
+    if CHARACTERS_PATH.exists():
+        char_doc = load_json(CHARACTERS_PATH)
+        chars = char_doc.get("characters", [])
+        if not isinstance(chars, list) or not chars:
+            errors.append(f"{CHARACTERS_PATH}: 'characters' must be a non-empty array")
+        seen_cids: set[str] = set()
+        for idx, ch in enumerate(chars):
+            cid = ch.get("id", "")
+            if not re.match(r"^[a-z0-9-]+$", cid):
+                errors.append(f"{CHARACTERS_PATH}: characters[{idx}] invalid id {cid!r}")
+            elif cid in seen_cids:
+                errors.append(f"{CHARACTERS_PATH}: duplicate character id {cid!r}")
+            seen_cids.add(cid)
+            if not ch.get("name"):
+                errors.append(f"{CHARACTERS_PATH}: characters[{idx}] missing 'name'")
+            for view_field in ("backViewSvg", "topDownSvg"):
+                svg_val = str(ch.get(view_field) or "")
+                if "<svg" not in svg_val or "viewBox=" not in svg_val:
+                    errors.append(
+                        f"{CHARACTERS_PATH}: characters[{idx}] ({cid}) missing valid {view_field!r} (both stall back-view and map top-down SVG are required)"
+                    )
+                if "<script" in svg_val.lower():
+                    errors.append(f"{CHARACTERS_PATH}: characters[{idx}] ({cid}) {view_field!r} must not contain <script>")
 
     return errors
 

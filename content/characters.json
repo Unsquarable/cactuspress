@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Cactus Press Market Visitor Characters. Every character MUST provide both a backViewSvg (stall view, 120x120) and a topDownSvg (bird's-eye Market Map view, 48x48).",
+  "characters": [
+    {
+      "id": "sun-hat-botanist",
+      "name": "Sun-Hat Botanist",
+      "greeting": "Lovely desert breeze today — mind the spines!",
+      "backViewSvg": "<svg viewBox=\"0 0 120 120\" width=\"122\" height=\"122\"><path d=\"M22,118 L28,68 Q60,56 92,68 L98,118 Z\" fill=\"#2D6A4F\" stroke=\"#161614\" stroke-width=\"4\"/><rect x=\"40\" y=\"76\" width=\"40\" height=\"32\" rx=\"6\" fill=\"#E0B589\" stroke=\"#161614\" stroke-width=\"3.5\"/><circle cx=\"60\" cy=\"48\" r=\"17\" fill=\"#6B4F3B\" stroke=\"#161614\" stroke-width=\"3.5\"/><ellipse cx=\"60\" cy=\"34\" rx=\"42\" ry=\"11\" fill=\"#F4D35E\" stroke=\"#161614\" stroke-width=\"3.5\"/><path d=\"M35,33 Q60,8 85,33 Z\" fill=\"#F4D35E\" stroke=\"#161614\" stroke-width=\"3.5\"/><path d=\"M38,33 Q60,39 82,33\" fill=\"none\" stroke=\"#C81D25\" stroke-width=\"5\"/></svg>",
+      "topDownSvg": "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\"><ellipse cx=\"24\" cy=\"26\" rx=\"20\" ry=\"10\" fill=\"#2D6A4F\" stroke=\"#161614\" stroke-width=\"2.6\"/><ellipse cx=\"24\" cy=\"24\" rx=\"17\" ry=\"15\" fill=\"#F4D35E\" stroke=\"#161614\" stroke-width=\"2.8\"/><circle cx=\"24\" cy=\"24\" r=\"9\" fill=\"#E9C46A\" stroke=\"#161614\" stroke-width=\"2.4\"/><circle cx=\"24\" cy=\"24\" r=\"10.8\" fill=\"none\" stroke=\"#C81D25\" stroke-width=\"2.4\"/></svg>"
+    },
+    {
+      "id": "ai-reader-bot",
+      "name": "AI Reader Bot",
+      "greeting": "Scanning clean Markdown and JSON-LD... delightful!",
+      "backViewSvg": "<svg viewBox=\"0 0 120 120\" width=\"122\" height=\"122\"><path d=\"M24,118 L30,64 L90,64 L96,118 Z\" fill=\"#22577A\" stroke=\"#161614\" stroke-width=\"4\"/><rect x=\"44\" y=\"76\" width=\"32\" height=\"24\" rx=\"4\" fill=\"#FFFFFF\" stroke=\"#161614\" stroke-width=\"3\"/><line x1=\"60\" y1=\"8\" x2=\"60\" y2=\"24\" stroke=\"#161614\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"8\" r=\"6\" fill=\"#FFCA3A\" stroke=\"#161614\" stroke-width=\"3\"/><rect x=\"34\" y=\"24\" width=\"52\" height=\"36\" rx=\"10\" fill=\"#4EA8DE\" stroke=\"#161614\" stroke-width=\"4\"/><line x1=\"45\" y1=\"36\" x2=\"75\" y2=\"36\" stroke=\"#161614\" stroke-width=\"3\"/><line x1=\"45\" y1=\"46\" x2=\"75\" y2=\"46\" stroke=\"#161614\" stroke-width=\"3\"/></svg>",
+      "topDownSvg": "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\"><rect x=\"6\" y=\"16\" width=\"36\" height=\"18\" rx=\"6\" fill=\"#22577A\" stroke=\"#161614\" stroke-width=\"2.8\"/><rect x=\"12\" y=\"11\" width=\"24\" height=\"24\" rx=\"7\" fill=\"#4EA8DE\" stroke=\"#161614\" stroke-width=\"2.8\"/><circle cx=\"24\" cy=\"23\" r=\"5\" fill=\"#FFCA3A\" stroke=\"#161614\" stroke-width=\"2.2\"/><line x1=\"16\" y1=\"16\" x2=\"32\" y2=\"16\" stroke=\"#FFFFFF\" stroke-width=\"2\"/></svg>"
+    },
+    {
+      "id": "cap-backpack-browser",
+      "name": "Cap & Backpack Browser",
+      "greeting": "Got room in my backpack for two more pamphlets.",
+      "backViewSvg": "<svg viewBox=\"0 0 120 120\" width=\"122\" height=\"122\"><path d=\"M22,118 L28,68 Q60,58 92,68 L98,118 Z\" fill=\"#9B5DE5\" stroke=\"#161614\" stroke-width=\"4\"/><rect x=\"38\" y=\"72\" width=\"44\" height=\"36\" rx=\"9\" fill=\"#FFCA3A\" stroke=\"#161614\" stroke-width=\"3.5\"/><line x1=\"38\" y1=\"86\" x2=\"82\" y2=\"86\" stroke=\"#161614\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"48\" r=\"17\" fill=\"#4A3525\" stroke=\"#161614\" stroke-width=\"3.5\"/><path d=\"M40,42 Q60,16 80,42 Z\" fill=\"#EE6C4D\" stroke=\"#161614\" stroke-width=\"3.5\"/><rect x=\"48\" y=\"38\" width=\"24\" height=\"8\" rx=\"4\" fill=\"#FFFFFF\" stroke=\"#161614\" stroke-width=\"2.5\"/></svg>",
+      "topDownSvg": "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\"><ellipse cx=\"24\" cy=\"25\" rx=\"19\" ry=\"10\" fill=\"#9B5DE5\" stroke=\"#161614\" stroke-width=\"2.6\"/><rect x=\"14\" y=\"29\" width=\"20\" height=\"11\" rx=\"4\" fill=\"#FFCA3A\" stroke=\"#161614\" stroke-width=\"2.4\"/><path d=\"M16,12 Q24,4 32,12 L34,20 L14,20 Z\" fill=\"#EE6C4D\" stroke=\"#161614\" stroke-width=\"2.4\"/><circle cx=\"24\" cy=\"22\" r=\"10\" fill=\"#EE6C4D\" stroke=\"#161614\" stroke-width=\"2.6\"/><circle cx=\"24\" cy=\"22\" r=\"2.5\" fill=\"#FFFFFF\"/></svg>"
+    },
+    {
+      "id": "bun-scarf-librarian",
+      "name": "Bun & Scarf Librarian",
+      "greeting": "Checking the OAI roots before I touch anything.",
+      "backViewSvg": "<svg viewBox=\"0 0 120 120\" width=\"122\" height=\"122\"><path d=\"M22,118 L28,68 Q60,56 92,68 L98,118 Z\" fill=\"#C85A7C\" stroke=\"#161614\" stroke-width=\"4\"/><path d=\"M36,66 Q60,78 84,66 L78,88 L64,80 L54,98 L42,78 Z\" fill=\"#FFFFFF\" stroke=\"#161614\" stroke-width=\"3.5\"/><circle cx=\"60\" cy=\"46\" r=\"18\" fill=\"#161614\"/><circle cx=\"60\" cy=\"24\" r=\"11\" fill=\"#161614\" stroke=\"#FFFFFF\" stroke-width=\"2.5\"/></svg>",
+      "topDownSvg": "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\"><ellipse cx=\"24\" cy=\"26\" rx=\"19\" ry=\"10\" fill=\"#C85A7C\" stroke=\"#161614\" stroke-width=\"2.6\"/><ellipse cx=\"24\" cy=\"25\" rx=\"13\" ry=\"7\" fill=\"#FFFFFF\" stroke=\"#161614\" stroke-width=\"2.2\"/><circle cx=\"24\" cy=\"23\" r=\"11\" fill=\"#161614\"/><circle cx=\"24\" cy=\"26\" r=\"5.5\" fill=\"#161614\" stroke=\"#FFFFFF\" stroke-width=\"2.2\"/></svg>"
+    }
+  ]
+}

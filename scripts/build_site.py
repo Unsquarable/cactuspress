@@ -4652,25 +4652,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         scheduleCameo(900);
       }
 
-      /* Larger Properly-Layered Back-View Market Characters (hats always ON TOP of head) */
-      const CHARACTERS = [
-        {
-          name: 'Sun-Hat Botanist',
-          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M22,118 L28,68 Q60,56 92,68 L98,118 Z" fill="#2D6A4F" stroke="#161614" stroke-width="4"/><rect x="40" y="76" width="40" height="32" rx="6" fill="#E0B589" stroke="#161614" stroke-width="3.5"/><circle cx="60" cy="48" r="17" fill="#6B4F3B" stroke="#161614" stroke-width="3.5"/><ellipse cx="60" cy="34" rx="42" ry="11" fill="#F4D35E" stroke="#161614" stroke-width="3.5"/><path d="M35,33 Q60,8 85,33 Z" fill="#F4D35E" stroke="#161614" stroke-width="3.5"/><path d="M38,33 Q60,39 82,33" fill="none" stroke="#C81D25" stroke-width="5"/></svg>'
-        },
-        {
-          name: 'AI Reader Bot',
-          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M24,118 L30,64 L90,64 L96,118 Z" fill="#22577A" stroke="#161614" stroke-width="4"/><rect x="44" y="76" width="32" height="24" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="3"/><line x1="60" y1="8" x2="60" y2="24" stroke="#161614" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="#FFCA3A" stroke="#161614" stroke-width="3"/><rect x="34" y="24" width="52" height="36" rx="10" fill="#4EA8DE" stroke="#161614" stroke-width="4"/><line x1="45" y1="36" x2="75" y2="36" stroke="#161614" stroke-width="3"/><line x1="45" y1="46" x2="75" y2="46" stroke="#161614" stroke-width="3"/></svg>'
-        },
-        {
-          name: 'Cap & Backpack Browser',
-          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M22,118 L28,68 Q60,58 92,68 L98,118 Z" fill="#9B5DE5" stroke="#161614" stroke-width="4"/><rect x="38" y="72" width="44" height="36" rx="9" fill="#FFCA3A" stroke="#161614" stroke-width="3.5"/><line x1="38" y1="86" x2="82" y2="86" stroke="#161614" stroke-width="3"/><circle cx="60" cy="48" r="17" fill="#4A3525" stroke="#161614" stroke-width="3.5"/><path d="M40,42 Q60,16 80,42 Z" fill="#EE6C4D" stroke="#161614" stroke-width="3.5"/><rect x="48" y="38" width="24" height="8" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="2.5"/></svg>'
-        },
-        {
-          name: 'Bun & Scarf Librarian',
-          svg: '<svg viewBox="0 0 120 120" width="122" height="122"><path d="M22,118 L28,68 Q60,56 92,68 L98,118 Z" fill="#C85A7C" stroke="#161614" stroke-width="4"/><path d="M36,66 Q60,78 84,66 L78,88 L64,80 L54,98 L42,78 Z" fill="#FFFFFF" stroke="#161614" stroke-width="3.5"/><circle cx="60" cy="46" r="18" fill="#161614"/><circle cx="60" cy="24" r="11" fill="#161614" stroke="#FFFFFF" stroke-width="2.5"/></svg>'
-        }
-      ];
+      /* Dual-View Visitor Characters loaded from content/characters.json (backViewSvg at stall + topDownSvg on Market Map) */
+      const CHARACTERS = __CHARACTERS_JSON__;
 
       const HURT_PREFIXES = {
         1: 'Hehe, tickles! This one is about…',
@@ -4682,12 +4665,19 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const walker = document.getElementById('market-walker');
       const walkerAvatar = document.getElementById('walker-avatar');
       const walkerBubble = document.getElementById('walker-bubble');
+      const mapWalkerAvatar = document.getElementById('map-walker');
       let charIdx = Math.floor(Math.random() * CHARACTERS.length);
       let bubbleTimer = null;
 
       function renderCharacter() {
-        walkerAvatar.innerHTML = CHARACTERS[charIdx].svg;
-        walkerAvatar.title = CHARACTERS[charIdx].name + ' (click to swap visitor)';
+        const ch = CHARACTERS[charIdx];
+        if (!ch) return;
+        walkerAvatar.innerHTML = ch.backViewSvg || ch.svg || '';
+        walkerAvatar.title = ch.name + ' (click to swap visitor)';
+        if (mapWalkerAvatar && ch.topDownSvg) {
+          mapWalkerAvatar.innerHTML = ch.topDownSvg;
+          mapWalkerAvatar.title = ch.name;
+        }
       }
 
       function say(text, prefix = '', linkUrl = '') {
@@ -5262,6 +5252,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       renderBasket();
     });
     </script>"""
+
+    chars_path = ROOT / "content" / "characters.json"
+    chars_data = load_json(chars_path).get("characters", []) if chars_path.exists() else []
+    market_js = market_js.replace("__CHARACTERS_JSON__", json.dumps(chars_data))
 
     index_body = f"""
     {sun_svg}
