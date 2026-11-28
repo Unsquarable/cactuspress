@@ -1001,38 +1001,106 @@ body.market-page footer.site-footer {{
 .pole-map-btn:hover {{ background: #FFE680; transform: rotate(0deg) scale(1.04); }}
 .market-map-sheet {{
   position: relative;
-  width: min(94vw, 760px);
-  max-height: 86vh;
-  overflow-y: auto;
-  background: #F4E8C8;
+  width: min(94vw, 940px);
+  height: min(86vh, 660px);
+  display: flex;
+  flex-direction: column;
+  background: #F6ECD1;
   border: 4px solid var(--ink);
   box-shadow: 8px 8px 0 var(--ink);
-  padding: 1.15rem 1.25rem 1.3rem;
+  padding: 0.9rem 1.05rem;
+  overflow: hidden;
 }}
 .market-map-head {{
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 3px solid var(--ink);
   padding-bottom: 0.45rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.7rem;
 }}
 .market-map-head h2 {{
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 0.96rem;
   letter-spacing: 0.06em;
+  color: var(--ink);
 }}
-.market-map-lanes {{
+.market-map-viewport {{
+  position: relative;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  border: 3px solid var(--ink);
+  background: #EFE1BC;
+  padding: 0.85rem 0.65rem 1.2rem;
+}}
+.market-map-world {{
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-  gap: 0.95rem;
-  padding: 0.9rem;
-  background:
-    repeating-linear-gradient(90deg, rgba(180,145,95,0.12) 0 12px, transparent 12px 24px),
-    #EADBB4;
-  border: 3px dashed var(--ink);
+  grid-template-columns: 84px minmax(0, 1fr) 86px minmax(0, 1fr) 84px;
+  gap: 0.55rem 0.45rem;
+  align-items: stretch;
+  min-height: 100%;
 }}
+.map-road-strip {{
+  grid-column: 3;
+  grid-row: 1 / -1;
+  position: relative;
+  background:
+    repeating-linear-gradient(180deg, rgba(22,22,20,0.22) 0 12px, transparent 12px 28px) center / 3px 100% no-repeat,
+    #D9BE8A;
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  border-radius: 6px;
+  min-height: 360px;
+}}
+.map-road-label {{
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #5C4728;
+  background: #EFE1BC;
+  border: 1.5px solid #5C4728;
+  padding: 0.06rem 0.28rem;
+  white-space: nowrap;
+}}
+.map-road-label.top {{ top: 8px; }}
+.map-road-label.bottom {{ bottom: 8px; }}
+.map-verge-left {{
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  pointer-events: none;
+}}
+.map-verge-right {{
+  grid-column: 5;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  pointer-events: none;
+}}
+.map-prop-caption {{
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #4A3D28;
+  text-align: center;
+  margin-top: 2px;
+}}
+.map-plot-col-left {{ grid-column: 2; }}
+.map-plot-col-right {{ grid-column: 4; }}
 .map-stall-tile {{
   display: flex;
   flex-direction: column;
@@ -1045,20 +1113,93 @@ body.market-page footer.site-footer {{
   cursor: pointer;
   font-family: var(--font-mono);
   color: var(--ink);
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }}
-.map-stall-tile:hover {{ transform: translateY(-2px); }}
+.map-stall-tile:hover {{ transform: translateY(-2px); box-shadow: 5px 6px 0 var(--ink); }}
 .map-stall-tile.active {{ display: flex !important; outline: 3px solid var(--crimson); outline-offset: 2px; }}
+.map-stall-tile.selected-plot {{ outline: 3px solid #2D6A4F; outline-offset: 2px; }}
 .map-stall-roof {{
-  height: 22px;
+  height: 20px;
   border-bottom: 3px solid var(--ink);
   background: repeating-linear-gradient(90deg, var(--slat-accent, #2D6A4F) 0 14px, #FFFDF7 14px 28px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.4rem;
 }}
-.map-stall-body {{ padding: 0.5rem 0.6rem; }}
-.map-stall-name {{ font-weight: 700; font-size: 0.8rem; display: block; margin-bottom: 0.2rem; }}
-.map-stall-meta {{ font-size: 0.66rem; color: var(--sage); display: block; }}
+.map-plot-num {{
+  font-size: 0.58rem;
+  font-weight: 700;
+  background: #161614;
+  color: #FFFDF7;
+  padding: 0.04rem 0.3rem;
+}}
+.map-stall-body {{ padding: 0.55rem 0.65rem; }}
+.map-stall-name-link {{
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0 0 0.2rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}}
+.map-stall-name-link:hover {{ color: var(--crimson); }}
+.map-stall-meta {{ font-size: 0.68rem; color: #2D5A3D; display: block; font-weight: 700; }}
+.map-stall-empty {{
+  background: rgba(255, 253, 247, 0.72);
+  border: 3px dashed #4A3D28;
+  box-shadow: none;
+}}
+.map-stall-empty:hover {{ background: #FFFDF7; box-shadow: 3px 3px 0 var(--ink); }}
+.map-stall-empty .map-stall-roof {{
+  background: repeating-linear-gradient(135deg, #EADBB4 0 8px, #FFFDF7 8px 16px);
+  border-bottom: 2.5px dashed #4A3D28;
+}}
+#map-walker {{
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  z-index: 12;
+  pointer-events: none;
+  transition: top 0.42s cubic-bezier(.22,.8,.36,1), left 0.42s ease;
+  filter: drop-shadow(0 3px 0 rgba(22,22,20,0.35));
+}}
+.map-popup-bar {{
+  flex: 0 0 auto;
+  margin-top: 0.7rem;
+  background: #FFFDF7;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+}}
+.map-popup-info {{ flex: 1 1 280px; }}
+.map-popup-title {{ font-weight: 700; font-size: 0.88rem; color: var(--ink); }}
+.map-popup-desc {{ font-family: var(--font-display); font-size: 0.84rem; color: #2B2A26; margin: 0.2rem 0 0; line-height: 1.38; }}
 
 @media (max-width: 720px) {{
+  .market-map-sheet {{ width: 96vw; height: 90dvh; padding: 0.65rem; }}
+  .market-map-world {{ grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); }}
+  .map-verge-left, .map-verge-right {{ display: none; }}
+  .map-road-strip {{ grid-column: 2; }}
+  .map-plot-col-left {{ grid-column: 1; }}
+  .map-plot-col-right {{ grid-column: 3; }}
   .stall-cover-plaque {{ padding: 0.28rem 0.7rem; }}
   .shop-name-link {{ font-size: 1.05rem; }}
   .stall-cover-sub {{ font-size: 0.66rem; }}
@@ -3572,17 +3713,22 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             first_accent = accent
             first_sub_html = sub_label
             first_tier = tier
+        plot_col = "map-plot-col-left" if (idx % 2 == 0) else "map-plot-col-right"
+        plot_row = (idx // 2) + 1
+        plot_num = f"PLOT {idx + 1:02d}"
         stall_nav_buttons.append(
-            f'<button type="button" class="signpost-slat map-stall-tile{" active" if is_first else ""}" '
-            f'style="--slat-accent:{accent};" data-target="{stall_id}" data-accent="{accent}" '
+            f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile {plot_col}{" active" if is_first else ""}" '
+            f'style="--slat-accent:{accent};grid-row:{plot_row};" data-target="{stall_id}" data-accent="{accent}" '
             f'data-scene="{idx % 3}" data-tier="{tier}" data-pot="{stall_pot_style}" '
-            f'data-title="{html.escape(c["name"])}" data-href="oai/collection/{c_slug}/index.html" '
+            f'data-title="{html.escape(c["name"])}" data-desc="{html.escape(c.get("description", ""))}" '
+            f'data-curator="{html.escape(c.get("curator", "Cactus Press"))}" data-count="{len(ordered_entries)}" '
+            f'data-plot="{plot_num}" data-href="oai/collection/{c_slug}/index.html" '
             f'data-feed="oai/collection/{c_slug}/feed.xml">'
-            f'<span class="map-stall-roof" aria-hidden="true"></span>'
+            f'<span class="map-stall-roof" aria-hidden="true"><span class="map-plot-num">{plot_num}</span></span>'
             f'<span class="map-stall-body">'
-            f'<span class="map-stall-name">{html.escape(c["name"])}</span>'
+            f'<button type="button" class="map-stall-name-link" data-visit-direct="1">{html.escape(c["name"])}</button>'
             f'<span class="map-stall-meta">{len(ordered_entries)} cacti · {html.escape(c.get("curator", "Cactus Press"))}</span>'
-            f'</span></button>'
+            f'</span></div>'
         )
         stalls_html.append(
             f"""<section class="stall-panel{" active" if is_first else ""}" id="{stall_id}">
@@ -3614,16 +3760,39 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     all_pots = "".join(render_specimen_pot(s, w, pot_shape=all_pot_style, stall_id="stall-all") for s, w in sorted_all)
     all_accent = stall_color_from_title("All Cacti")
     all_scene = len(collections) % 3
+    all_idx = len(collections)
+    all_col = "map-plot-col-left" if (all_idx % 2 == 0) else "map-plot-col-right"
+    all_row = (all_idx // 2) + 1
+    all_plot = f"PLOT {all_idx + 1:02d}"
     stall_nav_buttons.append(
-        f'<button type="button" class="signpost-slat map-stall-tile" style="--slat-accent:{all_accent};" '
+        f'<div role="button" tabindex="0" class="signpost-slat map-stall-tile {all_col}" '
+        f'style="--slat-accent:{all_accent};grid-row:{all_row};" '
         f'data-target="stall-all" data-accent="{all_accent}" data-scene="{all_scene}" '
         f'data-tier="{all_tier}" data-pot="{all_pot_style}" '
-        f'data-title="All Cacti" data-href="feeds/cactus.opml" data-feed="feeds/all.xml">'
-        f'<span class="map-stall-roof" aria-hidden="true"></span>'
+        f'data-title="All Cacti" data-desc="Every wild specimen currently growing across the Cactus Press desert market." '
+        f'data-curator="Full Market" data-count="{len(sorted_all)}" data-plot="{all_plot}" '
+        f'data-href="feeds/cactus.opml" data-feed="feeds/all.xml">'
+        f'<span class="map-stall-roof" aria-hidden="true"><span class="map-plot-num">{all_plot}</span></span>'
         f'<span class="map-stall-body">'
-        f'<span class="map-stall-name">All Cacti</span>'
+        f'<button type="button" class="map-stall-name-link" data-visit-direct="1">All Cacti</button>'
         f'<span class="map-stall-meta">{len(sorted_all)} wild specimens · Full Market</span>'
-        f'</span></button>'
+        f'</span></div>'
+    )
+    open_idx = all_idx + 1
+    open_col = "map-plot-col-left" if (open_idx % 2 == 0) else "map-plot-col-right"
+    open_row = (open_idx // 2) + 1
+    open_plot = f"PLOT {open_idx + 1:02d}"
+    stall_nav_buttons.append(
+        f'<div role="button" tabindex="0" class="map-stall-tile map-stall-empty {open_col}" '
+        f'style="grid-row:{open_row};" data-empty-plot="1" data-plot="{open_plot}" '
+        f'data-title="Open Your Own Stall" '
+        f'data-desc="Want to curate your own non-disciplinary stall? Host a simple stall.json in a shared Drive or GitHub repo and send us the link—zero merge conflicts." '
+        f'data-mailto="{html.escape(mailto_collection(contact_email, oai_prefix))}">'
+        f'<span class="map-stall-roof" aria-hidden="true"><span class="map-plot-num">{open_plot} · OPEN</span></span>'
+        f'<span class="map-stall-body">'
+        f'<span class="map-stall-name-link" style="text-decoration:none;">+ Open Your Stall</span>'
+        f'<span class="map-stall-meta">Empty allotment · Curate your own link</span>'
+        f'</span></div>'
     )
     stalls_html.append(
         f"""<section class="stall-panel" id="stall-all">
@@ -3975,15 +4144,102 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       </div>
     </dialog>
 
-    <!-- 1B. TOP-DOWN MARKET MAP MODAL (Scalable Bird's-Eye View of All Stalls) -->
+    <!-- 1B. TOP-DOWN MARKET MAP MODAL (Fixed Big Overlay with Road, Allotments, Walker & Landscape Props) -->
     <dialog id="modal-market-map" class="cactus-modal" aria-label="Market Map — All Stalls">
       <div class="market-map-sheet">
         <div class="market-map-head">
-          <h2>MARKET MAP &middot; BIRD&apos;S-EYE VIEW</h2>
+          <h2>CACTUS MARKET MAP &middot; CLICK A PLOT TO WALK, OR CLICK ITS NAME TO VISIT</h2>
           <button type="button" class="paper-btn" data-close-modal aria-label="Close map">✕</button>
         </div>
-        <div class="market-map-lanes">
-          {''.join(stall_nav_buttons)}
+
+        <div id="market-map-viewport" class="market-map-viewport">
+          <div id="market-map-world" class="market-map-world">
+            <!-- Left Desert Verge (Funny Landscape Props) -->
+            <div class="map-verge-left" aria-hidden="true">
+              <div>
+                <svg viewBox="0 0 70 64" width="66" height="60">
+                  <ellipse cx="35" cy="52" rx="22" ry="7" fill="#D5C295"/>
+                  <rect x="28" y="20" width="14" height="32" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.4"/>
+                  <rect x="16" y="28" width="12" height="8" rx="4" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+                  <rect x="42" y="24" width="12" height="8" rx="4" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+                  <rect x="12" y="42" width="46" height="14" rx="2" fill="#FFF7D6" stroke="#161614" stroke-width="2"/>
+                  <text x="35" y="51.5" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#C81D25">NO HUGS</text>
+                </svg>
+              </div>
+              <div>
+                <svg viewBox="0 0 70 58" width="66" height="54">
+                  <ellipse cx="35" cy="36" rx="20" ry="13" fill="#52B788" stroke="#161614" stroke-width="2.4"/>
+                  <circle cx="56" cy="36" r="6" fill="#74C69D" stroke="#161614" stroke-width="2.2"/>
+                  <circle cx="58" cy="34" r="1.3" fill="#161614"/>
+                  <path d="M 24,36 L 46,36 M 35,24 L 35,48" stroke="#161614" stroke-width="1.6"/>
+                  <text x="58" y="22" font-family="monospace" font-size="9" font-weight="700" fill="#4A3D28">Zzz</text>
+                </svg>
+                <div class="map-prop-caption">SLOW READER</div>
+              </div>
+              <div>
+                <svg viewBox="0 0 72 56" width="68" height="52">
+                  <rect x="14" y="16" width="38" height="24" rx="3" fill="#C89B6E" stroke="#161614" stroke-width="2.4"/>
+                  <line x1="14" y1="28" x2="52" y2="28" stroke="#161614" stroke-width="2"/>
+                  <line x1="52" y1="22" x2="66" y2="18" stroke="#161614" stroke-width="3"/>
+                  <line x1="52" y1="34" x2="66" y2="38" stroke="#161614" stroke-width="3"/>
+                  <circle cx="12" cy="28" r="6" fill="#5C4728" stroke="#161614" stroke-width="2.2"/>
+                </svg>
+                <div class="map-prop-caption">SPARE BOXES</div>
+              </div>
+            </div>
+
+            <!-- Central Compacted Dirt Market Road + Animated Character -->
+            <div id="map-road-strip" class="map-road-strip" aria-hidden="true">
+              <span class="map-road-label top">GREENHOUSE &uarr;</span>
+              <span class="map-road-label bottom">MARKET GATE</span>
+              <div id="map-walker">
+                <svg viewBox="0 0 48 48" width="44" height="44">
+                  <ellipse cx="24" cy="26" rx="18" ry="15" fill="#F4D35E" stroke="#161614" stroke-width="3"/>
+                  <circle cx="24" cy="24" r="9.5" fill="#E9C46A" stroke="#161614" stroke-width="2.5"/>
+                  <circle cx="24" cy="24" r="11" fill="none" stroke="#C81D25" stroke-width="2.5" stroke-dasharray="14 6"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Scalable Stall Allotments (Left & Right of Road) -->
+            {''.join(stall_nav_buttons)}
+
+            <!-- Right Desert Verge (Funny Landscape Props) -->
+            <div class="map-verge-right" aria-hidden="true">
+              <div>
+                <svg viewBox="0 0 72 60" width="68" height="56">
+                  <ellipse cx="36" cy="44" rx="24" ry="10" fill="#90E0EF" stroke="#161614" stroke-width="2.2"/>
+                  <path d="M 28,44 Q 24,24 34,20 Q 40,22 36,36 Q 42,26 48,30 Q 46,40 42,44 Z" fill="#9B5DE5" stroke="#161614" stroke-width="2.2"/>
+                </svg>
+                <div class="map-prop-caption">MONSTER PUDDLE</div>
+              </div>
+              <div>
+                <svg viewBox="0 0 70 56" width="66" height="52">
+                  <rect x="20" y="18" width="24" height="24" rx="4" fill="#4EA8DE" stroke="#161614" stroke-width="2.4"/>
+                  <path d="M 44,24 L 58,14 L 62,18 L 44,32 Z" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
+                  <path d="M 20,22 Q 10,28 20,38" fill="none" stroke="#161614" stroke-width="3"/>
+                </svg>
+                <div class="map-prop-caption">FREE WATER</div>
+              </div>
+              <div>
+                <svg viewBox="0 0 70 56" width="66" height="52">
+                  <ellipse cx="35" cy="34" rx="22" ry="9" fill="#B0B8C1" stroke="#161614" stroke-width="2.2"/>
+                  <ellipse cx="35" cy="27" rx="11" ry="7" fill="#90E0EF" stroke="#161614" stroke-width="2.2"/>
+                  <circle cx="24" cy="35" r="2.2" fill="#FFD23F"/><circle cx="35" cy="37" r="2.2" fill="#FF595E"/><circle cx="46" cy="35" r="2.2" fill="#FFD23F"/>
+                </svg>
+                <div class="map-prop-caption">PARKING ONLY</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Info Popup Bar (updates when character walks to a plot) -->
+        <div id="map-popup-bar" class="map-popup-bar" aria-live="polite">
+          <div class="map-popup-info">
+            <div id="map-popup-title" class="map-popup-title">Select a stall allotment on the road</div>
+            <p id="map-popup-desc" class="map-popup-desc">Click any plot to walk over and inspect it, or click a stall&apos;s underlined name to visit directly.</p>
+          </div>
+          <div id="map-popup-actions"></div>
         </div>
       </div>
     </dialog>
@@ -4287,7 +4543,6 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         currentTier = Math.max(1, Math.min(4, parseInt(btn.dataset.tier || '2', 10)));
         scheduleCameo(900);
       }
-      slats.forEach(b => b.addEventListener('click', () => showStall(b)));
 
       /* Larger Properly-Layered Back-View Market Characters (hats always ON TOP of head) */
       const CHARACTERS = [
@@ -4740,10 +4995,68 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         }, { passive: true });
       }
 
-      // Close Market Map modal when a stall tile is chosen
-      slats.forEach(s => s.addEventListener('click', () => {
-        if (modalMarketMap && modalMarketMap.open) modalMarketMap.close();
-      }));
+      // Interactive Bird's-Eye Market Map: walk character to clicked plot & show popup, or visit directly on name click
+      const mapRoad = document.getElementById('map-road-strip');
+      const mapWalker = document.getElementById('map-walker');
+      const mapPopupTitle = document.getElementById('map-popup-title');
+      const mapPopupDesc = document.getElementById('map-popup-desc');
+      const mapPopupActions = document.getElementById('map-popup-actions');
+      const allMapPlots = Array.from(document.querySelectorAll('#modal-market-map .map-stall-tile'));
+
+      function focusMapPlot(plotEl) {
+        if (!plotEl) return;
+        allMapPlots.forEach(p => p.classList.toggle('selected-plot', p === plotEl));
+        if (mapWalker && mapRoad) {
+          const roadRect = mapRoad.getBoundingClientRect();
+          const plotRect = plotEl.getBoundingClientRect();
+          if (roadRect.height > 0) {
+            const targetTop = Math.max(32, Math.min(roadRect.height - 32, (plotRect.top - roadRect.top) + plotRect.height / 2));
+            const isLeft = plotEl.classList.contains('map-plot-col-left');
+            mapWalker.style.top = `${Math.round(targetTop)}px`;
+            mapWalker.style.left = isLeft ? '30%' : '70%';
+          }
+        }
+        const plotNum = plotEl.dataset.plot || '';
+        const title = plotEl.dataset.title || '';
+        const desc = plotEl.dataset.desc || '';
+        if (plotEl.dataset.emptyPlot === '1') {
+          if (mapPopupTitle) mapPopupTitle.textContent = `${plotNum} · ${title}`;
+          if (mapPopupDesc) mapPopupDesc.textContent = desc;
+          if (mapPopupActions) {
+            mapPopupActions.innerHTML = `<a class="paper-btn" href="${plotEl.dataset.mailto || '#'}">Open Your Stall &rarr;</a>`;
+          }
+          return;
+        }
+        const curator = plotEl.dataset.curator || 'Cactus Press';
+        const count = plotEl.dataset.count || '0';
+        if (mapPopupTitle) mapPopupTitle.textContent = `${plotNum} · ${title} (${count} cacti · ${curator})`;
+        if (mapPopupDesc) mapPopupDesc.textContent = desc || 'Curated Cactus Press market stall.';
+        if (mapPopupActions) {
+          mapPopupActions.innerHTML = `<button type="button" class="paper-btn" id="map-visit-now">Visit Stall &rarr;</button>`;
+          const vBtn = document.getElementById('map-visit-now');
+          if (vBtn) {
+            vBtn.addEventListener('click', () => {
+              showStall(plotEl);
+              if (modalMarketMap && modalMarketMap.open) modalMarketMap.close();
+            });
+          }
+        }
+      }
+
+      allMapPlots.forEach(plotEl => {
+        const directBtn = plotEl.querySelector('[data-visit-direct="1"]');
+        if (directBtn) {
+          directBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showStall(plotEl);
+            if (modalMarketMap && modalMarketMap.open) modalMarketMap.close();
+          });
+        }
+        plotEl.addEventListener('click', () => focusMapPlot(plotEl));
+        plotEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusMapPlot(plotEl); }
+        });
+      });
 
       function openNewspaper(pageIdx = 0) {
         showNewsPage(pageIdx);
@@ -4767,7 +5080,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           const kind = el.dataset.openModal;
           allModals.forEach(m => { if (m.open) m.close(); });
           if (kind === 'newspaper') openNewspaper(parseInt(el.dataset.newsPage || '0', 10));
-          else if (kind === 'map' && modalMarketMap) modalMarketMap.showModal();
+          else if (kind === 'map' && modalMarketMap) {
+            modalMarketMap.showModal();
+            const curActive = document.querySelector('#modal-market-map .map-stall-tile.active') || allMapPlots[0];
+            if (curActive) requestAnimationFrame(() => focusMapPlot(curActive));
+          }
           else if (kind === 'tips') modalTips.showModal();
           else if (kind === 'receipt') modalReceipt.showModal();
           else if (kind === 'memorial' && modalMemorial) modalMemorial.showModal();
