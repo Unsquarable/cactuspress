@@ -1,21 +1,18 @@
 # Cactus Press — Apache .htaccess for Aruba Linux Shared Hosting
-# Subfolder-safe: works whether hosted at `/` OR in any subfolder like `/cactus/`!
+# Currently configured for subfolder `/cactus/` (change `/cactus/` to `/` when moving to domain root).
 # Auto-copied to dist/site/.htaccess on every `python3 scripts/build.py`.
 
 DirectoryIndex index.html
-
-# Prevent raw directory listings (avoid +FollowSymLinks on Aruba shared hosting)
 Options -Indexes
 
-# Subfolder-safe 404 handling: redirects any missing file/folder to this directory's 404.html
-# (If you want a strict HTTP 404 status without URL change, uncomment ErrorDocument below
-#  and replace `/SUBFOLDER` with your actual folder path, or `/404.html` at domain root.)
-# ErrorDocument 404 /SUBFOLDER/404.html
+# Aruba-safe 404 routing (uses explicit RewriteBase so Apache never leaks /web/htdocs/... filesystem paths)
+ErrorDocument 404 /cactus/404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteBase /cactus/
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ 404.html [L,R=302]
+  RewriteRule ^ /cactus/404.html [L,R=302]
 </IfModule>
 
 # Correct MIME types for JSON-LD, Markdown, EPUB 3, SVG, OPML, and AI manifests
@@ -35,11 +32,3 @@ Options -Indexes
     Header set Access-Control-Allow-Origin "*"
   </FilesMatch>
 </IfModule>
-
-# Optional HTTPS redirect (Aruba Linux proxy-safe — uncomment once SSL is active in Aruba panel)
-# <IfModule mod_rewrite.c>
-#   RewriteEngine On
-#   RewriteCond %{HTTPS} !=on
-#   RewriteCond %{HTTP:X-Forwarded-Proto} !https
-#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# </IfModule>
