@@ -8,7 +8,7 @@ This guide is for the **Press Administrator** managing `cactuspress.eu` (`Unsqua
 
 | Path | Purpose |
 | :--- | :--- |
-| `cactus.config.json` | Publisher name, domain (`cactuspress.eu`), OAI prefix (`oai:cactuspress.eu`), contact email (`design@unsquarable.com`), CC BY 4.0 + Cactus Rider, Bleed Scale. |
+| `cactus.config.json` | Publisher name, domain (`cactuspress.eu`), OAI prefix (`oai:cactuspress.eu`), contact email (`cactuspress.eu@gmail.com`), CC BY 4.0 + Cactus Rider, Bleed Scale. |
 | `stalls.json` | **Federated Stall Registry** — list of active stalls (`sourceUrl` can be a local folder path OR a remote HTTPS `stall.json` link). |
 | `content/stalls/<id>/` | Self-contained local stall folders (`stall.json` + `works/<oai-id>/`). |
 | `content/pages/*.md` | Editable Markdown for all global press copy: `manifesto.md`, `greenhouse.md`, `ai-readers.md`, `cactus-license.md`, `contribute.md`. |

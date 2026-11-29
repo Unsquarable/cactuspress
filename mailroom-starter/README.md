@@ -18,7 +18,7 @@ A **standalone local desktop agent** for Cactus Press that watches a dedicated e
 
 ## Supported Email Commands & Notation
 
-Cactus Press (`cactuspress.eu`) has **no native web forms**: the static portal triggers prefilled `mailto:design@unsquarable.com` emails via `scripts/mail_templates.py` using the exact notation parsed by `agent.py`.
+Cactus Press (`cactuspress.eu`) has **no native web forms**: the static portal triggers prefilled `mailto:cactuspress.eu@gmail.com` emails via `scripts/mail_templates.py` using the exact notation parsed by `agent.py`.
 
 See [../docs/MAILROOM_EMAIL_TEMPLATES.md](../docs/MAILROOM_EMAIL_TEMPLATES.md) (wire grammar, field specs, and JSON-LD targets) and [../docs/MAILROOM_WORKFLOW.md](../docs/MAILROOM_WORKFLOW.md) (Human-in-the-Loop protocol):
 

@@ -3,7 +3,7 @@
 
 Zero native web forms: every feedback, submission, spread, rejection, and
 domestication action opens the reader's email client prefilled with the
-Cactus Mailroom address (`design@unsquarable.com`), a structured `[COMMAND]`
+Cactus Mailroom address (`cactuspress.eu@gmail.com`), a structured `[COMMAND]`
 subject line, and clean `Key: Value` lines parseable by both humans and
 `mailroom-starter/agent.py`.
 """

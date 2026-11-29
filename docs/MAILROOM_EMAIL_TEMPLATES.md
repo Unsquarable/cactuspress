@@ -1,6 +1,6 @@
 # Cactus Press — Mailroom Email Notation & Parser Specification
 
-Cactus Press (`https://cactuspress.eu`) has **no native web forms, no databases, and no login walls**. Every reader feedback action, manuscript submission, stall proposal, spread report, wild rejection, and domestication notice opens the user's email client prefilled for **`design@unsquarable.com`** via `scripts/mail_templates.py`.
+Cactus Press (`https://cactuspress.eu`) has **no native web forms, no databases, and no login walls**. Every reader feedback action, manuscript submission, stall proposal, spread report, wild rejection, and domestication notice opens the user's email client prefilled for **`cactuspress.eu@gmail.com`** via `scripts/mail_templates.py`.
 
 This document is the shared contract for **human editors** and **Cactus Mailroom developers** (`mailroom-starter/agent.py`).
 
@@ -24,7 +24,7 @@ Every command email uses a bracketed prefix (optional `Re:` tolerated):
 - **Free-form prose** after a section header (`Notes-For-Editors:`, `Message:`) or attached files (`.md`, `.txt`, `.docx`) are preserved for human editorial review.
 
 ### Two-Tier Trust Model (Mailroom Development Rule)
-- **Public Reader / Contributor Tier** (any sender → `design@unsquarable.com`):
+- **Public Reader / Contributor Tier** (any sender → `cactuspress.eu@gmail.com`):
   - Allowed commands: `[WORK]`, `[COLLECTION]`, `[SPREAD]`, `[BLEED]`, `[ACCIDENT]`, `[DOMESTICATED]`, `[NOTE]`.
   - Mailroom action: Parse, validate OAI/fields, bundle into a **Draft PR** or **Weekly Digest** for human review. **Never auto-merge.**
 - **Authorized Editor Tier** (SPF/DKIM-verified sender in `editorAllowlist`):

@@ -4,13 +4,13 @@
   "imap": {
     "host": "imap.example.org",
     "port": 993,
-    "username": "desk@cactuspress.eu",
+    "username": "cactuspress.eu@gmail.com",
     "passwordEnv": "CACTUS_MAIL_PASSWORD"
   },
   "smtp": {
     "host": "smtp.example.org",
     "port": 587,
-    "username": "desk@cactuspress.eu",
+    "username": "cactuspress.eu@gmail.com",
     "passwordEnv": "CACTUS_MAIL_PASSWORD"
   },
   "authorizedEditors": [
