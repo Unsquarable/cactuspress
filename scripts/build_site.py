@@ -2813,16 +2813,41 @@ def main() -> int:
     )
 
     # Build Style Guide & Live AI Example Reference (/style-guide/index.html + /style-guide/ai-guide.md)
-    ex_work = works.get("2026-0001") or next(iter(works.values()), {})
-    ex_cult = works.get("2026-0005") or {}
+    ex_slug = next(iter(works.keys()), "")
+    ex_work = works.get(ex_slug, {}) if ex_slug else {}
+    if not ex_work:
+        demo_ex = ROOT / "demo" / "content" / "works" / "2026-0001" / "work.jsonld"
+        if demo_ex.exists():
+            try:
+                ex_work = json.loads(demo_ex.read_text(encoding="utf-8"))
+            except Exception:
+                ex_work = {}
+    ex_cult = next((w for w in works.values() if (w.get("cactus:domesticated") or {}).get("badEnding")), {})
+    if not ex_cult:
+        demo_cult = ROOT / "demo" / "content" / "works" / "2026-0005" / "work.jsonld"
+        if demo_cult.exists():
+            try:
+                ex_cult = json.loads(demo_cult.read_text(encoding="utf-8"))
+            except Exception:
+                ex_cult = {}
     ex_vigs = ex_work.get("cactus:vignettes") or []
     ex_vig = ex_vigs[0] if ex_vigs else {}
+    ex_vig_id = ex_vig.get("id", "gloves-on")
     ex_enc = ex_work.get("cactus:editorialEncounter") or {}
     ex_hand = ex_work.get("cactus:handlingNotes") or {}
     ex_dom = ex_cult.get("cactus:domesticated") or {}
 
     style_dir = SITE_DIR / "style-guide"
     style_dir.mkdir(parents=True, exist_ok=True)
+
+    live_asset_lines = (
+        f"- Example Cover SVG: {base_url}/oai/work/{ex_slug}/cover-web.svg\n"
+        f"- Example 1080x1080 Vignette SVG: {base_url}/oai/work/{ex_slug}/vignettes/{ex_vig_id}.svg\n"
+        f"- Example Botanical Share Card SVG: {base_url}/oai/work/{ex_slug}/share-card.svg\n"
+        f"- Example Work Metadata (JSON-LD): {base_url}/oai/work/{ex_slug}/work.jsonld"
+        if ex_slug
+        else "- Live asset URLs populate automatically once the first work is published (see `demo/` for boxed reference works)."
+    )
 
     ai_guide_md = f"""# Cactus Press — Editorial Style Guide & Live Examples
 
@@ -2837,10 +2862,7 @@ Visual Gallery: {base_url}/style-guide/
 
 ## Visual Palette & Assets (Live Examples)
 - Ink: `#161614`, Paper: `#FFFFFF` / `#FFFDF7`, Cactus Sage: `#2D6A4F`, Sun: `#FFD23F`, Crimson: `#C81D25`.
-- Example Cover SVG: {base_url}/oai/work/2026-0001/cover-web.svg
-- Example 1080x1080 Vignette SVG: {base_url}/oai/work/2026-0001/vignettes/gloves-on.svg
-- Example Botanical Share Card SVG: {base_url}/oai/work/2026-0001/share-card.svg
-- Example Work Metadata (JSON-LD): {base_url}/oai/work/2026-0001/work.jsonld
+{live_asset_lines}
 
 ## Copy Examples (Plain Text — No Raw JSON Needed)
 
@@ -2881,18 +2903,18 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
       <span class="stamp">STYLE GUIDE · LIVE EXAMPLES FOR HUMANS &amp; AIs</span>
       <h1>Cactus Press Editorial Style Guide &amp; Asset Examples</h1>
       <p>Point any AI editor (ChatGPT, Claude, Gemini, or local LLM) to our machine-readable guide: <a class="pill sage" href="ai-guide.md">ai-guide.md</a></p>
-      <div class="grid-2" style="margin-top:0.85rem;">
+      {(f'''<div class="grid-2" style="margin-top:0.85rem;">
         <div class="card" style="text-align:center;">
           <h3 class="mono">Example Cover (SVG)</h3>
-          <img src="../oai/work/2026-0001/cover-web.svg" alt="Example Cactus Cover" style="max-width:220px;border:2px solid #161614;"/>
-          <p class="mono"><a href="../oai/work/2026-0001/cover-web.svg">cover-web.svg</a></p>
+          <img src="../oai/work/{html.escape(ex_slug)}/cover-web.svg" alt="Example Cactus Cover" style="max-width:220px;border:2px solid #161614;"/>
+          <p class="mono"><a href="../oai/work/{html.escape(ex_slug)}/cover-web.svg">cover-web.svg</a></p>
         </div>
         <div class="card" style="text-align:center;">
           <h3 class="mono">Example 1080&times;1080 Vignette (SVG)</h3>
-          <img src="../oai/work/2026-0001/vignettes/gloves-on.svg" alt="Example Cactus Vignette" style="max-width:220px;border:2px solid #161614;"/>
-          <p class="mono"><a href="../oai/work/2026-0001/vignettes/gloves-on.svg">vignettes/gloves-on.svg</a></p>
+          <img src="../oai/work/{html.escape(ex_slug)}/vignettes/{html.escape(ex_vig_id)}.svg" alt="Example Cactus Vignette" style="max-width:220px;border:2px solid #161614;"/>
+          <p class="mono"><a href="../oai/work/{html.escape(ex_slug)}/vignettes/{html.escape(ex_vig_id)}.svg">vignettes/{html.escape(ex_vig_id)}.svg</a></p>
         </div>
-      </div>
+      </div>''' if ex_slug else '<div class="card" style="margin-top:0.85rem;"><p class="mono">No live works published yet — cover and vignette visual examples appear here automatically once your first work is published (or load the boxed demo with <code>python3 scripts/demo_mode.py --load</code>).</p></div>')}
       <h2>Copy Benchmarks</h2>
       <ul>
         <li><strong>Vignette Scene Sentence (&le;140 chars):</strong> {html.escape(ex_vig.get("sceneSentence", ""))}</li>

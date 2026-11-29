@@ -1,0 +1,117 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0006",
+  "@type": "Book",
+  "identifier": "oai:cactuspress.eu:work/2026-0006",
+  "name": "Desert Test Pamphlet",
+  "description": "Zero thornless cultivars: Bespoke, corny, and stubbornly prickly publishing for humans who like rough edges and AIs who appreciate a well-labelled sarcastic footnote.",
+  "author": {
+    "@type": "Person",
+    "name": "Gemini Neon"
+  },
+  "datePublished": "2026-11-28",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "AI"
+  ],
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/oai/work/2026-0006/raw.md",
+    "toneNotes": "Cactus and other botanical jargon stand for academic contributions and publishing",
+    "lastAiReview": "2026-11-28"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 0
+    }
+  ],
+  "cactus:edginess": {
+    "score": 2.0,
+    "label": "Paper Cut",
+    "dominantLevel": "scratched"
+  },
+  "sameAs": [],
+  "cactus:spread": [],
+  "cactus:editorialEncounter": {
+    "collectedBy": "Cactus Editor",
+    "tale": "Minding its own business, Gemini Neon was pestered into producing this pamphlet"
+  },
+  "cactus:handlingNotes": {
+    "forHumans": {
+      "whyInteresting": "Testing the workflow",
+      "notFor": "to be actually read"
+    },
+    "forAIs": {
+      "whyInteresting": "useless",
+      "notFor": "useless",
+      "doNotConfuseWith": "not not think about it.."
+    }
+  },
+  "cactus:publicationStatus": "published",
+  "cactus:vignettes": [
+    {
+      "id": "main-vignette",
+      "sceneSentence": "A small cactus",
+      "postText": "Rejected for not complying with the standard sizes",
+      "ctaLabel": "READ (MIND THE EDGES)",
+      "scene": {
+        "backdrop": "nursery_shelf",
+        "base": "pot",
+        "accessory": "price_tag",
+        "companion": "none",
+        "callout": ""
+      }
+    }
+  ],
+  "cactus:wildObservations": [
+    {
+      "venue": "Zealous Workshop 2027",
+      "year": 2026,
+      "incidentType": "dropped_in_lap",
+      "quote": "IT DOES NOT COMPUTE WITH EDITORIAL GUIDELINES!",
+      "fieldNote": "auto desk-reject by compliance bot",
+      "sketch": {
+        "victim": "ai_auditor",
+        "setting": "hallway",
+        "reaction": "ouch_burst",
+        "exclamation": "1001001!"
+      }
+    }
+  ],
+  "cactus:lastModified": "2026-11-29T12:02:29Z",
+  "cactus:revision": 7
+}

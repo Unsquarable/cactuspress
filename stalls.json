@@ -1,24 +1,5 @@
 {
   "schemaVersion": "1.0",
   "description": "Federated Cactus Press Stall Registry. Each stall is a self-contained folder (stall.json + works/) hosted locally or via HTTPS (GitHub raw, Google Drive, Nextcloud).",
-  "stalls": [
-    {
-      "id": "2026-0001",
-      "name": "First Prick",
-      "curator": "Alessio",
-      "contact": "design@unsquarable.com",
-      "sourceUrl": "content/stalls/2026-0001/stall.json",
-      "mirrorPolicy": "copy-on-build",
-      "active": true
-    },
-    {
-      "id": "2026-0002",
-      "name": "AI Readers Club",
-      "curator": "Marta",
-      "contact": "design@unsquarable.com",
-      "sourceUrl": "content/stalls/2026-0002/stall.json",
-      "mirrorPolicy": "copy-on-build",
-      "active": true
-    }
-  ]
+  "stalls": []
 }

@@ -45,6 +45,13 @@
       "curatorialNote": "Maximum thorns (Level 4 \u2014 Full Saguaro): our loudest manifesto for open roots, zero paywalls, and AI-ready publishing.",
       "workUrl": "works/2026-0002/work.jsonld",
       "manuscriptUrl": "works/2026-0002/manuscript.md"
+    },
+    {
+      "id": "2026-0006",
+      "oai": "oai:cactuspress.eu:work/2026-0006",
+      "curatorialNote": "A refreshingly nasty little examplar",
+      "workUrl": "works/2026-0006/work.jsonld",
+      "manuscriptUrl": "works/2026-0006/manuscript.md"
     }
   ]
 }
