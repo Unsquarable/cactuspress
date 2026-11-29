@@ -107,7 +107,18 @@
           "postText": { "type": "string", "minLength": 1 },
           "ctaLabel": { "type": "string" },
           "rawImage": { "type": "string" },
-          "targetAnchor": { "type": "string" }
+          "targetAnchor": { "type": "string" },
+          "scene": {
+            "type": "object",
+            "description": "Optional parametric procedural scene props composed around this work's exact OAI cactus.",
+            "properties": {
+              "backdrop": { "type": "string", "enum": ["paper", "desert_sun", "greenhouse_grid", "nursery_shelf", "night_stars"] },
+              "base": { "type": "string", "enum": ["book", "pot", "nursery_box", "gravel_verge", "envelope"] },
+              "accessory": { "type": "string", "enum": ["none", "gardening_gloves", "name_tag", "bandaid", "glasses", "pool_noodles", "price_tag"] },
+              "companion": { "type": "string", "enum": ["none", "robot_reader", "magnifying_glass", "rejected_stamp", "watering_can", "coffee_mug"] },
+              "callout": { "type": "string", "maxLength": 28 }
+            }
+          }
         }
       }
     },
@@ -125,7 +136,17 @@
             "enum": ["stepped_on", "sat_on", "hugged", "dropped_in_lap", "tripped_into"]
           },
           "quote": { "type": "string", "minLength": 1 },
-          "fieldNote": { "type": "string" }
+          "fieldNote": { "type": "string" },
+          "sketch": {
+            "type": "object",
+            "description": "Optional parametric woodcut field-sketch settings for generators/wild_encounters.py.",
+            "properties": {
+              "victim": { "type": "string", "enum": ["barefoot_editor", "reviewer", "committee_chair", "publisher", "ai_auditor"] },
+              "setting": { "type": "string", "enum": ["hallway", "boardroom", "desert_trail", "committee_desk"] },
+              "reaction": { "type": "string", "enum": ["ouch_burst", "sparks", "bandaid_fly", "speech"] },
+              "exclamation": { "type": "string", "maxLength": 16 }
+            }
+          }
         }
       }
     },
@@ -191,6 +212,20 @@
           "date": { "type": "string" }
         }
       }
+    },
+    "cactus:publicationStatus": {
+      "type": "string",
+      "enum": ["draft", "in-review", "published", "archived"],
+      "description": "Controls whether build_site.py and sync_stalls.py publish this work to the public portal (defaults to 'published' when omitted)."
+    },
+    "cactus:lastModified": {
+      "type": "string",
+      "description": "UTC ISO timestamp of the latest editorial save, used for multi-editor conflict detection."
+    },
+    "cactus:revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic editorial revision counter incremented on each save."
     },
     "interactionStatistic": {
       "type": "array",

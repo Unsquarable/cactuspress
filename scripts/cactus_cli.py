@@ -94,6 +94,7 @@ def cmd_new_work(args: argparse.Namespace) -> int:
         "license": config["license"]["url"],
         "cactus:licenseRider": config["license"]["rider"],
         "keywords": tags,
+        "cactus:publicationStatus": "draft",
         "cactus:aiReadiness": {
             "aiWelcome": True,
             "rawMarkdownUrl": f"/oai/work/{slug}/raw.md",

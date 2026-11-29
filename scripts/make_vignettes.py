@@ -21,7 +21,9 @@ import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import generate_cactus_group, thorn_level_from_work
+from generators.vignettes import compose_vignette_scene
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "cactus.config.json"
@@ -118,7 +120,7 @@ def render_vignette_svg(
     art_layer = (
         embedded_image_svg(img_path, box)
         if img_path
-        else procedural_vignette_scene(f"{oai}:{vig['id']}", thorn_level_from_work(work), colors, box)
+        else compose_vignette_scene(oai, thorn_level_from_work(work), colors, box, scene=vig.get("scene"))
     )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">

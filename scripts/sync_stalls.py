@@ -69,9 +69,11 @@ def sync_remote_stall(entry: dict) -> str:
             print(f"[sync_stalls] WARN: remote '{sid}' unreachable ({exc}) and no cache exists; skipping.", file=sys.stderr)
             return "skipped"
 
-    # Mirror remote works referenced by stall.json
+    # Mirror remote works referenced by stall.json (published works only by default)
     item_list = []
     for pos, wref in enumerate(manifest.get("works", []), start=1):
+        if str(wref.get("status", "published")).lower() != "published":
+            continue
         wid = wref["id"]
         oai = wref["oai"]
         work_dir = WORKS_DIR / wid
@@ -80,7 +82,9 @@ def sync_remote_stall(entry: dict) -> str:
             w_url = urljoin(src_url, wref["workUrl"])
             try:
                 w_raw = fetch_text(w_url)
-                json.loads(w_raw)  # verify valid JSON
+                w_parsed = json.loads(w_raw)  # verify valid JSON
+                if str(w_parsed.get("cactus:publicationStatus", "published")).lower() != "published":
+                    continue
                 (work_dir / "work.jsonld").write_text(w_raw, encoding="utf-8")
             except Exception as exc:
                 print(f"[sync_stalls] WARN: failed to fetch work '{wid}' ({exc}); keeping existing.", file=sys.stderr)
