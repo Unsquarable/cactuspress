@@ -9,6 +9,14 @@ In the companion `cactus-mailroom` repository:
 - External Cactus Press scripts (`validate.py`, `ai_review.py`, `build.py`, `sync_stalls.py`, `build_books.py`, `make_cover.py`, `make_vignettes.py`) execute through the bundled sidecar via `--exec-script`.
 - At launch, Electron displays the animated **Warehouse Mailroom** splash screen (`electron/loading.html`) while the sidecar boots, writes config & SQLite state into the OS writable `userData` folder, and syncs Light/Dark/Auto themes with `nativeTheme.themeSource`.
 
+### Where Desktop Config & State Are Stored
+Because packaged `.app` / `.exe` bundles are read-only and replaced during upgrades, **Cactus Mailroom** never stores your personal credentials inside the app bundle. Instead, `mailroom.config.json` and `state/mailroom.db` live in your OS user-data folder (also displayed at the top of **Client Setup & Settings → Active Config File**):
+- **macOS:** `~/Library/Application Support/Cactus Mailroom/mailroom.config.json` (and `state/mailroom.db`)
+- **Windows:** `%APPDATA%\Cactus Mailroom\mailroom.config.json`
+- **Linux:** `~/.config/Cactus Mailroom/mailroom.config.json`
+
+On first launch, if `mailroom.config.json` does not exist yet, the app seeds it from `mailroom.config.example.json` (with `cactuspress.eu@gmail.com` as the default placeholder and no real password) and automatically opens **Client Setup & Settings** with a First-Time Setup banner. To reset the desktop app to a completely fresh first-run state, quit the app and delete that `mailroom.config.json` (and `state/`).
+
 ### Building Installers
 
 ```bash
