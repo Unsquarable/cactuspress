@@ -308,21 +308,25 @@ def _extract_paragraph_md(
 
     role = (style_map or {}).get(style_id, "")
     s_low = style_id.lower()
-    if direct_outline is not None:
-        return style_id, f"{'#' * direct_outline} {text.strip('*')}"
     if role == "title" or s_low in ("title", "titolo", "titre", "titel"):
-        return style_id, f"# {text.strip('*')}"
+        return "title", f"# {text.strip('*')}"
     if role == "subtitle" or s_low in ("subtitle", "sottotitolo", "sous-titre"):
-        return style_id, f"*{text.strip('*')}*"
+        return "subtitle", f"*{text.strip('*')}*"
+    # Word Heading 1 -> ## (section), Heading 2 -> ### (subsection), etc. so `#` stays reserved for paper Title
+    if direct_outline is not None:
+        md_lvl = min(6, direct_outline + 1)
+        return f"h{direct_outline}", f"{'#' * md_lvl} {text.strip('*')}"
     if role.startswith("h") and len(role) == 2 and role[1].isdigit():
-        return style_id, f"{'#' * int(role[1])} {text.strip('*')}"
+        md_lvl = min(6, int(role[1]) + 1)
+        return role, f"{'#' * md_lvl} {text.strip('*')}"
     m_head = re.match(
         r"^(?:heading|titolo|titre|überschrift|uberschrift|encabezado|título|kop|rubrik|h)[\s_-]*([1-6])$",
         s_low,
     )
     if m_head:
         lvl = int(m_head.group(1))
-        return style_id, f"{'#' * lvl} {text.strip('*')}"
+        md_lvl = min(6, lvl + 1)
+        return f"h{lvl}", f"{'#' * md_lvl} {text.strip('*')}"
     if role == "quote" or "quote" in s_low or "citazione" in s_low:
         return style_id, f"> {text}"
     if is_list or "list" in s_low:
@@ -396,15 +400,19 @@ def docx_to_markdown(docx_path: Path, assets_dir: Path | None = None) -> tuple[d
 
         blocks: list[str] = []
         in_list = False
+        explicit_title = ""
+        first_para_candidate = ""
         for child in body:
             if child.tag == f"{W}p":
-                style_id, txt = _extract_paragraph_md(
+                p_role, txt = _extract_paragraph_md(
                     child, rels, zf, assets_dir, extracted_images, used_footnotes, footnotes_map, style_map=style_map
                 )
                 if not txt:
                     continue
-                if not title and txt.startswith("# "):
-                    title = txt[2:].strip()
+                if p_role == "title" and not explicit_title:
+                    explicit_title = txt.lstrip("# ").strip()
+                elif not blocks and not first_para_candidate and not txt.startswith("##") and len(txt) <= 180:
+                    first_para_candidate = txt.strip("*_ ")
                 is_li = txt.lstrip().startswith("- ")
                 if is_li and in_list and blocks:
                     blocks[-1] = blocks[-1] + "\n" + txt
@@ -418,6 +426,11 @@ def docx_to_markdown(docx_path: Path, assets_dir: Path | None = None) -> tuple[d
                 )
                 if tbl_md:
                     blocks.append(tbl_md)
+
+        if explicit_title:
+            title = explicit_title
+        elif not title and first_para_candidate:
+            title = first_para_candidate
 
         if used_footnotes:
             fn_lines = ["---", "", "## Footnotes", ""]
@@ -467,7 +480,15 @@ def main() -> int:
         assets_dir = work_dir / "assets"
         meta, md_body, imgs = docx_to_markdown(src, assets_dir=assets_dir)
 
-        if not (work_dir / "work.jsonld").exists():
+        jp = work_dir / "work.jsonld"
+        if jp.exists():
+            try:
+                existing_w = json.loads(jp.read_text(encoding="utf-8"))
+                if existing_w.get("name"):
+                    meta["title"] = existing_w["name"]
+            except Exception:
+                pass
+        else:
             subprocess.run(
                 [
                     sys.executable,
