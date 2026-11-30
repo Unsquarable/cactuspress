@@ -19,6 +19,22 @@ LANDSCAPES_PATH = WORLD_DIR / "landscapes.json"
 
 OAI_WORK_RE = re.compile(r"^oai:[a-z0-9.-]+:work/[a-z0-9-]+$")
 OAI_COLLECTION_RE = re.compile(r"^oai:[a-z0-9.-]+:collection/[a-z0-9-]+$")
+ORCID_RE = re.compile(r"^(?:https?://orcid\.org/)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$", re.I)
+
+
+def is_valid_orcid(value: str) -> bool:
+    """Validate ORCID format and ISO 7064 (MOD 11-2) check digit offline."""
+    m = ORCID_RE.match(value.strip())
+    if not m:
+        return False
+    digits = m.group(1).replace("-", "").upper()
+    total = 0
+    for ch in digits[:-1]:
+        total = (total + int(ch)) * 2
+    rem = total % 11
+    res = (12 - rem) % 11
+    expected = "X" if res == 10 else str(res)
+    return digits[-1] == expected
 
 
 def load_json(path: Path) -> dict:
@@ -78,6 +94,22 @@ def validate() -> list[str]:
         for field in ("@context", "@type", "name", "description", "author", "datePublished", "license"):
             if not work.get(field):
                 errors.append(f"{jsonld_path}: missing required field {field!r}")
+
+        # Validate optional ORCID identifiers on author(s) via ISO 7064 (MOD 11-2) checksum
+        raw_authors = work.get("author")
+        author_list = raw_authors if isinstance(raw_authors, list) else ([raw_authors] if isinstance(raw_authors, dict) else [])
+        for a_idx, a_obj in enumerate(author_list):
+            if not isinstance(a_obj, dict):
+                continue
+            same_as = a_obj.get("sameAs") or a_obj.get("@id") or ""
+            same_list = same_as if isinstance(same_as, list) else ([same_as] if isinstance(same_as, str) and same_as.strip() else [])
+            for ref in same_list:
+                ref_s = str(ref).strip()
+                if "orcid.org" in ref_s.lower() or re.match(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dXx]$", ref_s):
+                    if not is_valid_orcid(ref_s):
+                        errors.append(
+                            f"{jsonld_path}: author[{a_idx}] has invalid ORCID checksum or format: {ref_s!r}"
+                        )
 
         ai_ready = work.get("cactus:aiReadiness")
         if not isinstance(ai_ready, dict):

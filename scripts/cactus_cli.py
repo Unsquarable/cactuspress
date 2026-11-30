@@ -77,12 +77,25 @@ def cmd_new_work(args: argparse.Namespace) -> int:
     oai = f"{oai_prefix}:work/{slug}"
     today = date.today().isoformat()
     tags = [t.strip() for t in (args.tags or "non-disciplinary").split(",") if t.strip()]
-    author_names = [a.strip() for a in re.split(r"[,;]+", args.author or "") if a.strip()] or ["Anonymous Gardener"]
-    author_obj = (
-        {"@type": "Person", "name": author_names[0]}
-        if len(author_names) == 1
-        else [{"@type": "Person", "name": a} for a in author_names]
-    )
+    raw_authors = [a.strip() for a in re.split(r"[,;]+", args.author or "") if a.strip()] or ["Anonymous Gardener"]
+    author_objs: list[dict] = []
+    author_names: list[str] = []
+    for entry in raw_authors:
+        m_id = re.match(r"^(.*?)\s*\(([^)]+)\)\s*$", entry)
+        if m_id:
+            nm = m_id.group(1).strip() or entry
+            ident = m_id.group(2).strip()
+            if re.match(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dXx]$", ident):
+                ident = f"https://orcid.org/{ident.upper()}"
+            obj: dict = {"@type": "Person", "name": nm}
+            if ident.startswith("http://") or ident.startswith("https://"):
+                obj["sameAs"] = ident
+            author_objs.append(obj)
+            author_names.append(nm)
+        else:
+            author_objs.append({"@type": "Person", "name": entry})
+            author_names.append(entry)
+    author_obj = author_objs[0] if len(author_objs) == 1 else author_objs
     author_display = ", ".join(author_names)
 
     work_jsonld = {

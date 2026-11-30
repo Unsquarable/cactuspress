@@ -3164,11 +3164,32 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             base="none",
             show_flower=True,
         )
-        author_disp = (
-            work["author"]["name"]
-            if isinstance(work.get("author"), dict)
-            else ", ".join(a.get("name", "") for a in work.get("author", []))
-        )
+        raw_authors = work.get("author")
+        author_items = raw_authors if isinstance(raw_authors, list) else ([raw_authors] if isinstance(raw_authors, dict) else [])
+        author_disp = ", ".join(a.get("name", "") for a in author_items if isinstance(a, dict) and a.get("name"))
+        author_html_parts: list[str] = []
+        for a in author_items:
+            if not isinstance(a, dict) or not a.get("name"):
+                continue
+            nm_esc = html.escape(a["name"])
+            sa = a.get("sameAs") or a.get("@id") or ""
+            if isinstance(sa, list):
+                sa = sa[0] if sa else ""
+            sa = str(sa).strip()
+            if "orcid.org/" in sa.lower():
+                author_html_parts.append(
+                    f'{nm_esc} <a href="{html.escape(sa)}" target="_blank" rel="noopener noreferrer" '
+                    f'title="ORCID: {html.escape(sa)}" style="display:inline-block;font-family:var(--font-mono);'
+                    f'font-size:0.65rem;font-weight:800;padding:0.04rem 0.28rem;background:#A6CE39;color:#161614;'
+                    f'border:1px solid #161614;text-decoration:none;border-radius:3px;">iD</a>'
+                )
+            elif sa.startswith("http://") or sa.startswith("https://"):
+                author_html_parts.append(
+                    f'<a href="{html.escape(sa)}" target="_blank" rel="noopener noreferrer">{nm_esc} &nearr;</a>'
+                )
+            else:
+                author_html_parts.append(nm_esc)
+        author_disp_html = ", ".join(author_html_parts) or html.escape(author_disp)
 
         book_actions = [
             f'<a class="paper-btn" href="{slug}.epub" download>⬇ EPUB 3</a>' if epub_src.exists() else "",
@@ -3670,7 +3691,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
           </div>
           <table class="botanical-props">
             <tr><td>OAI Root</td><td><code>{html.escape(work['@id'])}</code></td></tr>
-            <tr><td>Author</td><td>{html.escape(author_disp)}</td></tr>
+            <tr><td>Author</td><td>{author_disp_html}</td></tr>
             {encounter_row_html}
             <tr><td>Species</td><td>{html.escape(species_name)}</td></tr>
             <tr><td>Edginess</td><td>{html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</td></tr>
