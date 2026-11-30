@@ -43,7 +43,7 @@ def validate() -> list[str]:
     all_oais: set[str] = set()
 
     # Validate works
-    for work_dir in sorted(p for p in WORKS_DIR.iterdir() if p.is_dir()):
+    for work_dir in sorted(p for p in WORKS_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")):
         jsonld_path = work_dir / "work.jsonld"
         manuscript_path = work_dir / "manuscript.md"
 
@@ -166,7 +166,7 @@ def validate() -> list[str]:
                 errors.append(f"{jsonld_path}: cactus:bleedingReports[{idx}] comment exceeds 280 chars")
 
     # Validate collections
-    for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
+    for col_dir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")):
         jsonld_path = col_dir / "collection.jsonld"
         if not jsonld_path.exists():
             errors.append(f"{col_dir.name}: missing collection.jsonld")
@@ -189,9 +189,11 @@ def validate() -> list[str]:
             errors.append(f"{jsonld_path}: duplicate OAI identifier {oai!r}")
         all_oais.add(oai)
 
-        for field in ("@context", "@type", "name", "about", "description", "keywords", "itemListElement"):
+        for field in ("@context", "@type", "name", "about", "description", "keywords"):
             if not col.get(field):
                 errors.append(f"{jsonld_path}: missing required field {field!r}")
+        if not isinstance(col.get("itemListElement"), list):
+            errors.append(f"{jsonld_path}: missing required list field 'itemListElement'")
 
         for idx, entry in enumerate(col.get("itemListElement", [])):
             ref_oai = entry.get("item", {}).get("@id", "")

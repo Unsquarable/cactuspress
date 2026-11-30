@@ -77,6 +77,13 @@ def cmd_new_work(args: argparse.Namespace) -> int:
     oai = f"{oai_prefix}:work/{slug}"
     today = date.today().isoformat()
     tags = [t.strip() for t in (args.tags or "non-disciplinary").split(",") if t.strip()]
+    author_names = [a.strip() for a in re.split(r"[,;]+", args.author or "") if a.strip()] or ["Anonymous Gardener"]
+    author_obj = (
+        {"@type": "Person", "name": author_names[0]}
+        if len(author_names) == 1
+        else [{"@type": "Person", "name": a} for a in author_names]
+    )
+    author_display = ", ".join(author_names)
 
     work_jsonld = {
         "@context": [
@@ -87,8 +94,8 @@ def cmd_new_work(args: argparse.Namespace) -> int:
         "@type": args.type,
         "identifier": oai,
         "name": args.title,
-        "description": args.description or f"A non-disciplinary Cactus Press work by {args.author}.",
-        "author": {"@type": "Person", "name": args.author},
+        "description": args.description or f"A non-disciplinary Cactus Press work by {author_display}.",
+        "author": author_obj,
         "datePublished": today,
         "inLanguage": args.lang,
         "license": config["license"]["url"],
@@ -118,10 +125,16 @@ def cmd_new_work(args: argparse.Namespace) -> int:
         "cactus:spread": [],
     }
 
+    authors_yaml = "\n".join(f"  - {json.dumps(a)}" for a in author_names)
+    tags_yaml = ", ".join(json.dumps(t) for t in tags)
     manuscript_md = f"""---
 oai: {oai}
-title: "{args.title}"
-author: "{args.author}"
+title: {json.dumps(args.title)}
+authors:
+{authors_yaml}
+keywords: [{tags_yaml}]
+lang: {json.dumps(args.lang)}
+date: {json.dumps(today)}
 license: "{config['license']['spdx']} + Handle With Caution"
 ai_welcome: true
 ---
