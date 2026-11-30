@@ -60,6 +60,82 @@ def _read_rels(zf: zipfile.ZipFile) -> dict[str, tuple[str, str]]:
     return rels
 
 
+def _read_style_map(zf: zipfile.ZipFile) -> dict[str, str]:
+    """Read word/styles.xml and map styleId -> semantic role ('h1'..'h6', 'title', 'subtitle', 'quote').
+
+    Handles localized Word templates (e.g. Italian Titolo1, French Titre1, German Überschrift1),
+    custom named styles using `<w:outlineLvl>`, and `<w:basedOn>` inheritance.
+    """
+    if "word/styles.xml" not in zf.namelist():
+        return {}
+    root = ET.fromstring(zf.read("word/styles.xml"))
+    raw_info: dict[str, dict[str, str]] = {}
+    for st in root.findall(f"{W}style"):
+        sid = st.attrib.get(f"{W}styleId", "")
+        if not sid:
+            continue
+        name_el = st.find(f"{W}name")
+        name_val = (name_el.attrib.get(f"{W}val", "") if name_el is not None else "").strip().lower()
+        based_el = st.find(f"{W}basedOn")
+        based_val = based_el.attrib.get(f"{W}val", "") if based_el is not None else ""
+        outline_val = ""
+        ppr = st.find(f"{W}pPr")
+        if ppr is not None:
+            ol = ppr.find(f"{W}outlineLvl")
+            if ol is not None:
+                outline_val = ol.attrib.get(f"{W}val", "")
+        raw_info[sid] = {"name": name_val, "basedOn": based_val, "outline": outline_val}
+
+    def _classify_label(lbl: str) -> str:
+        low = lbl.strip().lower()
+        if not low:
+            return ""
+        if low in ("title", "titolo", "titre", "titel", "título"):
+            return "title"
+        if low in ("subtitle", "sottotitolo", "sous-titre", "untertitel", "subtítulo"):
+            return "subtitle"
+        m = re.match(
+            r"^(?:heading|titolo|titre|überschrift|uberschrift|encabezado|título|kop|rubrik|h)[\s_-]*([1-6])$",
+            low,
+        )
+        if m:
+            return f"h{m.group(1)}"
+        if "quote" in low or "citazione" in low or "citation" in low:
+            return "quote"
+        return ""
+
+    resolved: dict[str, str] = {}
+
+    def _resolve(sid: str, depth: int = 0) -> str:
+        if sid in resolved:
+            return resolved[sid]
+        if depth > 8 or sid not in raw_info:
+            return _classify_label(sid)
+        info = raw_info[sid]
+        # 1. Explicit outlineLvl (0..5 -> h1..h6) is language-independent
+        if info["outline"].isdigit():
+            lvl = int(info["outline"])
+            if 0 <= lvl <= 5:
+                resolved[sid] = f"h{lvl + 1}"
+                return resolved[sid]
+        # 2. Canonical English <w:name> or styleId
+        role = _classify_label(info["name"]) or _classify_label(sid)
+        if role:
+            resolved[sid] = role
+            return role
+        # 3. Inherited <w:basedOn>
+        if info["basedOn"]:
+            role = _resolve(info["basedOn"], depth + 1)
+            resolved[sid] = role
+            return role
+        resolved[sid] = ""
+        return ""
+
+    for sid in raw_info:
+        _resolve(sid)
+    return resolved
+
+
 def _read_footnotes(zf: zipfile.ZipFile) -> dict[str, str]:
     """Return {footnote_id: plain_text} from word/footnotes.xml."""
     notes: dict[str, str] = {}
@@ -174,9 +250,11 @@ def _extract_paragraph_md(
     extracted_images: list[str],
     used_footnotes: list[str],
     footnotes_map: dict[str, str],
+    style_map: dict[str, str] | None = None,
 ) -> tuple[str, str]:
     """Return `(style_id, markdown_text)` for a `<w:p>` element."""
     style_id = ""
+    direct_outline: int | None = None
     is_list = False
     list_ilvl = 0
     ppr = p.find(f"{W}pPr")
@@ -184,6 +262,11 @@ def _extract_paragraph_md(
         ps = ppr.find(f"{W}pStyle")
         if ps is not None:
             style_id = ps.attrib.get(f"{W}val", "")
+        ol = ppr.find(f"{W}outlineLvl")
+        if ol is not None and ol.attrib.get(f"{W}val", "").isdigit():
+            lvl = int(ol.attrib["{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val"])
+            if 0 <= lvl <= 5:
+                direct_outline = lvl + 1
         numpr = ppr.find(f"{W}numPr")
         if numpr is not None:
             is_list = True
@@ -223,16 +306,24 @@ def _extract_paragraph_md(
     if not text:
         return style_id, ""
 
+    role = (style_map or {}).get(style_id, "")
     s_low = style_id.lower()
-    if s_low == "title":
+    if direct_outline is not None:
+        return style_id, f"{'#' * direct_outline} {text.strip('*')}"
+    if role == "title" or s_low in ("title", "titolo", "titre", "titel"):
         return style_id, f"# {text.strip('*')}"
-    if s_low == "subtitle":
+    if role == "subtitle" or s_low in ("subtitle", "sottotitolo", "sous-titre"):
         return style_id, f"*{text.strip('*')}*"
-    m_head = re.match(r"^heading\s*([1-6])$", s_low) or re.match(r"^h([1-6])$", s_low)
+    if role.startswith("h") and len(role) == 2 and role[1].isdigit():
+        return style_id, f"{'#' * int(role[1])} {text.strip('*')}"
+    m_head = re.match(
+        r"^(?:heading|titolo|titre|überschrift|uberschrift|encabezado|título|kop|rubrik|h)[\s_-]*([1-6])$",
+        s_low,
+    )
     if m_head:
         lvl = int(m_head.group(1))
         return style_id, f"{'#' * lvl} {text.strip('*')}"
-    if "quote" in s_low:
+    if role == "quote" or "quote" in s_low or "citazione" in s_low:
         return style_id, f"> {text}"
     if is_list or "list" in s_low:
         indent = "  " * min(list_ilvl, 4)
@@ -296,6 +387,7 @@ def docx_to_markdown(docx_path: Path, assets_dir: Path | None = None) -> tuple[d
                     author = el.text.strip()
 
         rels = _read_rels(zf)
+        style_map = _read_style_map(zf)
         footnotes_map = _read_footnotes(zf)
         doc_root = ET.fromstring(zf.read("word/document.xml"))
         body = doc_root.find(f"{W}body")
@@ -307,7 +399,7 @@ def docx_to_markdown(docx_path: Path, assets_dir: Path | None = None) -> tuple[d
         for child in body:
             if child.tag == f"{W}p":
                 style_id, txt = _extract_paragraph_md(
-                    child, rels, zf, assets_dir, extracted_images, used_footnotes, footnotes_map
+                    child, rels, zf, assets_dir, extracted_images, used_footnotes, footnotes_map, style_map=style_map
                 )
                 if not txt:
                     continue
