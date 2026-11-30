@@ -137,20 +137,24 @@ def _read_style_map(zf: zipfile.ZipFile) -> dict[str, str]:
 
 
 def _read_footnotes(zf: zipfile.ZipFile) -> dict[str, str]:
-    """Return {footnote_id: plain_text} from word/footnotes.xml."""
+    """Return {'fn:<id>' / 'en:<id>': plain_text} from word/footnotes.xml and word/endnotes.xml."""
     notes: dict[str, str] = {}
-    if "word/footnotes.xml" not in zf.namelist():
-        return notes
-    root = ET.fromstring(zf.read("word/footnotes.xml"))
-    for fn in root.findall(f"{W}footnote"):
-        fid = fn.attrib.get(f"{W}id", "")
-        ftype = fn.attrib.get(f"{W}type", "")
-        if not fid or ftype in ("separator", "continuationSeparator"):
+    for member, tag_name, prefix in (
+        ("word/footnotes.xml", "footnote", "fn"),
+        ("word/endnotes.xml", "endnote", "en"),
+    ):
+        if member not in zf.namelist():
             continue
-        texts = [t.text for t in fn.iter(f"{W}t") if t.text]
-        joined = re.sub(r"\s+", " ", "".join(texts)).strip()
-        if joined:
-            notes[fid] = joined
+        root = ET.fromstring(zf.read(member))
+        for fn in root.findall(f"{W}{tag_name}"):
+            fid = fn.attrib.get(f"{W}id", "")
+            ftype = fn.attrib.get(f"{W}type", "")
+            if not fid or ftype in ("separator", "continuationSeparator"):
+                continue
+            texts = [t.text for t in fn.iter(f"{W}t") if t.text]
+            joined = re.sub(r"\s+", " ", "".join(texts)).strip()
+            if joined:
+                notes[f"{prefix}:{fid}"] = joined
     return notes
 
 
@@ -185,15 +189,17 @@ def _extract_run_md(
                     extracted_images.append(safe_name)
                 img_parts.append(f"\n\n![Figure {len(extracted_images)}](assets/{safe_name})\n\n")
 
-    # Check for footnote reference
+    # Check for footnote & endnote references
     fn_parts: list[str] = []
-    for fn_ref in run.findall(f"{W}footnoteReference"):
-        fid = fn_ref.attrib.get(f"{W}id", "")
-        if fid and fid in footnotes_map:
-            if fid not in used_footnotes:
-                used_footnotes.append(fid)
-            idx = used_footnotes.index(fid) + 1
-            fn_parts.append(f"[^{idx}]")
+    for ref_tag, prefix in (("footnoteReference", "fn"), ("endnoteReference", "en")):
+        for fn_ref in run.findall(f"{W}{ref_tag}"):
+            fid = fn_ref.attrib.get(f"{W}id", "")
+            key = f"{prefix}:{fid}"
+            if fid and key in footnotes_map:
+                if key not in used_footnotes:
+                    used_footnotes.append(key)
+                idx = used_footnotes.index(key) + 1
+                fn_parts.append(f"[^{idx}]")
 
     # Collect text & tabs/breaks
     chunks: list[str] = []
@@ -285,7 +291,8 @@ def _extract_paragraph_md(
             )
         elif child.tag == f"{W}hyperlink":
             rid = child.attrib.get(f"{R}id", "")
-            url = rels.get(rid, ("", ""))[0] if rid else ""
+            anchor = child.attrib.get(f"{W}anchor", "")
+            url = rels.get(rid, ("", ""))[0] if rid else (f"#{anchor}" if anchor else "")
             inner = "".join(
                 _extract_run_md(r, rels, zf, assets_dir, extracted_images, used_footnotes, footnotes_map)
                 for r in child.findall(f"{W}r")
@@ -294,6 +301,12 @@ def _extract_paragraph_md(
                 parts.append(f"[{inner}]({url})")
             elif inner:
                 parts.append(inner)
+        elif child.tag in (f"{W}fldSimple", f"{W}sdt", f"{W}ins", f"{W}smartTag"):
+            # Preserve Word cross-references, Zotero/Mendeley/Word citation fields, and tracked insertions
+            for r in child.iter(f"{W}r"):
+                parts.append(
+                    _extract_run_md(r, rels, zf, assets_dir, extracted_images, used_footnotes, footnotes_map)
+                )
         elif child.tag in (f"{M}oMath", f"{M}oMathPara"):
             mtxt = _extract_math_text(child)
             if mtxt:
@@ -402,6 +415,7 @@ def docx_to_markdown(docx_path: Path, assets_dir: Path | None = None) -> tuple[d
         in_list = False
         explicit_title = ""
         first_para_candidate = ""
+        sec_counter = 0
         for child in body:
             if child.tag == f"{W}p":
                 p_role, txt = _extract_paragraph_md(
@@ -413,6 +427,10 @@ def docx_to_markdown(docx_path: Path, assets_dir: Path | None = None) -> tuple[d
                     explicit_title = txt.lstrip("# ").strip()
                 elif not blocks and not first_para_candidate and not txt.startswith("##") and len(txt) <= 180:
                     first_para_candidate = txt.strip("*_ ")
+                # Auto-append stable {#sec-N} citation anchors to section headings (##..######)
+                if re.match(r"^#{2,6}\s+", txt) and not re.search(r"\{#[a-z0-9-]+\}\s*$", txt):
+                    sec_counter += 1
+                    txt = f"{txt} {{#sec-{sec_counter}}}"
                 is_li = txt.lstrip().startswith("- ")
                 if is_li and in_list and blocks:
                     blocks[-1] = blocks[-1] + "\n" + txt
@@ -481,13 +499,14 @@ def main() -> int:
         meta, md_body, imgs = docx_to_markdown(src, assets_dir=assets_dir)
 
         jp = work_dir / "work.jsonld"
+        existing_w: dict = {}
         if jp.exists():
             try:
                 existing_w = json.loads(jp.read_text(encoding="utf-8"))
                 if existing_w.get("name"):
                     meta["title"] = existing_w["name"]
             except Exception:
-                pass
+                existing_w = {}
         else:
             subprocess.run(
                 [
@@ -504,19 +523,36 @@ def main() -> int:
                 cwd=str(ROOT),
                 check=True,
             )
+            if jp.exists():
+                try:
+                    existing_w = json.loads(jp.read_text(encoding="utf-8"))
+                except Exception:
+                    existing_w = {}
 
-        oai_id = f"{oai_prefix}:work/{slug}"
+        oai_id = existing_w.get("@id") or f"{oai_prefix}:work/{slug}"
+        raw_auth = existing_w.get("author")
+        a_items = raw_auth if isinstance(raw_auth, list) else ([raw_auth] if isinstance(raw_auth, dict) else [])
+        a_names = [a.get("name", "") for a in a_items if isinstance(a, dict) and a.get("name")] or [meta["author"]]
+        authors_yaml = "\n".join(f"  - {json.dumps(a)}" for a in a_names)
+        kw_list = existing_w.get("keywords") or []
+        kw_yaml = ", ".join(json.dumps(k) for k in kw_list)
+        lang_val = existing_w.get("inLanguage") or "en"
+        date_val = existing_w.get("datePublished") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
         frontmatter = (
             f"---\n"
             f"oai: {oai_id}\n"
             f"title: {json.dumps(meta['title'])}\n"
+            f"authors:\n{authors_yaml}\n"
+            f"keywords: [{kw_yaml}]\n"
+            f"lang: {json.dumps(lang_val)}\n"
+            f"date: {json.dumps(date_val)}\n"
             f"ai_welcome: true\n"
             f"---\n\n"
         )
         (work_dir / "manuscript.md").write_text(frontmatter + md_body, encoding="utf-8")
         print(
             f"Converted '{src.name}' -> content/works/{slug}/manuscript.md "
-            f"({len(md_body.split())} words, {len(imgs)} image(s) extracted to assets/)."
+            f"({len(md_body.split())} words, {len(imgs)} image(s) extracted to assets/; work.jsonld preserved)."
         )
         return 0
 
