@@ -79,7 +79,158 @@ def strip_frontmatter(md_text: str) -> str:
     return md_text
 
 
-def inline_md(text: str) -> str:
+def _unquote_yaml(val: str) -> str:
+    s = val.strip()
+    if len(s) >= 2 and ((s[0] == '"' and s[-1] == '"') or (s[0] == "'" and s[-1] == "'")):
+        return s[1:-1]
+    return s
+
+
+def parse_csl_yaml_references(yaml_block: str) -> list[dict]:
+    """Zero-dependency parser for Pandoc/Zettlr CSL-YAML `references:` blocks."""
+    refs: list[dict] = []
+    cur: dict | None = None
+    in_author = False
+    in_issued = False
+    cur_author: dict | None = None
+
+    for raw in yaml_block.splitlines():
+        s = raw.strip()
+        if not s or s.startswith("#") or s == "references:":
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        m_id = re.match(r"^-\s+id:\s*(.+)$", s)
+        if m_id and indent <= 2:
+            if cur_author and cur is not None:
+                cur.setdefault("author", []).append(cur_author)
+                cur_author = None
+            if cur is not None:
+                refs.append(cur)
+            cur = {"id": _unquote_yaml(m_id.group(1)), "author": []}
+            in_author = False
+            in_issued = False
+            continue
+        if cur is None:
+            continue
+        if re.match(r"^author:\s*$", s):
+            in_author = True
+            in_issued = False
+            continue
+        if re.match(r"^(issued|accessed):\s*$", s):
+            if cur_author:
+                cur["author"].append(cur_author)
+                cur_author = None
+            in_author = False
+            in_issued = s.startswith("issued")
+            continue
+        if in_author:
+            m_a_item = re.match(r"^-\s+(family|given|literal):\s*(.+)$", s)
+            if m_a_item:
+                if cur_author:
+                    cur["author"].append(cur_author)
+                cur_author = {m_a_item.group(1): _unquote_yaml(m_a_item.group(2))}
+                continue
+            m_a_kv = re.match(r"^(family|given|literal):\s*(.+)$", s)
+            if m_a_kv and cur_author is not None:
+                cur_author[m_a_kv.group(1)] = _unquote_yaml(m_a_kv.group(2))
+                continue
+            # Left author block
+            if cur_author:
+                cur["author"].append(cur_author)
+                cur_author = None
+            in_author = False
+        if in_issued:
+            m_yr = re.match(r"^year:\s*([0-9]{4})", s)
+            if m_yr:
+                cur["year"] = m_yr.group(1)
+                continue
+            if re.match(r"^(month|day):\s*", s):
+                continue
+            in_issued = False
+        m_kv = re.match(r"^([A-Za-z0-9_-]+):\s*(.+)$", s)
+        if m_kv:
+            k, v = m_kv.group(1), _unquote_yaml(m_kv.group(2))
+            cur[k] = v
+
+    if cur_author and cur is not None:
+        cur.setdefault("author", []).append(cur_author)
+    if cur is not None:
+        refs.append(cur)
+    return refs
+
+
+def format_csl_short_label(ref: dict) -> str:
+    authors = ref.get("author") or []
+    names = []
+    for a in authors:
+        if a.get("family"):
+            names.append(a["family"])
+        elif a.get("literal"):
+            lit = a["literal"]
+            names.append(lit if len(lit) <= 28 else lit.split()[0] + " et al.")
+    if not names:
+        who = ref.get("id", "Ref")
+    elif len(names) == 1:
+        who = names[0]
+    elif len(names) == 2:
+        who = f"{names[0]} &amp; {names[1]}"
+    else:
+        who = f"{names[0]} et al."
+    yr = ref.get("year") or ""
+    return f"{html.escape(who) if '&amp;' not in who else who}{', ' + html.escape(yr) if yr else ''}"
+
+
+def format_csl_entry_html(ref: dict, has_backlink: bool = False) -> str:
+    authors = ref.get("author") or []
+    a_parts = []
+    for a in authors:
+        if a.get("family"):
+            fam = html.escape(a["family"])
+            giv = html.escape(a.get("given", ""))
+            a_parts.append(f"{fam}, {giv}" if giv else fam)
+        elif a.get("literal"):
+            a_parts.append(html.escape(a["literal"]))
+    if len(a_parts) > 1:
+        a_str = ", ".join(a_parts[:-1]) + ", &amp; " + a_parts[-1]
+    elif a_parts:
+        a_str = a_parts[0]
+    else:
+        a_str = ""
+    yr = f" ({html.escape(ref['year'])})." if ref.get("year") else ""
+    title = html.escape(ref.get("title", ""))
+    container = html.escape(ref.get("container-title") or ref.get("collection-title") or "")
+    vol = html.escape(str(ref.get("volume", "")))
+    iss = html.escape(str(ref.get("issue", "")))
+    page = html.escape(str(ref.get("page", "")))
+    pub = html.escape(ref.get("publisher", ""))
+    place = html.escape(ref.get("publisher-place", ""))
+    parts = []
+    if a_str or yr:
+        parts.append(f"{a_str}{yr}".strip())
+    if title:
+        parts.append(f"<em>{title}</em>." if not container else f"{title}.")
+    if container:
+        c_str = f"<em>{container}</em>"
+        if vol:
+            c_str += f", {vol}" + (f"({iss})" if iss else "")
+        if page:
+            c_str += f", {page}"
+        parts.append(c_str + ".")
+    elif pub:
+        parts.append((f"{place}: " if place else "") + f"{pub}.")
+    if ref.get("DOI"):
+        doi = str(ref["DOI"]).strip()
+        doi_url = doi if doi.startswith("http") else f"https://doi.org/{doi}"
+        parts.append(f'<a href="{html.escape(doi_url)}" target="_blank" rel="noopener">{html.escape(doi_url)}</a>')
+    elif ref.get("URL"):
+        url = str(ref["URL"]).strip()
+        parts.append(f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(url)}</a>')
+    rid = html.escape(ref["id"])
+    back = f' <a href="#citeref-{rid}" class="rr-fnback" title="Back to citation in text">&uarr;</a>' if has_backlink else ""
+    return f'<li id="ref-{rid}">{" ".join(parts)}{back}</li>'
+
+
+def inline_md(text: str, refs_by_id: dict | None = None, cited_ids: set[str] | None = None) -> str:
     escaped = html.escape(text)
     escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1" class="rr-inline-img" loading="lazy"/>', escaped)
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
@@ -88,6 +239,31 @@ def inline_md(text: str) -> str:
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
     escaped = re.sub(r"\[\^([a-zA-Z0-9_-]+)\]", r'<sup class="rr-fnref"><a href="#fn-\1" id="fnref-\1">\1</a></sup>', escaped)
+
+    # Pandoc / Zettlr bracketed citations: [@gregor2002], [@jones2007; @simon1996], [see @gregor2002, p. 42]
+    def _replace_pandoc_cite(m: re.Match) -> str:
+        inner = m.group(1)
+        chunks = [c.strip() for c in inner.split(";") if c.strip()]
+        rendered: list[str] = []
+        for ch in chunks:
+            mc = re.match(r"^(.*?)@([A-Za-z0-9_.:-]+)(.*)$", ch)
+            if not mc:
+                rendered.append(ch)
+                continue
+            prefix, key, suffix = mc.group(1), mc.group(2), mc.group(3)
+            ref = (refs_by_id or {}).get(key)
+            label = format_csl_short_label(ref) if ref else html.escape(key)
+            title_attr = f' title="{html.escape(ref.get("title", key))}"' if ref else ""
+            id_attr = ""
+            if cited_ids is not None and key not in cited_ids:
+                cited_ids.add(key)
+                id_attr = f' id="citeref-{html.escape(key)}"'
+            rendered.append(
+                f'{prefix}<a class="rr-cite-link" href="#ref-{html.escape(key)}"{id_attr}{title_attr}>{label}</a>{suffix}'
+            )
+        return "(" + "; ".join(rendered) + ")"
+
+    escaped = re.sub(r"\[([^\[\]]*@[A-Za-z0-9_.:-][^\[\]]*)\]", _replace_pandoc_cite, escaped)
     escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
     return escaped
 
@@ -117,6 +293,21 @@ def extract_toc(md_text: str) -> list[tuple[int, str, str]]:
 
 def md_to_html(md_text: str) -> str:
     body = strip_frontmatter(md_text)
+    # Extract Pandoc/Zettlr CSL-YAML `references:` block(s) before line parsing
+    csl_refs: list[dict] = []
+    def _extract_refs_block(m: re.Match) -> str:
+        parsed = parse_csl_yaml_references(m.group(1))
+        csl_refs.extend(parsed)
+        return "\n<!--CACTUS_REFS_BLOCK-->\n"
+    body = re.sub(
+        r"(?ms)^---\s*\n(references:\s*\n.*?)\n---\s*$",
+        _extract_refs_block,
+        body,
+    )
+    refs_by_id = {r["id"]: r for r in csl_refs if r.get("id")}
+    cited_ids: set[str] = set()
+    _inl = lambda t: inline_md(t, refs_by_id, cited_ids)
+
     out: list[str] = []
     para: list[str] = []
     list_tag: str = ""
@@ -130,7 +321,7 @@ def md_to_html(md_text: str) -> str:
 
     def flush_para() -> None:
         if para:
-            out.append(f"<p>{inline_md(' '.join(para))}</p>")
+            out.append(f"<p>{_inl(' '.join(para))}</p>")
             para.clear()
 
     def close_list() -> None:
@@ -149,19 +340,23 @@ def md_to_html(md_text: str) -> str:
         table_lines.clear()
         if len(rows) < 2:
             for r in rows:
-                out.append(f"<p>{inline_md(' | '.join(r))}</p>")
+                out.append(f"<p>{_inl(' | '.join(r))}</p>")
             return
         header = rows[0]
         body_rows = rows[2:] if all(re.match(r"^:?-{2,}:?$", c.replace(" ", "")) for c in rows[1]) else rows[1:]
-        ths = "".join(f"<th>{inline_md(c)}</th>" for c in header)
+        ths = "".join(f"<th>{_inl(c)}</th>" for c in header)
         trs = "".join(
-            "<tr>" + "".join(f"<td>{inline_md(c)}</td>" for c in r) + "</tr>"
+            "<tr>" + "".join(f"<td>{_inl(c)}</td>" for c in r) + "</tr>"
             for r in body_rows
         )
         out.append(f'<div class="rr-table-wrap"><table class="rr-table"><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table></div>')
 
     for raw_line in body.splitlines():
         line = raw_line.strip()
+        if line == "<!--CACTUS_REFS_BLOCK-->":
+            flush_para(); close_list(); flush_table()
+            out.append("<!--CACTUS_REFS_BLOCK-->")
+            continue
         if line.startswith("```"):
             flush_para(); close_list(); flush_table()
             if in_code:
@@ -236,12 +431,12 @@ def md_to_html(md_text: str) -> str:
                 if anchor
                 else ""
             )
-            out.append(f"<h{lvl}{id_attr}>{inline_md(m_h.group(2))}{sec_link}</h{lvl}>")
+            out.append(f"<h{lvl}{id_attr}>{_inl(m_h.group(2))}{sec_link}</h{lvl}>")
             continue
 
         if line.startswith("> "):
             flush_para(); close_list()
-            out.append(f"<blockquote><p>{inline_md(line[2:])}</p></blockquote>")
+            out.append(f"<blockquote><p>{_inl(line[2:])}</p></blockquote>")
             continue
 
         m_ol = re.match(r"^\d+\.\s+(.+)$", line)
@@ -254,18 +449,25 @@ def md_to_html(md_text: str) -> str:
                 out.append(f"<{want}>")
                 list_tag = want
             item_text = m_ol.group(1) if m_ol else m_ul.group(1)
-            out.append(f"<li>{inline_md(item_text)}</li>")
+            out.append(f"<li>{_inl(item_text)}</li>")
             continue
 
         para.append(line)
 
     flush_para(); close_list(); flush_table()
+    if csl_refs:
+        refs_html = (
+            '<ol class="rr-refs-list">'
+            + "".join(format_csl_entry_html(r, has_backlink=(r["id"] in cited_ids)) for r in csl_refs)
+            + "</ol>"
+        )
+        out = [refs_html if chunk == "<!--CACTUS_REFS_BLOCK-->" else chunk for chunk in out]
     if footnotes:
         fn_items = "".join(
-            f'<li id="fn-{html.escape(fid)}">{inline_md(ftxt)} <a href="#fnref-{html.escape(fid)}" class="rr-fnback" title="Back to text">&uarr;</a></li>'
+            f'<li id="fn-{html.escape(fid)}">{_inl(ftxt)} <a href="#fnref-{html.escape(fid)}" class="rr-fnback" title="Back to text">&uarr;</a></li>'
             for fid, ftxt in footnotes
         )
-        out.append(f'<section class="rr-footnotes"><h3>Notes &amp; References</h3><ol>{fn_items}</ol></section>')
+        out.append(f'<section class="rr-footnotes"><h3>Notes &amp; Footnotes</h3><ol>{fn_items}</ol></section>')
     return "\n".join(out)
 
 
@@ -3715,12 +3917,14 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     --rr-soft: #232824;
   }
   body.reading-room a { color: var(--rr-accent); }
+  body.reading-room > main { padding: 48px 0 0 !important; max-width: none !important; margin: 0 !important; }
   .rr-topbar {
-    position: sticky; top: 0; z-index: 40;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
     background: var(--rr-paper);
     border-bottom: 2px solid var(--rr-border);
     padding: 0.36rem 1rem;
     min-height: 42px;
+    box-sizing: border-box;
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
     font-family: var(--font-mono); font-size: 0.7rem;
   }
@@ -3817,6 +4021,13 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
   .rr-math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-style: italic; background: var(--rr-soft); padding: 0.05rem 0.25rem; }
   .rr-math-block { margin: 1.2rem 0; padding: 0.8rem 1rem; background: var(--rr-soft); border-left: 3px solid var(--rr-border); font-family: "Cambria Math", Georgia, serif; font-style: italic; overflow-x: auto; }
   .rr-footnotes { margin-top: 2rem; padding-top: 1rem; border-top: 2px dashed var(--rr-muted); font-size: 0.86em; }
+  .rr-footnotes li, .rr-refs-list li { scroll-margin-top: 4.5rem; margin-bottom: 0.55rem; padding: 0.15rem 0.35rem; border-radius: 3px; }
+  .rr-refs-list { padding-left: 1.4rem; font-size: 0.88em; line-height: 1.55; }
+  .rr-cite-link { text-decoration: underline dotted; text-underline-offset: 2px; font-weight: 600; scroll-margin-top: 4.5rem; }
+  .rr-fnref { scroll-margin-top: 4.5rem; }
+  .rr-refs-list li:target, .rr-footnotes li:target, .rr-cite-link:target, .rr-fnref:target {
+    background: #FFF3B0; color: #181815;
+  }
   .rr-fnref a, .rr-fnback { text-decoration: none; font-family: var(--font-mono); font-weight: 700; }
   .rr-desk { max-width: 66ch; margin: 2.3rem auto 0; padding-top: 1.6rem; border-top: 3px solid var(--rr-border); }
   .rr-desk-card { background: var(--rr-soft); border: 2px solid var(--rr-border); padding: 0.95rem 1.1rem; margin-bottom: 1rem; font-size: 0.9rem; }
