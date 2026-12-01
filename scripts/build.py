@@ -24,8 +24,11 @@ PIPELINE = [
 
 
 def main() -> int:
+    include_drafts = "--include-drafts" in sys.argv[1:]
     for step in PIPELINE:
         cmd = [sys.executable, str(SCRIPTS_DIR / step[0]), *step[1:]]
+        if include_drafts and step[0] == "build_site.py":
+            cmd.append("--include-drafts")
         print(f"==> Running {' '.join(step)}")
         result = subprocess.run(cmd)
         if result.returncode != 0:
