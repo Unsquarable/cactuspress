@@ -173,6 +173,7 @@ def build_epub(slug: str, work: dict, body_xhtml: str, out_dir: Path, config: di
     <dc:language>{lang}</dc:language>
     <dc:publisher>Cactus Press</dc:publisher>
     <dc:date>{pub_date}</dc:date>
+    <dc:description>{html.escape(work.get('abstract') or work.get('description', ''))}</dc:description>
     <dc:rights>{html.escape(work.get('license', config['license']['url']))} — {rider}</dc:rights>
     <dc:source>{html.escape(resolver_url)}</dc:source>
     <meta property="dcterms:modified">{pub_date}T00:00:00Z</meta>
@@ -206,8 +207,20 @@ def build_epub(slug: str, work: dict, body_xhtml: str, out_dir: Path, config: di
 h1, h2, h3 { font-family: Georgia, serif; color: #161614; margin-top: 1.4em; }
 code { font-family: monospace; background: #E5DEC9; padding: 0.1em 0.3em; }
 blockquote { border-left: 3px solid #C81D25; padding-left: 1em; font-style: italic; }
+.abstract { margin: 1em 0 1.6em; padding: 0.7em 1em; border-left: 3px solid #2D5A3D; background: #F5F1E6; font-size: 0.92em; }
 .colophon { margin-top: 3em; padding-top: 1em; border-top: 2px solid #161614; font-size: 0.85em; }
 """
+
+    raw_abstract = str(work.get("abstract") or "").strip()
+    if raw_abstract:
+        abs_paras = [p.strip() for p in re.split(r"\n\s*\n", raw_abstract) if p.strip()]
+        abstract_xhtml = (
+            '<section class="abstract"><h2>Abstract</h2>'
+            + "".join(f"<p>{html.escape(p)}</p>" for p in abs_paras)
+            + "</section>"
+        )
+    else:
+        abstract_xhtml = ""
 
     content_xhtml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -218,6 +231,7 @@ blockquote { border-left: 3px solid #C81D25; padding-left: 1em; font-style: ital
 </head>
 <body>
   <article>
+    {abstract_xhtml}
     {body_xhtml}
   </article>
   <footer class="colophon">
@@ -259,6 +273,16 @@ def build_print_edition(slug: str, work: dict, body_xhtml: str, out_dir: Path, c
     base_url = config["publisher"]["baseUrl"].rstrip("/")
     resolver_url = f"{base_url}/oai/work/{slug}/"
     rider = html.escape(work.get("cactus:licenseRider", config["license"]["rider"]))
+    raw_abstract = str(work.get("abstract") or "").strip()
+    if raw_abstract:
+        abs_paras = [p.strip() for p in re.split(r"\n\s*\n", raw_abstract) if p.strip()]
+        abstract_html = (
+            '<section class="abstract"><h2>Abstract</h2>'
+            + "".join(f"<p>{html.escape(p)}</p>" for p in abs_paras)
+            + "</section>"
+        )
+    else:
+        abstract_html = ""
 
     print_html = f"""<!DOCTYPE html>
 <html lang="{html.escape(work.get('inLanguage', 'en'))}">
@@ -277,6 +301,8 @@ def build_print_edition(slug: str, work: dict, body_xhtml: str, out_dir: Path, c
     .title-page {{ page-break-after: always; padding-top: 35mm; }}
     .title-page h1 {{ font-size: 22pt; margin-bottom: 6mm; }}
     .title-page .author {{ font-style: italic; color: #2D5A3D; font-size: 12pt; }}
+    .abstract {{ margin: 0 0 8mm; padding: 4mm 5mm; border-left: 2pt solid #2D5A3D; background: #F5F1E6; font-size: 9.5pt; }}
+    .abstract h2 {{ font-family: monospace; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 2mm; color: #2D5A3D; }}
     .colophon {{ page-break-before: always; border-top: 1.5pt solid #161614; padding-top: 6mm; font-size: 8.5pt; }}
     code {{ font-family: monospace; font-size: 8.5pt; }}
   </style>
@@ -289,6 +315,7 @@ def build_print_edition(slug: str, work: dict, body_xhtml: str, out_dir: Path, c
     <p style="margin-top:40mm;font-family:monospace;font-size:8pt;">CACTUS PRESS · {html.escape(oai)}</p>
   </section>
   <main>
+    {abstract_html}
     {body_xhtml}
   </main>
   <footer class="colophon">

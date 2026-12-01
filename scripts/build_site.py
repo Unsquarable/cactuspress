@@ -3786,6 +3786,18 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     padding: 0.6rem 0; border-top: 2px solid var(--rr-border); border-bottom: 1.5px dashed var(--rr-muted);
     margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; align-items: center;
   }
+  .rr-abstract {
+    margin: 0.9rem 0 1.6rem; padding: 0.85rem 1.05rem;
+    border-left: 3.5px solid var(--rr-accent); background: var(--rr-soft);
+    font-size: 0.93em; line-height: 1.62;
+  }
+  .rr-abstract-label {
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--rr-accent);
+    margin-bottom: 0.35rem;
+  }
+  .rr-abstract p { margin: 0 0 0.55rem; }
+  .rr-abstract p:last-child { margin-bottom: 0; }
   .rr-article h2 { font-size: 1.4em; margin: 2rem 0 0.65rem; padding-bottom: 0.25rem; border-bottom: 1.5px solid var(--rr-soft); scroll-margin-top: 3.8rem; }
   .rr-article h3 { font-size: 1.16em; margin: 1.5rem 0 0.45rem; scroll-margin-top: 3.8rem; }
   .rr-anchor { opacity: 0.35; text-decoration: none; font-family: var(--font-mono); font-size: 0.8em; margin-left: 0.25rem; }
@@ -3970,6 +3982,17 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             if kw_items
             else ""
         )
+        raw_abstract = str(work.get("abstract") or "").strip()
+        if raw_abstract:
+            abs_paras = [p.strip() for p in re.split(r"\n\s*\n", raw_abstract) if p.strip()]
+            abstract_html = (
+                '<section class="rr-abstract" aria-label="Abstract">'
+                '<div class="rr-abstract-label">Abstract</div>'
+                + "".join(f"<p>{html.escape(p).replace(chr(10), '<br/>')}</p>" for p in abs_paras)
+                + "</section>"
+            )
+        else:
+            abstract_html = ""
         # Precompute citation strings (BibTeX, APA, MLA, Chicago, OAI) for click-to-copy Cite modal
         pub_year = str(work.get("datePublished", "2026"))[:4]
         cite_authors_list = [a.get("name", "") for a in author_items if isinstance(a, dict) and a.get("name")] or ["Cactus Collective"]
@@ -4160,6 +4183,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 <span><strong>OAI:</strong> <code>{html.escape(work['@id'])}</code></span>
               </div>
               {kw_html}
+              {abstract_html}
               {md_to_html(md_raw)}
             </article>
 
@@ -6555,7 +6579,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           if (statusFilter === 'wild' && item.isCultivar) return false;
           if (statusFilter === 'cultivar' && !item.isCultivar) return false;
           if (q) {
-            const hay = [item.title, item.author, item.oai, item.description, ...(item.keywords || []), ...(item.stalls || []).map(s => s.name)].join(' ').toLowerCase();
+            const hay = [item.title, item.author, item.oai, item.description, item.abstract || '', ...(item.keywords || []), ...(item.stalls || []).map(s => s.name)].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -6723,6 +6747,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 "title": w_doc["name"],
                 "author": w_auth,
                 "description": w_doc.get("description", ""),
+                "abstract": w_doc.get("abstract", ""),
                 "keywords": w_doc.get("keywords", []),
                 "stalls": w_stalls,
                 "edginessLevel": (w_doc.get("cactus:edginess") or {}).get("dominantLevel", "scratched"),

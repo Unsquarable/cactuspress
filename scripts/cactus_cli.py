@@ -108,6 +108,7 @@ def cmd_new_work(args: argparse.Namespace) -> int:
         "identifier": oai,
         "name": args.title,
         "description": args.description or f"A non-disciplinary Cactus Press work by {author_display}.",
+        **({"abstract": args.abstract} if getattr(args, "abstract", None) else {}),
         "author": author_obj,
         "datePublished": today,
         "inLanguage": args.lang,
@@ -307,6 +308,7 @@ def main() -> int:
     p_new.add_argument("--author", required=True)
     p_new.add_argument("--slug", default=None)
     p_new.add_argument("--description", default=None)
+    p_new.add_argument("--abstract", default=None)
     p_new.add_argument("--tags", default="non-disciplinary")
     p_new.add_argument("--tone", default=None)
     p_new.add_argument("--type", default="Book", choices=("Book", "Article", "CreativeWork", "VisualArtwork"))
