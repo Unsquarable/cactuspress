@@ -277,7 +277,7 @@ def main() -> int:
 
     if args.all:
         for p in sorted(WORKS_DIR.iterdir()):
-            if p.is_dir():
+            if p.is_dir() and not p.name.startswith("."):
                 build_books_for_work(p.name)
         return 0
 

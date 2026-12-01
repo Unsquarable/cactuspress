@@ -159,12 +159,25 @@ def main() -> int:
                     dst_w.mkdir(parents=True, exist_ok=True)
                     if wref.get("workUrl"):
                         src_wf = (stall_dir / wref["workUrl"]).resolve()
-                        if src_wf.exists():
-                            (dst_w / "work.jsonld").write_text(src_wf.read_text(encoding="utf-8"), encoding="utf-8")
+                        dst_wf = dst_w / "work.jsonld"
+                        if dst_wf.exists() and src_wf.exists():
+                            # Keep the newer canonical copy (never clobber Mailroom edits with a stale stall copy)
+                            if dst_wf.stat().st_mtime >= src_wf.stat().st_mtime:
+                                src_wf.write_text(dst_wf.read_text(encoding="utf-8"), encoding="utf-8")
+                            else:
+                                dst_wf.write_text(src_wf.read_text(encoding="utf-8"), encoding="utf-8")
+                        elif src_wf.exists():
+                            dst_wf.write_text(src_wf.read_text(encoding="utf-8"), encoding="utf-8")
                     if wref.get("manuscriptUrl"):
                         src_mf = (stall_dir / wref["manuscriptUrl"]).resolve()
-                        if src_mf.exists():
-                            (dst_w / "manuscript.md").write_text(src_mf.read_text(encoding="utf-8"), encoding="utf-8")
+                        dst_mf = dst_w / "manuscript.md"
+                        if dst_mf.exists() and src_mf.exists():
+                            if dst_mf.stat().st_mtime >= src_mf.stat().st_mtime:
+                                src_mf.write_text(dst_mf.read_text(encoding="utf-8"), encoding="utf-8")
+                            else:
+                                dst_mf.write_text(src_mf.read_text(encoding="utf-8"), encoding="utf-8")
+                        elif src_mf.exists():
+                            dst_mf.write_text(src_mf.read_text(encoding="utf-8"), encoding="utf-8")
                     item_list.append(
                         {
                             "@type": "ListItem",

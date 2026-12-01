@@ -297,8 +297,8 @@ def main() -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    work_count = sum(1 for p in WORKS_DIR.iterdir() if p.is_dir())
-    col_count = sum(1 for p in COLLECTIONS_DIR.iterdir() if p.is_dir())
+    work_count = sum(1 for p in WORKS_DIR.iterdir() if p.is_dir() and not p.name.startswith("."))
+    col_count = sum(1 for p in COLLECTIONS_DIR.iterdir() if p.is_dir() and not p.name.startswith("."))
     print(f"Cactus validation PASSED ({work_count} work(s), {col_count} collection(s)).")
     return 0
 

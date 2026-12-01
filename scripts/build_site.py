@@ -2726,7 +2726,7 @@ def main() -> int:
     collections: dict[str, dict] = {}
     work_to_collections: dict[str, list[tuple[str, dict]]] = {slug: [] for slug in works}
     for p in sorted(COLLECTIONS_DIR.iterdir()):
-        if p.is_dir():
+        if p.is_dir() and not p.name.startswith("."):
             c = load_json(p / "collection.jsonld")
             reg_meta = stalls_reg_by_id.get(p.name) or {}
             if reg_meta.get("curator") and not c.get("curator"):

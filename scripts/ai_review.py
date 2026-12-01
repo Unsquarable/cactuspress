@@ -106,7 +106,7 @@ def main() -> int:
     exit_code = 0
     if args.all:
         for p in sorted(WORKS_DIR.iterdir()):
-            if p.is_dir():
+            if p.is_dir() and not p.name.startswith("."):
                 exit_code |= review_work(p.name)
         return exit_code
 

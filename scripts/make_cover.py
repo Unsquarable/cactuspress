@@ -325,7 +325,7 @@ def main() -> int:
 
     if args.all:
         for p in sorted(WORKS_DIR.iterdir()):
-            if p.is_dir():
+            if p.is_dir() and not p.name.startswith("."):
                 build_cover(p.name, args.pages)
         return 0
 
