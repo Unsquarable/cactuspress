@@ -3718,87 +3718,136 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
   .rr-topbar {
     position: sticky; top: 0; z-index: 40;
     background: var(--rr-paper);
-    border-bottom: 2.5px solid var(--rr-border);
-    padding: 0.55rem 1.1rem;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
-    font-family: var(--font-mono); font-size: 0.74rem;
+    border-bottom: 2px solid var(--rr-border);
+    padding: 0.36rem 1rem;
+    min-height: 42px;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    font-family: var(--font-mono); font-size: 0.7rem;
   }
-  .rr-top-left, .rr-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .rr-top-left, .rr-read-controls { display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; }
+  .rr-mobile-menu-btn { display: none; }
   .rr-btn {
-    display: inline-flex; align-items: center; gap: 0.25rem;
-    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
-    padding: 0.24rem 0.52rem; border: 2px solid var(--rr-border);
+    display: inline-flex; align-items: center; gap: 0.22rem;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+    padding: 0.18rem 0.45rem; border: 1.5px solid var(--rr-border);
     background: var(--rr-paper); color: var(--rr-ink); text-decoration: none; cursor: pointer;
+    line-height: 1.2;
   }
   .rr-btn:hover, .rr-btn.active { background: var(--rr-accent); color: #FFFFFF; }
   .rr-layout {
-    max-width: 1120px; margin: 1.5rem auto 3rem; padding: 0 1.25rem;
-    display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2rem; align-items: start;
+    max-width: 1120px; margin: 1.4rem auto 3rem; padding: 0 1.25rem;
+    display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 1.8rem; align-items: start;
   }
   .rr-sidebar {
-    position: sticky; top: 4.1rem;
+    position: sticky; top: 3.6rem;
+    max-height: calc(100vh - 4.4rem); overflow-y: auto;
     background: var(--rr-paper); border: 2.5px solid var(--rr-border);
-    box-shadow: 4px 4px 0 var(--rr-border); padding: 0.9rem;
-    font-family: var(--font-mono); font-size: 0.72rem;
+    box-shadow: 4px 4px 0 var(--rr-border); padding: 0.85rem;
+    font-family: var(--font-mono); font-size: 0.7rem;
   }
-  .rr-emblem { display: block; margin: 0 auto 0.65rem; background: var(--rr-soft); border: 1.5px solid var(--rr-border); padding: 0.35rem; }
-  .rr-meta-line { margin: 0.3rem 0; line-height: 1.45; word-break: break-word; }
-  .rr-toc { margin-top: 0.85rem; padding-top: 0.7rem; border-top: 2px dashed var(--rr-muted); }
-  .rr-toc-title { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
-  .rr-toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.28rem; }
-  .rr-toc li.lvl-3 { padding-left: 0.75rem; font-size: 0.68rem; }
-  .rr-toc li.lvl-4 { padding-left: 1.3rem; font-size: 0.65rem; }
+  .rr-sidebar-close { display: none; float: right; }
+  .rr-ribbon-btn { display: none; }
+  .rr-drawer-backdrop { display: none; }
+  .rr-emblem { display: block; margin: 0 auto 0.6rem; background: var(--rr-soft); border: 1.5px solid var(--rr-border); padding: 0.3rem; }
+  .rr-meta-line { margin: 0.28rem 0; line-height: 1.42; word-break: break-word; }
+  .rr-kw-list { display: flex; flex-wrap: wrap; gap: 0.22rem; margin: 0.35rem 0 0.5rem; }
+  .rr-kw {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700;
+    padding: 0.06rem 0.34rem; border: 1px solid var(--rr-border); background: var(--rr-soft); color: var(--rr-ink);
+  }
+  .rr-card-actions {
+    margin-top: 0.65rem; padding-top: 0.6rem; border-top: 2px dashed var(--rr-muted);
+    display: flex; flex-wrap: wrap; gap: 0.3rem;
+  }
+  .rr-card-actions .paper-btn, .rr-card-actions .rr-btn {
+    font-size: 0.65rem; padding: 0.18rem 0.4rem;
+  }
+  .rr-toc { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 2px dashed var(--rr-muted); }
+  .rr-toc-title { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
+  .rr-toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.26rem; }
+  .rr-toc li.lvl-3 { padding-left: 0.75rem; font-size: 0.66rem; }
+  .rr-toc li.lvl-4 { padding-left: 1.25rem; font-size: 0.63rem; }
   .rr-toc a { color: var(--rr-ink); text-decoration: none; }
   .rr-toc a:hover { color: var(--rr-accent); text-decoration: underline; }
   .rr-main {
     background: var(--rr-paper); border: 2.5px solid var(--rr-border);
-    box-shadow: 6px 6px 0 var(--rr-border); padding: 2.2rem clamp(1.3rem, 4vw, 3.2rem);
+    box-shadow: 6px 6px 0 var(--rr-border); padding: 2rem clamp(1.2rem, 4vw, 3rem);
     min-width: 0;
   }
   .rr-article { max-width: 66ch; margin: 0 auto; font-size: var(--rr-font-size); }
   .rr-kicker {
-    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--rr-accent); margin-bottom: 0.35rem;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--rr-accent); margin-bottom: 0.3rem;
   }
-  .rr-article h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); line-height: 1.2; margin: 0 0 0.6rem; }
-  .rr-lead { font-style: italic; color: var(--rr-muted); font-size: 1.06em; margin: 0 0 1.2rem; }
+  .rr-article h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); line-height: 1.2; margin: 0 0 0.55rem; }
+  .rr-lead { font-style: italic; color: var(--rr-muted); font-size: 1.05em; margin: 0 0 1.1rem; }
   .rr-byline {
-    font-family: var(--font-mono); font-size: 0.76rem; color: var(--rr-muted);
-    padding: 0.65rem 0; border-top: 2px solid var(--rr-border); border-bottom: 1.5px dashed var(--rr-muted);
-    margin-bottom: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem;
+    font-family: var(--font-mono); font-size: 0.74rem; color: var(--rr-muted);
+    padding: 0.6rem 0; border-top: 2px solid var(--rr-border); border-bottom: 1.5px dashed var(--rr-muted);
+    margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; align-items: center;
   }
-  .rr-article h2 { font-size: 1.42em; margin: 2.1rem 0 0.7rem; padding-bottom: 0.25rem; border-bottom: 1.5px solid var(--rr-soft); }
-  .rr-article h3 { font-size: 1.18em; margin: 1.6rem 0 0.5rem; }
+  .rr-article h2 { font-size: 1.4em; margin: 2rem 0 0.65rem; padding-bottom: 0.25rem; border-bottom: 1.5px solid var(--rr-soft); scroll-margin-top: 3.8rem; }
+  .rr-article h3 { font-size: 1.16em; margin: 1.5rem 0 0.45rem; scroll-margin-top: 3.8rem; }
   .rr-anchor { opacity: 0.35; text-decoration: none; font-family: var(--font-mono); font-size: 0.8em; margin-left: 0.25rem; }
   .rr-article h2:hover .rr-anchor, .rr-article h3:hover .rr-anchor { opacity: 1; }
   .rr-article blockquote {
-    margin: 1.25rem 0; padding: 0.65rem 1rem; border-left: 4px solid var(--rr-accent);
+    margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--rr-accent);
     background: var(--rr-soft); font-style: italic;
   }
-  .rr-figure { margin: 1.5rem 0; text-align: center; }
+  .rr-figure { margin: 1.4rem 0; text-align: center; }
   .rr-figure img { max-width: 100%; height: auto; border: 2px solid var(--rr-border); background: #FFFFFF; }
-  .rr-figure figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--rr-muted); margin-top: 0.4rem; }
-  .rr-table-wrap { overflow-x: auto; margin: 1.4rem 0; }
+  .rr-figure figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--rr-muted); margin-top: 0.35rem; }
+  .rr-table-wrap { overflow-x: auto; margin: 1.3rem 0; }
   .rr-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
   .rr-table th, .rr-table td { border: 1.5px solid var(--rr-border); padding: 0.45rem 0.65rem; text-align: left; }
   .rr-table th { background: var(--rr-soft); font-family: var(--font-mono); font-size: 0.78em; }
   .rr-code { background: var(--rr-soft); border: 1.5px solid var(--rr-border); padding: 0.85rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82em; }
   .rr-math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-style: italic; background: var(--rr-soft); padding: 0.05rem 0.25rem; }
   .rr-math-block { margin: 1.2rem 0; padding: 0.8rem 1rem; background: var(--rr-soft); border-left: 3px solid var(--rr-border); font-family: "Cambria Math", Georgia, serif; font-style: italic; overflow-x: auto; }
-  .rr-footnotes { margin-top: 2.2rem; padding-top: 1rem; border-top: 2px dashed var(--rr-muted); font-size: 0.86em; }
+  .rr-footnotes { margin-top: 2rem; padding-top: 1rem; border-top: 2px dashed var(--rr-muted); font-size: 0.86em; }
   .rr-fnref a, .rr-fnback { text-decoration: none; font-family: var(--font-mono); font-weight: 700; }
-  .rr-desk {
-    max-width: 66ch; margin: 2.5rem auto 0; padding-top: 1.8rem;
-    border-top: 3px solid var(--rr-border);
+  .rr-desk { max-width: 66ch; margin: 2.3rem auto 0; padding-top: 1.6rem; border-top: 3px solid var(--rr-border); }
+  .rr-desk-card { background: var(--rr-soft); border: 2px solid var(--rr-border); padding: 0.95rem 1.1rem; margin-bottom: 1rem; font-size: 0.9rem; }
+  .rr-desk-card h3 { font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.5rem; }
+  dialog.rr-cite-dialog {
+    width: min(620px, 92vw); padding: 1.15rem 1.25rem;
+    background: var(--rr-paper); color: var(--rr-ink);
+    border: 3px solid var(--rr-border); box-shadow: 6px 6px 0 var(--rr-border);
+    font-family: var(--font-mono); font-size: 0.78rem;
   }
-  .rr-desk-card {
-    background: var(--rr-soft); border: 2px solid var(--rr-border);
-    padding: 1rem 1.15rem; margin-bottom: 1.1rem; font-size: 0.9rem;
+  dialog.rr-cite-dialog::backdrop { background: rgba(20, 22, 20, 0.55); }
+  .rr-cite-pre {
+    background: var(--rr-soft); color: var(--rr-ink); border: 1.5px solid var(--rr-border);
+    padding: 0.75rem; white-space: pre-wrap; word-break: break-word; font-size: 0.76rem; line-height: 1.5;
+    margin: 0.65rem 0; max-height: 240px; overflow-y: auto;
   }
-  .rr-desk-card h3 { font-family: var(--font-mono); font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.55rem; }
   @media (max-width: 860px) {
-    .rr-layout { grid-template-columns: 1fr; gap: 1.2rem; }
-    .rr-sidebar { position: static; }
+    .rr-layout { grid-template-columns: 1fr; padding: 0 0.75rem; margin-top: 0.85rem; }
+    .rr-mobile-menu-btn { display: inline-flex; }
+    .rr-read-controls {
+      display: none; position: absolute; right: 0.75rem; top: 100%; margin-top: 0.25rem;
+      background: var(--rr-paper); border: 2px solid var(--rr-border); box-shadow: 4px 4px 0 var(--rr-border);
+      padding: 0.5rem; z-index: 60;
+    }
+    .rr-read-controls.open { display: flex; }
+    .rr-sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 85vw); max-height: 100vh;
+      z-index: 90; transform: translateX(-108%); transition: transform 0.24s ease;
+      box-shadow: 6px 0 18px rgba(0,0,0,0.35);
+    }
+    .rr-sidebar.open { transform: translateX(0); }
+    .rr-sidebar-close { display: inline-flex; }
+    .rr-drawer-backdrop.open {
+      display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 80;
+    }
+    .rr-ribbon-btn {
+      display: inline-flex; align-items: center; position: fixed; left: 0; top: 44%;
+      z-index: 70; writing-mode: vertical-rl; text-orientation: mixed;
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em;
+      padding: 0.65rem 0.28rem; background: var(--rr-accent); color: #FFFFFF;
+      border: 2px solid var(--rr-border); border-left: none; box-shadow: 3px 3px 0 var(--rr-border);
+      cursor: pointer;
+    }
   }
 </style>"""
 
@@ -3913,6 +3962,38 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 + "".join(report_cards)
             )
 
+        kw_items = [str(k).strip() for k in (work.get("keywords") or []) if str(k).strip()]
+        kw_html = (
+            '<div class="rr-kw-list">'
+            + "".join(f'<span class="rr-kw">{html.escape(k)}</span>' for k in kw_items)
+            + "</div>"
+            if kw_items
+            else ""
+        )
+        # Precompute citation strings (BibTeX, APA, MLA, Chicago, OAI) for click-to-copy Cite modal
+        pub_year = str(work.get("datePublished", "2026"))[:4]
+        cite_authors_list = [a.get("name", "") for a in author_items if isinstance(a, dict) and a.get("name")] or ["Cactus Collective"]
+        bib_authors = " and ".join(cite_authors_list)
+        apa_authors = ", ".join(cite_authors_list)
+        bib_key = re.sub(r"[^a-z0-9]+", "", (cite_authors_list[0].split()[-1] if cite_authors_list else "cactus").lower()) + pub_year + slug.replace("-", "")
+        citations_map = {
+            "apa": f"{apa_authors} ({pub_year}). {work['name']}. Cactus Press. {canonical_work_url} (OAI: {work['@id']})",
+            "bibtex": (
+                f"@article{{{bib_key},\n"
+                f"  author    = {{{bib_authors}}},\n"
+                f"  title     = {{{work['name']}}},\n"
+                f"  publisher = {{Cactus Press}},\n"
+                f"  year      = {{{pub_year}}},\n"
+                f"  url       = {{{canonical_work_url}}},\n"
+                f"  note      = {{OAI: {work['@id']}}}\n"
+                f"}}"
+            ),
+            "mla": f"{apa_authors}. \"{work['name']}.\" Cactus Press, {pub_year}, {canonical_work_url}.",
+            "chicago": f"{apa_authors}. \"{work['name']}.\" Cactus Press, {pub_year}. {canonical_work_url}.",
+            "oai": f"{work['@id']} — {canonical_work_url}",
+        }
+        citations_json = json.dumps(citations_map).replace("</", "<\\/")
+
         toc_entries = extract_toc(md_raw)
         toc_html = (
             '<div class="rr-toc"><div class="rr-toc-title">Contents</div><ul>'
@@ -3924,80 +4005,146 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             if toc_entries
             else ""
         )
-        rr_js = r"""<script>
-        (() => {
+        rr_js = f"""<script>
+        (() => {{
+          const CITATIONS = {citations_json};
           const backLink = document.getElementById('rr-back-fair');
           const params = new URLSearchParams(window.location.search);
           const stall = params.get('stall');
-          if (backLink && stall) {
+          if (backLink && stall) {{
             backLink.href = '../../../index.html#' + encodeURIComponent(stall);
-          }
-          const applyTheme = (t) => {
+          }}
+          const applyTheme = (t) => {{
             document.body.setAttribute('data-rr-theme', t);
-            document.querySelectorAll('[data-set-rr-theme]').forEach(b => {
+            document.querySelectorAll('[data-set-rr-theme]').forEach(b => {{
               b.classList.toggle('active', b.getAttribute('data-set-rr-theme') === t);
-            });
-            try { localStorage.setItem('cactus_reader_theme', t); } catch (_e) {}
-          };
+            }});
+            try {{ localStorage.setItem('cactus_reader_theme', t); }} catch (_e) {{}}
+          }};
           let savedTheme = 'paper';
-          try { savedTheme = localStorage.getItem('cactus_reader_theme') || 'paper'; } catch (_e) {}
+          try {{ savedTheme = localStorage.getItem('cactus_reader_theme') || 'paper'; }} catch (_e) {{}}
           applyTheme(savedTheme);
-          document.querySelectorAll('[data-set-rr-theme]').forEach(b => {
+          document.querySelectorAll('[data-set-rr-theme]').forEach(b => {{
             b.addEventListener('click', () => applyTheme(b.getAttribute('data-set-rr-theme')));
-          });
+          }});
           let fs = 1.08;
-          const setFs = (v) => {
+          const setFs = (v) => {{
             fs = Math.max(0.88, Math.min(1.42, v));
             document.body.style.setProperty('--rr-font-size', fs.toFixed(2) + 'rem');
-          };
+          }};
           document.getElementById('rr-font-dec')?.addEventListener('click', () => setFs(fs - 0.08));
           document.getElementById('rr-font-inc')?.addEventListener('click', () => setFs(fs + 0.08));
+
+          // Mobile readability menu toggle
+          const mobBtn = document.getElementById('rr-mob-menu');
+          const readCtrl = document.getElementById('rr-read-controls');
+          mobBtn?.addEventListener('click', () => readCtrl?.classList.toggle('open'));
+
+          // Mobile specimen card slide-in drawer
+          const sidebar = document.getElementById('rr-sidebar');
+          const backdrop = document.getElementById('rr-drawer-backdrop');
+          const setDrawer = (open) => {{
+            sidebar?.classList.toggle('open', open);
+            backdrop?.classList.toggle('open', open);
+          }};
+          document.getElementById('rr-ribbon-open')?.addEventListener('click', () => setDrawer(true));
+          document.getElementById('rr-sidebar-close')?.addEventListener('click', () => setDrawer(false));
+          backdrop?.addEventListener('click', () => setDrawer(false));
+          sidebar?.querySelectorAll('.rr-toc a').forEach(a => a.addEventListener('click', () => setDrawer(false)));
+
+          // Click-to-copy OAI in Specimen card
+          document.getElementById('rr-copy-oai')?.addEventListener('click', async (e) => {{
+            const btn = e.currentTarget;
+            try {{ await navigator.clipboard.writeText(btn.dataset.oai || ''); }} catch (_e) {{}}
+            const prev = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => {{ btn.textContent = prev; }}, 1100);
+          }});
+
+          // Cite modal (BibTeX, APA, MLA, Chicago, OAI — click-to-copy, zero downloads)
+          const citeDlg = document.getElementById('rr-cite-modal');
+          const citePre = document.getElementById('rr-cite-pre');
+          let curCiteStyle = 'apa';
+          const setCiteStyle = (st) => {{
+            curCiteStyle = st;
+            if (citePre) citePre.textContent = CITATIONS[st] || '';
+            document.querySelectorAll('[data-cite-style]').forEach(b => {{
+              b.classList.toggle('active', b.getAttribute('data-cite-style') === st);
+            }});
+          }};
+          document.querySelectorAll('[data-open-cite]').forEach(b => {{
+            b.addEventListener('click', () => {{ setCiteStyle(curCiteStyle); citeDlg?.showModal(); }});
+          }});
+          document.querySelectorAll('[data-cite-style]').forEach(b => {{
+            b.addEventListener('click', () => setCiteStyle(b.getAttribute('data-cite-style')));
+          }});
+          document.getElementById('rr-cite-copy')?.addEventListener('click', async (e) => {{
+            const btn = e.currentTarget;
+            try {{ await navigator.clipboard.writeText(CITATIONS[curCiteStyle] || ''); }} catch (_e) {{}}
+            const prev = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => {{ btn.textContent = prev; }}, 1200);
+          }});
+          document.getElementById('rr-cite-close')?.addEventListener('click', () => citeDlg?.close());
+
           const basketBtn = document.getElementById('book-add-basket');
-          if (basketBtn) {
-            basketBtn.addEventListener('click', () => {
+          if (basketBtn) {{
+            basketBtn.addEventListener('click', () => {{
               const key = 'cactus_reading_basket_v1';
               let list = [];
-              try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_e) { list = []; }
-              const item = {
+              try {{ list = JSON.parse(localStorage.getItem(key) || '[]'); }} catch (_e) {{ list = []; }}
+              const item = {{
                 oai: basketBtn.dataset.oai,
                 title: basketBtn.dataset.title,
                 url: basketBtn.dataset.url,
                 epub: basketBtn.dataset.epub,
-              };
-              if (!list.some(x => x.oai === item.oai)) {
+              }};
+              if (!list.some(x => x.oai === item.oai)) {{
                 list.push(item);
-                try { localStorage.setItem(key, JSON.stringify(list)); } catch (_e) {}
-              }
+                try {{ localStorage.setItem(key, JSON.stringify(list)); }} catch (_e) {{}}
+              }}
               basketBtn.textContent = '✓ In Basket';
-            });
-          }
-        })();
+            }});
+          }}
+        }})();
         </script>"""
 
         work_body = f"""
         <header class="rr-topbar">
           <div class="rr-top-left">
-            <a id="rr-back-fair" class="rr-btn" href="../../../index.html">&larr; Back to Cactus Fair</a>
-            <span><code>{html.escape(work['@id'])}</code></span>
+            <a id="rr-back-fair" class="rr-btn" href="../../../index.html">&larr; Cactus Fair</a>
           </div>
-          <div class="rr-top-right">
+          <button type="button" id="rr-mob-menu" class="rr-btn rr-mobile-menu-btn" aria-label="Reading options">Aa &#9662;</button>
+          <div id="rr-read-controls" class="rr-read-controls">
             <button type="button" class="rr-btn" data-set-rr-theme="paper">Paper</button>
             <button type="button" class="rr-btn" data-set-rr-theme="warm">Warm</button>
             <button type="button" class="rr-btn" data-set-rr-theme="night">Night</button>
             <button type="button" id="rr-font-dec" class="rr-btn" title="Smaller text">A-</button>
             <button type="button" id="rr-font-inc" class="rr-btn" title="Larger text">A+</button>
-            {''.join(book_actions)}
+            <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
           </div>
         </header>
 
+        <button type="button" id="rr-ribbon-open" class="rr-ribbon-btn" aria-label="Open specimen card and contents">SPECIMEN &amp; TOC &#9656;</button>
+        <div id="rr-drawer-backdrop" class="rr-drawer-backdrop"></div>
+
         <div class="rr-layout">
-          <aside class="rr-sidebar" aria-label="Specimen Metadata and Contents">
-            <svg class="rr-emblem" viewBox="0 0 500 440" width="160" height="142" aria-hidden="true">{sketch_grp}</svg>
+          <aside id="rr-sidebar" class="rr-sidebar" aria-label="Specimen Metadata and Contents">
+            <button type="button" id="rr-sidebar-close" class="rr-btn rr-sidebar-close" aria-label="Close panel">&times;</button>
+            <svg class="rr-emblem" viewBox="0 0 500 440" width="150" height="132" aria-hidden="true">{sketch_grp}</svg>
+            <div class="rr-meta-line">
+              <strong>OAI:</strong> <code>{html.escape(work['@id'])}</code>
+              <button type="button" id="rr-copy-oai" class="rr-btn" data-oai="{html.escape(work['@id'])}" style="padding:0.05rem 0.28rem;font-size:0.6rem;margin-left:0.2rem;">Copy</button>
+            </div>
             <div class="rr-meta-line"><strong>Species:</strong> {html.escape(species_name)}</div>
             <div class="rr-meta-line"><strong>Edginess:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
             <div class="rr-meta-line"><strong>Stall:</strong> {col_links}</div>
             <div class="rr-meta-line"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
-            <div class="rr-meta-line"><strong>AI Readers:</strong> <a href="raw.md">raw.md</a> · <a href="work.jsonld">JSON-LD</a></div>
+            {f'<div class="rr-meta-line"><strong>Keywords:</strong></div>{kw_html}' if kw_html else ''}
+            <div class="rr-card-actions">
+              <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
+              {''.join(book_actions)}
+            </div>
             {toc_html}
           </aside>
 
@@ -4012,6 +4159,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 <span><strong>Published:</strong> {html.escape(work.get('datePublished', ''))}</span>
                 <span><strong>OAI:</strong> <code>{html.escape(work['@id'])}</code></span>
               </div>
+              {kw_html}
               {md_to_html(md_raw)}
             </article>
 
@@ -4041,6 +4189,24 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             </section>
           </main>
         </div>
+
+        <dialog id="rr-cite-modal" class="rr-cite-dialog" aria-label="Cite This Work">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+            <strong style="text-transform:uppercase;letter-spacing:0.06em;">Cite This Cactus Specimen</strong>
+            <button type="button" id="rr-cite-close" class="rr-btn">&times; Close</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+            <button type="button" class="rr-btn active" data-cite-style="apa">APA</button>
+            <button type="button" class="rr-btn" data-cite-style="bibtex">BibTeX</button>
+            <button type="button" class="rr-btn" data-cite-style="mla">MLA</button>
+            <button type="button" class="rr-btn" data-cite-style="chicago">Chicago</button>
+            <button type="button" class="rr-btn" data-cite-style="oai">OAI / URL</button>
+          </div>
+          <pre id="rr-cite-pre" class="rr-cite-pre"></pre>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" id="rr-cite-copy" class="rr-btn active">Copy Citation</button>
+          </div>
+        </dialog>
         {rr_js}
         """
         (w_dir / "index.html").write_text(
