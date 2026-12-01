@@ -3929,7 +3929,6 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     font-family: var(--font-mono); font-size: 0.7rem;
   }
   .rr-top-left, .rr-read-controls { display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; }
-  .rr-mobile-menu-btn { display: none; }
   .rr-btn {
     display: inline-flex; align-items: center; gap: 0.22rem;
     font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
@@ -3938,6 +3937,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     line-height: 1.2;
   }
   .rr-btn:hover, .rr-btn.active { background: var(--rr-accent); color: #FFFFFF; }
+  .rr-btn.rr-mobile-menu-btn { display: none; }
   .rr-layout {
     max-width: 1120px; margin: 1.4rem auto 3rem; padding: 0 1.25rem;
     display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 1.8rem; align-items: start;
@@ -3949,7 +3949,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     box-shadow: 4px 4px 0 var(--rr-border); padding: 0.85rem;
     font-family: var(--font-mono); font-size: 0.7rem;
   }
-  .rr-sidebar-close { display: none; float: right; }
+  .rr-btn.rr-sidebar-close { display: none; float: right; }
   .rr-ribbon-btn { display: none; }
   .rr-drawer-backdrop { display: none; }
   .rr-emblem { display: block; margin: 0 auto 0.6rem; background: var(--rr-soft); border: 1.5px solid var(--rr-border); padding: 0.3rem; }
@@ -4046,7 +4046,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
   }
   @media (max-width: 860px) {
     .rr-layout { grid-template-columns: 1fr; padding: 0 0.75rem; margin-top: 0.85rem; }
-    .rr-mobile-menu-btn { display: inline-flex; }
+    .rr-btn.rr-mobile-menu-btn { display: inline-flex; }
     .rr-read-controls {
       display: none; position: absolute; right: 0.75rem; top: 100%; margin-top: 0.25rem;
       background: var(--rr-paper); border: 2px solid var(--rr-border); box-shadow: 4px 4px 0 var(--rr-border);
@@ -4059,7 +4059,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
       box-shadow: 6px 0 18px rgba(0,0,0,0.35);
     }
     .rr-sidebar.open { transform: translateX(0); }
-    .rr-sidebar-close { display: inline-flex; }
+    .rr-btn.rr-sidebar-close { display: inline-flex; }
     .rr-drawer-backdrop.open {
       display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 80;
     }
