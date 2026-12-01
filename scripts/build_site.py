@@ -7246,6 +7246,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     gift_dir.mkdir(parents=True, exist_ok=True)
     (gift_dir / "index.html").write_text(gift_html, encoding="utf-8")
 
+    # GitHub Pages custom domain & bypass Jekyll
+    if pub.get("domain"):
+        (SITE_DIR / "CNAME").write_text(f"{pub['domain'].strip()}\n", encoding="utf-8")
+    (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Built static Cactus portal -> {SITE_DIR} ({len(works)} work(s), {len(collections)} collection(s))")
     return 0
 
