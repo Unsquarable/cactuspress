@@ -81,18 +81,52 @@ def strip_frontmatter(md_text: str) -> str:
 
 def inline_md(text: str) -> str:
     escaped = html.escape(text)
+    escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1" class="rr-inline-img" loading="lazy"/>', escaped)
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    escaped = re.sub(r"\$([^$\n]+?)\$", r'<span class="rr-math">\1</span>', escaped)
+    escaped = re.sub(r"\*\*\*([^*]+)\*\*\*", r"<strong><em>\1</em></strong>", escaped)
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
+    escaped = re.sub(r"\[\^([a-zA-Z0-9_-]+)\]", r'<sup class="rr-fnref"><a href="#fn-\1" id="fnref-\1">\1</a></sup>', escaped)
     escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
     return escaped
+
+
+def extract_toc(md_text: str) -> list[tuple[int, str, str]]:
+    """Return [(level, anchor_id, plain_title)] for h2..h4 headings in manuscript."""
+    body = strip_frontmatter(md_text)
+    toc: list[tuple[int, str, str]] = []
+    in_code = False
+    auto_n = 0
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m_h = re.match(r"^(#{2,4})\s+(.+?)(?:\s+\{#([a-z0-9-]+)\})?$", line)
+        if m_h:
+            auto_n += 1
+            lvl = len(m_h.group(1))
+            title = m_h.group(2).strip()
+            anchor = m_h.group(3) or f"sec-{auto_n}"
+            toc.append((lvl, anchor, title))
+    return toc
 
 
 def md_to_html(md_text: str) -> str:
     body = strip_frontmatter(md_text)
     out: list[str] = []
     para: list[str] = []
-    in_list = False
+    list_tag: str = ""
+    in_code = False
+    code_lines: list[str] = []
+    in_math = False
+    math_lines: list[str] = []
+    table_lines: list[str] = []
+    footnotes: list[tuple[str, str]] = []
+    auto_sec = 0
 
     def flush_para() -> None:
         if para:
@@ -100,42 +134,138 @@ def md_to_html(md_text: str) -> str:
             para.clear()
 
     def close_list() -> None:
-        nonlocal in_list
-        if in_list:
-            out.append("</ul>")
-            in_list = False
+        nonlocal list_tag
+        if list_tag:
+            out.append(f"</{list_tag}>")
+            list_tag = ""
+
+    def flush_table() -> None:
+        if not table_lines:
+            return
+        rows = [
+            [c.strip() for c in ln.strip().strip("|").split("|")]
+            for ln in table_lines
+        ]
+        table_lines.clear()
+        if len(rows) < 2:
+            for r in rows:
+                out.append(f"<p>{inline_md(' | '.join(r))}</p>")
+            return
+        header = rows[0]
+        body_rows = rows[2:] if all(re.match(r"^:?-{2,}:?$", c.replace(" ", "")) for c in rows[1]) else rows[1:]
+        ths = "".join(f"<th>{inline_md(c)}</th>" for c in header)
+        trs = "".join(
+            "<tr>" + "".join(f"<td>{inline_md(c)}</td>" for c in r) + "</tr>"
+            for r in body_rows
+        )
+        out.append(f'<div class="rr-table-wrap"><table class="rr-table"><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table></div>')
 
     for raw_line in body.splitlines():
         line = raw_line.strip()
+        if line.startswith("```"):
+            flush_para(); close_list(); flush_table()
+            if in_code:
+                out.append(f'<pre class="rr-code"><code>{html.escape(chr(10).join(code_lines))}</code></pre>')
+                code_lines.clear()
+                in_code = False
+            else:
+                in_code = True
+            continue
+        if in_code:
+            code_lines.append(raw_line)
+            continue
+
+        if line == "$$":
+            flush_para(); close_list(); flush_table()
+            if in_math:
+                out.append(f'<div class="rr-math-block">{html.escape(chr(10).join(math_lines))}</div>')
+                math_lines.clear()
+                in_math = False
+            else:
+                in_math = True
+            continue
+        if in_math:
+            math_lines.append(raw_line)
+            continue
+
         if not line:
-            flush_para()
-            close_list()
+            flush_para(); close_list(); flush_table()
             continue
-        m_h = re.match(r"^(#{1,4})\s+(.+?)(?:\s+\{#([a-z0-9-]+)\})?$", line)
+
+        # Footnote definition [^1]: ...
+        m_fn = re.match(r"^\[\^([a-zA-Z0-9_-]+)\]:\s*(.+)$", line)
+        if m_fn:
+            flush_para(); close_list(); flush_table()
+            footnotes.append((m_fn.group(1), m_fn.group(2)))
+            continue
+
+        # Table row
+        if line.startswith("|") and line.endswith("|") and line.count("|") >= 2:
+            flush_para(); close_list()
+            table_lines.append(line)
+            continue
+        if table_lines:
+            flush_table()
+
+        if line in ("---", "***", "___"):
+            flush_para(); close_list()
+            out.append('<hr class="rr-rule"/>')
+            continue
+
+        # Standalone figure ![caption](url)
+        m_fig = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", line)
+        if m_fig:
+            flush_para(); close_list()
+            alt = html.escape(m_fig.group(1))
+            src = html.escape(m_fig.group(2))
+            cap = f"<figcaption>{alt}</figcaption>" if alt else ""
+            out.append(f'<figure class="rr-figure"><img src="{src}" alt="{alt}" loading="lazy"/>{cap}</figure>')
+            continue
+
+        m_h = re.match(r"^(#{1,6})\s+(.+?)(?:\s+\{#([a-z0-9-]+)\})?$", line)
         if m_h:
-            flush_para()
-            close_list()
+            flush_para(); close_list()
             lvl = len(m_h.group(1))
-            id_attr = f' id="{m_h.group(3)}"' if m_h.group(3) else ""
-            out.append(f"<h{lvl}{id_attr}>{inline_md(m_h.group(2))}</h{lvl}>")
+            anchor = m_h.group(3)
+            if not anchor and lvl >= 2:
+                auto_sec += 1
+                anchor = f"sec-{auto_sec}"
+            id_attr = f' id="{anchor}"' if anchor else ""
+            sec_link = (
+                f' <a class="rr-anchor" href="#{anchor}" title="Link to section #{anchor}">&sect;</a>'
+                if anchor
+                else ""
+            )
+            out.append(f"<h{lvl}{id_attr}>{inline_md(m_h.group(2))}{sec_link}</h{lvl}>")
             continue
+
         if line.startswith("> "):
-            flush_para()
-            close_list()
+            flush_para(); close_list()
             out.append(f"<blockquote><p>{inline_md(line[2:])}</p></blockquote>")
             continue
-        if re.match(r"^(\d+\.|-)\s+", line):
+
+        m_ol = re.match(r"^\d+\.\s+(.+)$", line)
+        m_ul = re.match(r"^[-*]\s+(.+)$", line)
+        if m_ol or m_ul:
             flush_para()
-            if not in_list:
-                out.append("<ul>")
-                in_list = True
-            item_text = re.sub(r"^(\d+\.|-)\s+", "", line)
+            want = "ol" if m_ol else "ul"
+            if list_tag != want:
+                close_list()
+                out.append(f"<{want}>")
+                list_tag = want
+            item_text = m_ol.group(1) if m_ol else m_ul.group(1)
             out.append(f"<li>{inline_md(item_text)}</li>")
             continue
+
         para.append(line)
 
-    flush_para()
-    close_list()
+    flush_para(); close_list(); flush_table()
+    if footnotes:
+        fn_items = "".join(
+            f'<li id="fn-{html.escape(fid)}">{inline_md(ftxt)} <a href="#fnref-{html.escape(fid)}" class="rr-fnback" title="Back to text">&uarr;</a></li>'
+            for fid, ftxt in footnotes
+        )
+        out.append(f'<section class="rr-footnotes"><h3>Notes &amp; References</h3><ol>{fn_items}</ol></section>')
     return "\n".join(out)
 
 
@@ -3551,13 +3681,137 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         }
         (w_dir / "share.json").write_text(json.dumps(share_kit, indent=2) + "\n", encoding="utf-8")
 
+        rr_css = """<style>
+  body.reading-room {
+    --rr-bg: #FAF8F3;
+    --rr-paper: #FFFFFF;
+    --rr-ink: #181815;
+    --rr-muted: #56544B;
+    --rr-border: #181815;
+    --rr-accent: #2D6A4F;
+    --rr-soft: #F2EEE4;
+    --rr-font-size: 1.08rem;
+    margin: 0;
+    background: var(--rr-bg);
+    color: var(--rr-ink);
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    line-height: 1.72;
+  }
+  body.reading-room[data-rr-theme="warm"] {
+    --rr-bg: #F3EAD8;
+    --rr-paper: #FAF3E3;
+    --rr-ink: #2B2118;
+    --rr-muted: #6C5846;
+    --rr-border: #4A3828;
+    --rr-soft: #ECE0C9;
+  }
+  body.reading-room[data-rr-theme="night"] {
+    --rr-bg: #141614;
+    --rr-paper: #1B1E1B;
+    --rr-ink: #EFECE2;
+    --rr-muted: #A9B5A9;
+    --rr-border: #4B5B4E;
+    --rr-accent: #52B788;
+    --rr-soft: #232824;
+  }
+  body.reading-room a { color: var(--rr-accent); }
+  .rr-topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--rr-paper);
+    border-bottom: 2.5px solid var(--rr-border);
+    padding: 0.55rem 1.1rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+    font-family: var(--font-mono); font-size: 0.74rem;
+  }
+  .rr-top-left, .rr-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .rr-btn {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+    padding: 0.24rem 0.52rem; border: 2px solid var(--rr-border);
+    background: var(--rr-paper); color: var(--rr-ink); text-decoration: none; cursor: pointer;
+  }
+  .rr-btn:hover, .rr-btn.active { background: var(--rr-accent); color: #FFFFFF; }
+  .rr-layout {
+    max-width: 1120px; margin: 1.5rem auto 3rem; padding: 0 1.25rem;
+    display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2rem; align-items: start;
+  }
+  .rr-sidebar {
+    position: sticky; top: 4.1rem;
+    background: var(--rr-paper); border: 2.5px solid var(--rr-border);
+    box-shadow: 4px 4px 0 var(--rr-border); padding: 0.9rem;
+    font-family: var(--font-mono); font-size: 0.72rem;
+  }
+  .rr-emblem { display: block; margin: 0 auto 0.65rem; background: var(--rr-soft); border: 1.5px solid var(--rr-border); padding: 0.35rem; }
+  .rr-meta-line { margin: 0.3rem 0; line-height: 1.45; word-break: break-word; }
+  .rr-toc { margin-top: 0.85rem; padding-top: 0.7rem; border-top: 2px dashed var(--rr-muted); }
+  .rr-toc-title { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+  .rr-toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.28rem; }
+  .rr-toc li.lvl-3 { padding-left: 0.75rem; font-size: 0.68rem; }
+  .rr-toc li.lvl-4 { padding-left: 1.3rem; font-size: 0.65rem; }
+  .rr-toc a { color: var(--rr-ink); text-decoration: none; }
+  .rr-toc a:hover { color: var(--rr-accent); text-decoration: underline; }
+  .rr-main {
+    background: var(--rr-paper); border: 2.5px solid var(--rr-border);
+    box-shadow: 6px 6px 0 var(--rr-border); padding: 2.2rem clamp(1.3rem, 4vw, 3.2rem);
+    min-width: 0;
+  }
+  .rr-article { max-width: 66ch; margin: 0 auto; font-size: var(--rr-font-size); }
+  .rr-kicker {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--rr-accent); margin-bottom: 0.35rem;
+  }
+  .rr-article h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); line-height: 1.2; margin: 0 0 0.6rem; }
+  .rr-lead { font-style: italic; color: var(--rr-muted); font-size: 1.06em; margin: 0 0 1.2rem; }
+  .rr-byline {
+    font-family: var(--font-mono); font-size: 0.76rem; color: var(--rr-muted);
+    padding: 0.65rem 0; border-top: 2px solid var(--rr-border); border-bottom: 1.5px dashed var(--rr-muted);
+    margin-bottom: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem;
+  }
+  .rr-article h2 { font-size: 1.42em; margin: 2.1rem 0 0.7rem; padding-bottom: 0.25rem; border-bottom: 1.5px solid var(--rr-soft); }
+  .rr-article h3 { font-size: 1.18em; margin: 1.6rem 0 0.5rem; }
+  .rr-anchor { opacity: 0.35; text-decoration: none; font-family: var(--font-mono); font-size: 0.8em; margin-left: 0.25rem; }
+  .rr-article h2:hover .rr-anchor, .rr-article h3:hover .rr-anchor { opacity: 1; }
+  .rr-article blockquote {
+    margin: 1.25rem 0; padding: 0.65rem 1rem; border-left: 4px solid var(--rr-accent);
+    background: var(--rr-soft); font-style: italic;
+  }
+  .rr-figure { margin: 1.5rem 0; text-align: center; }
+  .rr-figure img { max-width: 100%; height: auto; border: 2px solid var(--rr-border); background: #FFFFFF; }
+  .rr-figure figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--rr-muted); margin-top: 0.4rem; }
+  .rr-table-wrap { overflow-x: auto; margin: 1.4rem 0; }
+  .rr-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+  .rr-table th, .rr-table td { border: 1.5px solid var(--rr-border); padding: 0.45rem 0.65rem; text-align: left; }
+  .rr-table th { background: var(--rr-soft); font-family: var(--font-mono); font-size: 0.78em; }
+  .rr-code { background: var(--rr-soft); border: 1.5px solid var(--rr-border); padding: 0.85rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82em; }
+  .rr-math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-style: italic; background: var(--rr-soft); padding: 0.05rem 0.25rem; }
+  .rr-math-block { margin: 1.2rem 0; padding: 0.8rem 1rem; background: var(--rr-soft); border-left: 3px solid var(--rr-border); font-family: "Cambria Math", Georgia, serif; font-style: italic; overflow-x: auto; }
+  .rr-footnotes { margin-top: 2.2rem; padding-top: 1rem; border-top: 2px dashed var(--rr-muted); font-size: 0.86em; }
+  .rr-fnref a, .rr-fnback { text-decoration: none; font-family: var(--font-mono); font-weight: 700; }
+  .rr-desk {
+    max-width: 66ch; margin: 2.5rem auto 0; padding-top: 1.8rem;
+    border-top: 3px solid var(--rr-border);
+  }
+  .rr-desk-card {
+    background: var(--rr-soft); border: 2px solid var(--rr-border);
+    padding: 1rem 1.15rem; margin-bottom: 1.1rem; font-size: 0.9rem;
+  }
+  .rr-desk-card h3 { font-family: var(--font-mono); font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.55rem; }
+  @media (max-width: 860px) {
+    .rr-layout { grid-template-columns: 1fr; gap: 1.2rem; }
+    .rr-sidebar { position: static; }
+  }
+</style>"""
+
         og_head = (
-            f'<meta property="og:type" content="article"/>\n'
+            f'<link rel="alternate" type="text/markdown" href="raw.md" title="Raw Markdown for AI Readers"/>\n'
+            f'  <link rel="describedby" type="application/ld+json" href="work.jsonld" title="Schema.org JSON-LD"/>\n'
+            f'  <meta property="og:type" content="article"/>\n'
             f'  <meta property="og:title" content="{html.escape(work["name"])} — Cactus Press"/>\n'
             f'  <meta property="og:description" content="{html.escape(work.get("description", ""))}"/>\n'
             f'  <meta property="og:url" content="{html.escape(canonical_work_url)}"/>\n'
             f'  <meta property="og:image" content="{html.escape(share_img_url)}"/>\n'
-            f'  <meta name="twitter:card" content="summary_large_image"/>'
+            f'  <meta name="twitter:card" content="summary_large_image"/>\n'
+            + rr_css
         )
 
         share_kit_html = (
@@ -3659,78 +3913,135 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 + "".join(report_cards)
             )
 
+        toc_entries = extract_toc(md_raw)
+        toc_html = (
+            '<div class="rr-toc"><div class="rr-toc-title">Contents</div><ul>'
+            + "".join(
+                f'<li class="lvl-{lvl}"><a href="#{html.escape(anc)}">{html.escape(ttl)}</a></li>'
+                for lvl, anc, ttl in toc_entries
+            )
+            + "</ul></div>"
+            if toc_entries
+            else ""
+        )
+        rr_js = r"""<script>
+        (() => {
+          const backLink = document.getElementById('rr-back-fair');
+          const params = new URLSearchParams(window.location.search);
+          const stall = params.get('stall');
+          if (backLink && stall) {
+            backLink.href = '../../../index.html#' + encodeURIComponent(stall);
+          }
+          const applyTheme = (t) => {
+            document.body.setAttribute('data-rr-theme', t);
+            document.querySelectorAll('[data-set-rr-theme]').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-set-rr-theme') === t);
+            });
+            try { localStorage.setItem('cactus_reader_theme', t); } catch (_e) {}
+          };
+          let savedTheme = 'paper';
+          try { savedTheme = localStorage.getItem('cactus_reader_theme') || 'paper'; } catch (_e) {}
+          applyTheme(savedTheme);
+          document.querySelectorAll('[data-set-rr-theme]').forEach(b => {
+            b.addEventListener('click', () => applyTheme(b.getAttribute('data-set-rr-theme')));
+          });
+          let fs = 1.08;
+          const setFs = (v) => {
+            fs = Math.max(0.88, Math.min(1.42, v));
+            document.body.style.setProperty('--rr-font-size', fs.toFixed(2) + 'rem');
+          };
+          document.getElementById('rr-font-dec')?.addEventListener('click', () => setFs(fs - 0.08));
+          document.getElementById('rr-font-inc')?.addEventListener('click', () => setFs(fs + 0.08));
+          const basketBtn = document.getElementById('book-add-basket');
+          if (basketBtn) {
+            basketBtn.addEventListener('click', () => {
+              const key = 'cactus_reading_basket_v1';
+              let list = [];
+              try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_e) { list = []; }
+              const item = {
+                oai: basketBtn.dataset.oai,
+                title: basketBtn.dataset.title,
+                url: basketBtn.dataset.url,
+                epub: basketBtn.dataset.epub,
+              };
+              if (!list.some(x => x.oai === item.oai)) {
+                list.push(item);
+                try { localStorage.setItem(key, JSON.stringify(list)); } catch (_e) {}
+              }
+              basketBtn.textContent = '✓ In Basket';
+            });
+          }
+        })();
+        </script>"""
+
         work_body = f"""
-        <div class="botanical-book-shell">
-          <div class="book-topbar">
+        <header class="rr-topbar">
+          <div class="rr-top-left">
+            <a id="rr-back-fair" class="rr-btn" href="../../../index.html">&larr; Back to Cactus Fair</a>
             <span><code>{html.escape(work['@id'])}</code></span>
-            <a id="close-book-link" class="close-book-btn" href="../../../index.html" aria-label="Close book" title="Close">✕</a>
           </div>
+          <div class="rr-top-right">
+            <button type="button" class="rr-btn" data-set-rr-theme="paper">Paper</button>
+            <button type="button" class="rr-btn" data-set-rr-theme="warm">Warm</button>
+            <button type="button" class="rr-btn" data-set-rr-theme="night">Night</button>
+            <button type="button" id="rr-font-dec" class="rr-btn" title="Smaller text">A-</button>
+            <button type="button" id="rr-font-inc" class="rr-btn" title="Larger text">A+</button>
+            {''.join(book_actions)}
+          </div>
+        </header>
 
-          <div class="book-spread">
-            <section class="book-slot left-slot">
-              <div id="slot-left-body" class="book-slot-body"></div>
-              <div id="slot-left-num" class="book-page-num"></div>
+        <div class="rr-layout">
+          <aside class="rr-sidebar" aria-label="Specimen Metadata and Contents">
+            <svg class="rr-emblem" viewBox="0 0 500 440" width="160" height="142" aria-hidden="true">{sketch_grp}</svg>
+            <div class="rr-meta-line"><strong>Species:</strong> {html.escape(species_name)}</div>
+            <div class="rr-meta-line"><strong>Edginess:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
+            <div class="rr-meta-line"><strong>Stall:</strong> {col_links}</div>
+            <div class="rr-meta-line"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
+            <div class="rr-meta-line"><strong>AI Readers:</strong> <a href="raw.md">raw.md</a> · <a href="work.jsonld">JSON-LD</a></div>
+            {toc_html}
+          </aside>
+
+          <main class="rr-main">
+            <article class="rr-article">
+              <div class="rr-kicker">Cactus Press · Reading Room · {html.escape(work.get('@type', 'Article'))}</div>
+              {dom_banner_html}
+              <h1>{html.escape(work['name'])}</h1>
+              <p class="rr-lead">{html.escape(work.get('description', ''))}</p>
+              <div class="rr-byline">
+                <span><strong>Author:</strong> {author_disp_html}</span>
+                <span><strong>Published:</strong> {html.escape(work.get('datePublished', ''))}</span>
+                <span><strong>OAI:</strong> <code>{html.escape(work['@id'])}</code></span>
+              </div>
+              {md_to_html(md_raw)}
+            </article>
+
+            <section class="rr-desk" aria-label="Specimen Reports, Encounters and Reader Dispatches">
+              {f'<div class="rr-desk-card">{encounter_block_html}</div>' if encounter_block_html else ''}
+              {f'<div class="rr-desk-card">{handling_blocks_html}</div>' if handling_blocks_html else ''}
+              <div class="rr-desk-card">
+                <h3>Encounters in the Wild</h3>
+                {''.join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>'}
+                <div style="margin-top:0.6rem;">{accident_btn}</div>
+              </div>
+              <div class="rr-desk-card">
+                <h3>File a Bleeding Report (Email to Stall)</h3>
+                <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">Tap a spine to send a prefilled <code>[BLEED]</code> addendum to the stall curator.</p>
+                <div class="bleed-bar">{bleed_buttons}</div>
+                {f'<div style="margin-top:0.85rem;">{bleeding_reports_html}</div>' if bleeding_reports_html else ''}
+              </div>
+              <div class="rr-desk-card">
+                <h3>Spreading Cactus Cluster &amp; Cultivars</h3>
+                {render_spread_cluster(work, tokens)}
+                <div style="margin-top:0.65rem;display:flex;flex-wrap:wrap;gap:0.45rem;">{spread_btn}</div>
+              </div>
+              {f'<div class="rr-desk-card">{vig_html}</div>' if vig_html else ''}
+              <div style="text-align:center;margin-top:1.4rem;font-family:var(--font-mono);font-size:0.76rem;">
+                <a class="rr-btn" href="../../../index.html">&larr; Return to the Cactus Press Exhibition Fair</a>
+              </div>
             </section>
-            <section class="book-slot right-slot">
-              <div id="slot-right-body" class="book-slot-body"></div>
-              <div id="slot-right-num" class="book-page-num"></div>
-            </section>
-          </div>
-
-          <div class="book-pager">
-            <button type="button" id="book-prev" class="paper-btn" aria-label="Previous page">&larr;</button>
-            <span id="book-page-status">1</span>
-            <button type="button" id="book-next" class="paper-btn" aria-label="Next page">&rarr;</button>
-          </div>
+          </main>
         </div>
-
-        <!-- Hidden Semantic Content Sources (Readable by AI/Crawlers & Auto-Paginated for Humans) -->
-        <div id="src-plate" class="book-source-hidden">
-          <div class="plate-frame">
-            <svg class="plate-sketch" viewBox="0 0 500 440" width="190" height="168" aria-hidden="true">{sketch_grp}</svg>
-          </div>
-          <table class="botanical-props">
-            <tr><td>OAI Root</td><td><code>{html.escape(work['@id'])}</code></td></tr>
-            <tr><td>Author</td><td>{author_disp_html}</td></tr>
-            {encounter_row_html}
-            <tr><td>Species</td><td>{html.escape(species_name)}</td></tr>
-            <tr><td>Edginess</td><td>{html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</td></tr>
-            <tr><td>Readers</td><td>👤 {humans} Humans · 🤖 {ais} AIs</td></tr>
-            <tr><td>Stalls</td><td>{col_links}</td></tr>
-          </table>
-          <div class="book-actions">{''.join(book_actions)}</div>
-        </div>
-
-        <article id="src-manuscript" class="book-source-hidden">
-          {dom_banner_html}
-          <h1 style="margin:0 0 0.4rem;font-size:1.45rem;">{html.escape(work['name'])}</h1>
-          <p style="font-style:italic;color:var(--sage);font-size:0.9rem;margin-top:0;">{html.escape(work['description'])}</p>
-          <hr class="book-section-rule"/>
-          {md_to_html(md_raw)}
-        </article>
-
-        <section id="src-backmatter" class="book-source-hidden">
-          {encounter_block_html}
-          {handling_blocks_html}
-          {''.join(wild_obs_blocks)}
-          <div class="back-section" style="margin-bottom:0.8rem;">
-            {accident_btn}
-          </div>
-          {bleeding_reports_html}
-          <div class="back-section" style="margin-bottom:0.9rem;">
-            <h3 style="margin-top:0;">File a Bleeding Report</h3>
-            <p class="mono" style="font-size:0.72rem;margin:0.2rem 0 0.5rem;">Tap a spine to email a short <code>[BLEED]</code> addendum.</p>
-            <div class="bleed-bar">{bleed_buttons}</div>
-          </div>
-          <div class="back-section" style="margin-bottom:0.9rem;">
-            <h3 style="margin:0 0 0.4rem;">Spreading Cactus Cluster</h3>
-            {render_spread_cluster(work, tokens)}
-            {spread_btn}
-          </div>
-          {share_kit_html}
-          {f'<div class="back-section">{vig_html}</div>' if vig_html else ''}
-        </section>
-        {book_js}
+        {rr_js}
         """
         (w_dir / "index.html").write_text(
             page_shell(
@@ -3739,7 +4050,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 root_rel="../../../",
                 jsonld=work,
                 show_header=False,
-                body_class="book-page",
+                body_class="reading-room",
                 extra_head=og_head,
             ),
             encoding="utf-8",

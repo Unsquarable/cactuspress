@@ -40,9 +40,12 @@ def strip_frontmatter(md_text: str) -> str:
 
 def inline_md(text: str) -> str:
     escaped = html.escape(text)
+    escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1" style="max-width:100%;height:auto;"/>', escaped)
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    escaped = re.sub(r"\$([^$\n]+?)\$", r"<em>\1</em>", escaped)
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
+    escaped = re.sub(r"\[\^([a-zA-Z0-9_-]+)\]", r'<sup><a href="#fn-\1" id="fnref-\1">\1</a></sup>', escaped)
     escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
     return escaped
 
@@ -51,20 +54,60 @@ def markdown_to_xhtml(md_text: str) -> str:
     body = strip_frontmatter(md_text)
     out: list[str] = []
     para: list[str] = []
+    list_tag = ""
+    table_lines: list[str] = []
+    footnotes: list[tuple[str, str]] = []
 
     def flush_para() -> None:
         if para:
             out.append(f"<p>{inline_md(' '.join(para))}</p>")
             para.clear()
 
+    def close_list() -> None:
+        nonlocal list_tag
+        if list_tag:
+            out.append(f"</{list_tag}>")
+            list_tag = ""
+
+    def flush_table() -> None:
+        if not table_lines:
+            return
+        rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in table_lines]
+        table_lines.clear()
+        if len(rows) < 2:
+            return
+        ths = "".join(f"<th>{inline_md(c)}</th>" for c in rows[0])
+        brows = rows[2:] if all(re.match(r"^:?-{2,}:?$", c.replace(" ", "")) for c in rows[1]) else rows[1:]
+        trs = "".join("<tr>" + "".join(f"<td>{inline_md(c)}</td>" for c in r) + "</tr>" for r in brows)
+        out.append(f'<table border="1" cellspacing="0" cellpadding="4"><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table>')
+
     for raw_line in body.splitlines():
         line = raw_line.strip()
         if not line:
-            flush_para()
+            flush_para(); close_list(); flush_table()
             continue
-        m_heading = re.match(r"^(#{1,4})\s+(.+?)(?:\s+\{#([a-z0-9-]+)\})?$", line)
+        m_fn = re.match(r"^\[\^([a-zA-Z0-9_-]+)\]:\s*(.+)$", line)
+        if m_fn:
+            flush_para(); close_list(); flush_table()
+            footnotes.append((m_fn.group(1), m_fn.group(2)))
+            continue
+        if line.startswith("|") and line.endswith("|") and line.count("|") >= 2:
+            flush_para(); close_list()
+            table_lines.append(line)
+            continue
+        if table_lines:
+            flush_table()
+        m_fig = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", line)
+        if m_fig:
+            flush_para(); close_list()
+            alt = html.escape(m_fig.group(1))
+            src = html.escape(m_fig.group(2))
+            cap = f"<figcaption>{alt}</figcaption>" if alt else ""
+            out.append(f'<figure><img src="{src}" alt="{alt}" style="max-width:100%;height:auto;"/>{cap}</figure>')
+            continue
+        m_heading = re.match(r"^(#{1,6})\s+(.+?)(?:\s+\{#([a-z0-9-]+)\})?$", line)
         if m_heading:
-            flush_para()
+            flush_para(); close_list()
             level = len(m_heading.group(1))
             title = inline_md(m_heading.group(2))
             anchor = m_heading.group(3)
@@ -72,12 +115,26 @@ def markdown_to_xhtml(md_text: str) -> str:
             out.append(f"<h{level}{id_attr}>{title}</h{level}>")
             continue
         if line.startswith("> "):
-            flush_para()
+            flush_para(); close_list()
             out.append(f"<blockquote><p>{inline_md(line[2:])}</p></blockquote>")
+            continue
+        m_ol = re.match(r"^\d+\.\s+(.+)$", line)
+        m_ul = re.match(r"^[-*]\s+(.+)$", line)
+        if m_ol or m_ul:
+            flush_para()
+            want = "ol" if m_ol else "ul"
+            if list_tag != want:
+                close_list()
+                out.append(f"<{want}>")
+                list_tag = want
+            out.append(f"<li>{inline_md(m_ol.group(1) if m_ol else m_ul.group(1))}</li>")
             continue
         para.append(line)
 
-    flush_para()
+    flush_para(); close_list(); flush_table()
+    if footnotes:
+        fn_li = "".join(f'<li id="fn-{html.escape(fid)}">{inline_md(ftxt)}</li>' for fid, ftxt in footnotes)
+        out.append(f"<hr/><h3>Notes &amp; References</h3><ol>{fn_li}</ol>")
     return "\n    ".join(out)
 
 
