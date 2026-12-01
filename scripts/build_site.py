@@ -3922,13 +3922,25 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     position: fixed; top: 0; left: 0; right: 0; z-index: 60;
     background: var(--rr-paper);
     border-bottom: 2px solid var(--rr-border);
-    padding: 0.36rem 1rem;
+    padding: 0.3rem 1rem;
     min-height: 42px;
     box-sizing: border-box;
-    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem;
     font-family: var(--font-mono); font-size: 0.7rem;
   }
-  .rr-top-left, .rr-read-controls { display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; }
+  .rr-top-left { display: flex; align-items: center; gap: 0.32rem; justify-self: start; }
+  .rr-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem; justify-self: center;
+    text-decoration: none; color: var(--rr-ink); font-family: var(--font-mono);
+    font-weight: 800; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .rr-brand-cactus {
+    display: block; flex-shrink: 0;
+    background: var(--rr-soft); border: 1.5px solid var(--rr-border); border-radius: 3px; padding: 1px;
+  }
+  .rr-top-right { display: flex; align-items: center; justify-self: end; position: relative; }
+  .rr-read-controls { display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; }
   .rr-btn {
     display: inline-flex; align-items: center; gap: 0.22rem;
     font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
@@ -4348,14 +4360,20 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
           <div class="rr-top-left">
             <a id="rr-back-fair" class="rr-btn" href="../../../index.html">&larr; Cactus Fair</a>
           </div>
-          <button type="button" id="rr-mob-menu" class="rr-btn rr-mobile-menu-btn" aria-label="Reading options">Aa &#9662;</button>
-          <div id="rr-read-controls" class="rr-read-controls">
-            <button type="button" class="rr-btn" data-set-rr-theme="paper">Paper</button>
-            <button type="button" class="rr-btn" data-set-rr-theme="warm">Warm</button>
-            <button type="button" class="rr-btn" data-set-rr-theme="night">Night</button>
-            <button type="button" id="rr-font-dec" class="rr-btn" title="Smaller text">A-</button>
-            <button type="button" id="rr-font-inc" class="rr-btn" title="Larger text">A+</button>
-            <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
+          <a class="rr-brand" href="../../../index.html" title="Cactus Press — {html.escape(work['name'])}">
+            <svg class="rr-brand-cactus" viewBox="0 0 500 440" width="30" height="26" aria-hidden="true">{sketch_grp}</svg>
+            <span class="rr-brand-text">CACTUS PRESS</span>
+          </a>
+          <div class="rr-top-right">
+            <button type="button" id="rr-mob-menu" class="rr-btn rr-mobile-menu-btn" aria-label="Reading options">Aa &#9662;</button>
+            <div id="rr-read-controls" class="rr-read-controls">
+              <button type="button" class="rr-btn" data-set-rr-theme="paper">Paper</button>
+              <button type="button" class="rr-btn" data-set-rr-theme="warm">Warm</button>
+              <button type="button" class="rr-btn" data-set-rr-theme="night">Night</button>
+              <button type="button" id="rr-font-dec" class="rr-btn" title="Smaller text">A-</button>
+              <button type="button" id="rr-font-inc" class="rr-btn" title="Larger text">A+</button>
+              <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
+            </div>
           </div>
         </header>
 
