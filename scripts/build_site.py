@@ -7466,16 +7466,16 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     </div>
   </footer>"""
 
-    # Build production random portal intros from demos/intros/ -> dist/site/intros/intro-{1,2,3}.html
+    # Build production portal intro (Proposal 3: 3-Beat Visual Diorama & Vintage Ticket) -> dist/site/intros/intro-3.html
     intros_src = ROOT / "demos" / "intros"
     intros_out = SITE_DIR / "intros"
     intro_files_built: list[str] = []
     intro_sources = [
-        ("intro-1-fairground-arch.html", "intro-1.html"),
-        ("intro-2-path-walkthrough.html", "intro-2.html"),
         ("intro-3-botanical-folder.html", "intro-3.html"),
     ]
     if intros_src.is_dir():
+        if intros_out.exists():
+            shutil.rmtree(intros_out)
         intros_out.mkdir(parents=True, exist_ok=True)
         prod_hook = """<script>
         (() => {
