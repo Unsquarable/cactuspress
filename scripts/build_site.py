@@ -4296,21 +4296,20 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         }
         citations_json = json.dumps(citations_map).replace("</", "<\\/")
 
-        # Collect selectable illustrations for the Share modal (Vignettes, Botanical Share Card, Cover, Figures)
+        # Collect selectable illustrations for the Share modal (ONLY Cover + this work's declared Vignettes)
         share_illustrations: list[dict] = []
         vigs_meta = work.get("cactus:vignettes") or []
-        v_dir_out = w_dir / "vignettes"
-        if v_dir_out.is_dir():
-            for idx_v, svg_f in enumerate(sorted(v_dir_out.glob("*.svg")), start=1):
-                share_illustrations.append({"label": f"Vignette {idx_v}", "src": f"vignettes/{svg_f.name}"})
-        share_illustrations.append({"label": "Botanical Card", "src": "share-card.svg"})
+        valid_vig_ids = {str(v.get("id", "")).strip() for v in vigs_meta if isinstance(v, dict) and v.get("id")}
         if (w_dir / "cover-web.svg").exists():
             share_illustrations.append({"label": "Book Cover", "src": "cover-web.svg"})
-        assets_out = w_dir / "assets"
-        if assets_out.is_dir():
-            for img_f in sorted(assets_out.iterdir()):
-                if img_f.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".webp") and not img_f.name.startswith("."):
-                    share_illustrations.append({"label": img_f.stem[:18], "src": f"assets/{img_f.name}"})
+        v_dir_out = w_dir / "vignettes"
+        if v_dir_out.is_dir():
+            for svg_f in sorted(v_dir_out.glob("*.svg")):
+                if valid_vig_ids and svg_f.stem not in valid_vig_ids:
+                    svg_f.unlink(missing_ok=True)
+                    continue
+                share_illustrations.append({"label": f"Vignette · {svg_f.stem}", "src": f"vignettes/{svg_f.name}"})
+        default_share_src = share_illustrations[0]["src"] if share_illustrations else "cover-web.svg"
         share_illustrations_json = json.dumps(share_illustrations).replace("</", "<\\/")
         v0_post = (vigs_meta[0].get("postText") if vigs_meta and isinstance(vigs_meta[0], dict) else "") or work.get("description", "")
         default_micropost = (
@@ -4526,14 +4525,14 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
           <div style="font-size:0.7rem;color:var(--rr-muted);margin-bottom:0.3rem;">1. Choose an illustration to accompany your post:</div>
           <div id="rr-share-thumbs" class="rr-share-thumbs"></div>
           <div class="rr-share-preview">
-            <img id="rr-share-preview-img" src="share-card.svg" alt="Selected illustration"/>
+            <img id="rr-share-preview-img" src="{default_share_src}" alt="Selected illustration"/>
             <div style="flex:1;min-width:200px;">
               <div style="font-size:0.7rem;color:var(--rr-muted);margin-bottom:0.25rem;">2. Edit or copy your social micropost (with Title, OAI &amp; links):</div>
               <textarea id="rr-share-text" class="rr-share-textarea"></textarea>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.4rem;flex-wrap:wrap;gap:0.4rem;">
                 <span id="rr-share-charcount" style="font-size:0.66rem;color:var(--rr-muted);">0 chars</span>
                 <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-                  <a id="rr-share-dl-img" class="rr-btn" href="share-card.svg" download>&#8595; Save Illustration</a>
+                  <a id="rr-share-dl-img" class="rr-btn" href="{default_share_src}" download>&#8595; Save Illustration</a>
                   <button type="button" id="rr-share-copy" class="rr-btn active">Copy Micropost</button>
                 </div>
               </div>
