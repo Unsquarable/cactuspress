@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Proposal 2 — Grid Trail Walkthrough · Cactus Press</title>
+  <title>Proposal 2 — Grid Trail Walkthrough (Landscape &amp; Portrait) · Cactus Press</title>
   <style>
     :root {
       --ink: #161614; --paper: #FAF6EC; --accent: #2D5A3D; --crimson: #C81D25; --gold: #FFF3B0;
@@ -33,6 +33,7 @@
       overflow: hidden; touch-action: none; user-select: none;
     }
     .map-svg { width: 100%; height: 100%; display: block; }
+    #map-svg-port { display: none; }
     .wp { cursor: pointer; }
     .wp .wp-ring { transition: fill 0.16s ease, stroke 0.16s ease; }
     .wp:hover .wp-ring { fill: #FFF3B0; }
@@ -56,9 +57,12 @@
       background: var(--paper); border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
       padding: 1.5rem 1.8rem; max-width: 430px; text-align: center;
     }
-    @media (max-width: 720px) {
-      .game-shell { padding: 3rem 0.5rem 0.65rem; gap: 0.45rem; }
-      .map-board { max-height: none; min-height: 250px; }
+
+    @media (orientation: portrait) {
+      #map-svg-land { display: none; }
+      #map-svg-port { display: block; }
+      .game-shell { padding: 3rem 0.55rem 0.65rem; gap: 0.45rem; }
+      .map-board { max-height: none; min-height: 0; }
       .caption-bar { padding: 0.55rem 0.7rem; gap: 0.5rem; }
       .cap-text { font-size: 0.82rem; }
       .caption-bar .pill-btn { flex: 1 1 auto; text-align: center; padding: 0.48rem 0.65rem; }
@@ -73,41 +77,36 @@
 
   <div class="game-shell">
     <div id="map-board" class="map-board">
-      <svg id="map-svg" class="map-svg" viewBox="0 0 920 460" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-        <!-- Subtle background grid texture -->
+      <!-- LANDSCAPE SVG MAP (Left -> Right Grid Trail) -->
+      <svg id="map-svg-land" class="map-svg" viewBox="0 0 920 460" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern id="bg-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <pattern id="bg-grid-l" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#DFD1B0" stroke-width="1"/>
           </pattern>
         </defs>
-        <rect width="920" height="460" fill="url(#bg-grid)"/>
-
-        <!-- Orthogonal Grid-Based Road with Smooth Rounded 90-deg Corners -->
-        <path id="trail-path"
+        <rect width="920" height="460" fill="url(#bg-grid-l)"/>
+        <path class="trail-path"
               d="M 80 370 L 220 370 Q 250 370 250 340 L 250 150 Q 250 120 280 120 L 490 120 Q 520 120 520 150 L 520 310 Q 520 340 550 340 L 760 340 Q 790 340 790 310 L 790 125"
               fill="none" stroke="#C69363" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
         <path d="M 80 370 L 220 370 Q 250 370 250 340 L 250 150 Q 250 120 280 120 L 490 120 Q 520 120 520 150 L 520 310 Q 520 340 550 340 L 760 340 Q 790 340 790 310 L 790 125"
               fill="none" stroke="#161614" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
 
-        <!-- START POINT (Just says "Click to move") -->
-        <g id="wp-0" class="wp active" data-idx="0" transform="translate(80,370)">
+        <!-- Start -->
+        <g class="wp active" data-idx="0" transform="translate(80,370)">
           <circle class="wp-ring" r="20" fill="#FFF3B0" stroke="#161614" stroke-width="3.5"/>
           <rect x="-48" y="26" width="96" height="22" rx="4" fill="#FAF6EC" stroke="#161614" stroke-width="2"/>
           <text y="41" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#161614">CLICK TO MOVE</text>
         </g>
 
-        <!-- LANDMARK 1: MINI STALL MAP CLUSTER AROUND THE JUNCTION (no icons!) -->
-        <g id="wp-1" class="wp" data-idx="1" transform="translate(250,145)">
-          <!-- Mini Stall Map drawn directly around the junction -->
+        <!-- Landmark 1: Mini Stall Map Cluster -->
+        <g class="wp" data-idx="1" transform="translate(250,145)">
           <g transform="translate(-155,-118)">
             <rect x="0" y="0" width="84" height="44" rx="3" fill="#FFF3B0" stroke="#161614" stroke-width="2.5"/>
             <rect x="0" y="0" width="84" height="12" fill="#C81D25" stroke="#161614" stroke-width="2"/>
             <text x="42" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="#161614">STALL A</text>
-
             <rect x="108" y="0" width="84" height="44" rx="3" fill="#D8F3DC" stroke="#161614" stroke-width="2.5"/>
             <rect x="108" y="0" width="84" height="12" fill="#2D5A3D" stroke="#161614" stroke-width="2"/>
             <text x="150" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="#161614">STALL B</text>
-
             <rect x="0" y="62" width="72" height="38" rx="3" fill="#FAF6EC" stroke="#161614" stroke-width="2.5"/>
             <rect x="0" y="62" width="72" height="10" fill="#A47148" stroke="#161614" stroke-width="2"/>
             <text x="36" y="89" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="800" fill="#161614">STALL C</text>
@@ -117,36 +116,28 @@
           <text x="-40" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="900" fill="#2D5A3D">CURATED STALLS</text>
         </g>
 
-        <!-- LANDMARK 2: BIG CACTUS + POLAROID OF INCIDENT REPORT + ROBOT BUYING CACTUS -->
-        <g id="wp-2" class="wp" data-idx="2" transform="translate(520,210)">
-          <!-- Big Thorny Illustrated Cactus + REJECTED tag -->
+        <!-- Landmark 2: Big Thorny Cactus + REJECTED + Polaroid + Robot -->
+        <g class="wp" data-idx="2" transform="translate(520,210)">
           <g transform="translate(-145,-65)">
             <path d="M 30 96 L 78 96 L 72 122 L 36 122 Z" fill="#C85A32" stroke="#161614" stroke-width="3"/>
             <rect x="42" y="24" width="24" height="72" rx="12" fill="#2D6A4F" stroke="#161614" stroke-width="3.5"/>
             <path d="M 42 62 Q 20 62 20 42 Q 20 32 28 32 Q 35 32 35 42 L 35 50 L 42 50" fill="#40916C" stroke="#161614" stroke-width="3"/>
             <path d="M 66 56 Q 88 56 88 36 Q 88 26 80 26 Q 73 26 73 36 L 73 45 L 66 45" fill="#40916C" stroke="#161614" stroke-width="3"/>
-            <!-- Sharp spines/thorns all around trunk & arms -->
             <g stroke="#161614" stroke-width="2.2" stroke-linecap="round">
               <line x1="42" y1="34" x2="34" y2="30"/><line x1="66" y1="34" x2="74" y2="30"/>
               <line x1="42" y1="74" x2="33" y2="75"/><line x1="66" y1="72" x2="75" y2="73"/>
-              <line x1="42" y1="86" x2="34" y2="89"/><line x1="66" y1="86" x2="74" y2="89"/>
-              <line x1="20" y1="38" x2="12" y2="35"/><line x1="20" y1="50" x2="12" y2="52"/>
-              <line x1="88" y1="32" x2="96" y2="29"/><line x1="88" y1="44" x2="96" y2="46"/>
+              <line x1="20" y1="38" x2="12" y2="35"/><line x1="88" y1="32" x2="96" y2="29"/>
               <line x1="50" y1="48" x2="46" y2="44"/><line x1="58" y1="64" x2="62" y2="60"/>
-              <line x1="51" y1="80" x2="47" y2="76"/>
             </g>
             <circle cx="54" cy="20" r="7" fill="#FF9F1C" stroke="#161614" stroke-width="2.5"/>
-            <!-- REJECTED Tag -->
             <g transform="translate(8,8) rotate(-14)">
               <rect x="-26" y="-11" width="66" height="20" rx="3" fill="#FAF6EC" stroke="#C81D25" stroke-width="2.8"/>
               <text x="7" y="3" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="900" fill="#C81D25">REJECTED</text>
             </g>
           </g>
-          <!-- Tilted Polaroid of Incident Report -->
           <g transform="translate(42,-115) rotate(6)">
             <rect x="0" y="0" width="92" height="106" fill="#FFFFFF" stroke="#161614" stroke-width="3"/>
             <rect x="8" y="8" width="76" height="64" fill="#FFF3B0" stroke="#161614" stroke-width="2"/>
-            <!-- Mini ouch/incident stick sketch -->
             <circle cx="34" cy="28" r="8" fill="#FAF6EC" stroke="#161614" stroke-width="2"/>
             <line x1="34" y1="36" x2="34" y2="54" stroke="#161614" stroke-width="2.5"/>
             <line x1="34" y1="42" x2="54" y2="38" stroke="#161614" stroke-width="2.5"/>
@@ -155,7 +146,6 @@
             <text x="46" y="88" text-anchor="middle" font-family="ui-monospace, monospace" font-size="7.5" font-weight="800" fill="#161614">INCIDENT REPORT</text>
             <text x="46" y="99" text-anchor="middle" font-family="ui-monospace, monospace" font-size="6.8" fill="#C81D25">WILD SPECIMEN!</text>
           </g>
-          <!-- Cute Robot Buying/Carrying a Cactus -->
           <g transform="translate(52,18)">
             <rect x="14" y="14" width="38" height="28" rx="5" fill="#A9B5B8" stroke="#161614" stroke-width="2.8"/>
             <line x1="33" y1="14" x2="33" y2="4" stroke="#161614" stroke-width="2.5"/>
@@ -163,7 +153,6 @@
             <circle cx="25" cy="27" r="4" fill="#FFF3B0" stroke="#161614" stroke-width="2"/>
             <circle cx="41" cy="27" r="4" fill="#FFF3B0" stroke="#161614" stroke-width="2"/>
             <rect x="18" y="42" width="30" height="28" rx="3" fill="#89999E" stroke="#161614" stroke-width="2.8"/>
-            <!-- Robot holding mini potted cactus -->
             <line x1="48" y1="50" x2="66" y2="50" stroke="#161614" stroke-width="3"/>
             <rect x="64" y="44" width="16" height="12" fill="#C85A32" stroke="#161614" stroke-width="2"/>
             <circle cx="72" cy="37" r="7" fill="#2D6A4F" stroke="#161614" stroke-width="2"/>
@@ -173,20 +162,16 @@
           <text y="4" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="900" fill="#161614">2</text>
         </g>
 
-        <!-- LANDMARK 3: EXPLORERS WITH MAGNIFYING GLASSES SEARCHING FOR CACTI -->
-        <g id="wp-3" class="wp" data-idx="3" transform="translate(690,340)">
-          <!-- Explorer 1 left of junction -->
+        <!-- Landmark 3: Explorers with Magnifiers -->
+        <g class="wp" data-idx="3" transform="translate(690,340)">
           <g transform="translate(-85,22)">
             <circle cx="16" cy="14" r="9" fill="#FFF3B0" stroke="#161614" stroke-width="2.5"/>
             <ellipse cx="16" cy="6" rx="13" ry="4" fill="#A47148" stroke="#161614" stroke-width="2"/>
             <rect x="9" y="23" width="14" height="20" rx="3" fill="#2D5A3D" stroke="#161614" stroke-width="2.5"/>
-            <!-- Magnifying glass -->
             <line x1="23" y1="30" x2="38" y2="24" stroke="#161614" stroke-width="2.5"/>
             <circle cx="44" cy="21" r="9" fill="#E3F4FF" stroke="#161614" stroke-width="2.8"/>
-            <!-- Tiny wild cactus being inspected -->
             <circle cx="44" cy="22" r="4" fill="#2D6A4F"/>
           </g>
-          <!-- Explorer 2 above junction -->
           <g transform="translate(10,-72)">
             <circle cx="18" cy="14" r="9" fill="#FFF3B0" stroke="#161614" stroke-width="2.5"/>
             <ellipse cx="18" cy="6" rx="13" ry="4" fill="#A47148" stroke="#161614" stroke-width="2"/>
@@ -200,29 +185,156 @@
           <text x="58" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="900" fill="#C81D25">SUBMIT THORNY WORKS</text>
         </g>
 
-        <!-- FINAL GATE: ENTER -->
-        <g id="wp-4" class="wp gate" data-idx="4" transform="translate(790,100)">
+        <!-- Gate -->
+        <g class="wp gate" data-idx="4" transform="translate(790,100)">
           <rect x="-56" y="-32" width="112" height="62" rx="8" fill="#161614" stroke="#161614" stroke-width="3.5"/>
           <text y="-2" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="900" fill="#FFF3B0">ENTER</text>
           <text y="16" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FAF6EC">FAIR &rarr;</text>
         </g>
 
         <!-- Explorer Character -->
-        <g id="explorer" transform="translate(80,370)">
+        <g class="explorer" transform="translate(80,370)">
           <circle r="15" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
           <ellipse cx="0" cy="-11" rx="16" ry="5" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
           <rect x="-8" y="-19" width="16" height="9" rx="3" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
-          <circle cx="-4.5" cy="0" r="2" fill="#161614"/>
-          <circle cx="4.5" cy="0" r="2" fill="#161614"/>
+          <circle cx="-4.5" cy="0" r="2" fill="#161614"/><circle cx="4.5" cy="0" r="2" fill="#161614"/>
           <path d="M -4 5 Q 0 9 4 5" fill="none" stroke="#161614" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <!-- PORTRAIT SVG MAP (Top -> Bottom Grid Trail) -->
+      <svg id="map-svg-port" class="map-svg" viewBox="0 0 460 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="bg-grid-p" width="36" height="36" patternUnits="userSpaceOnUse">
+            <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#DFD1B0" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="460" height="760" fill="url(#bg-grid-p)"/>
+        <!-- Top-to-Bottom Orthogonal Grid Road with Smooth Rounded Corners -->
+        <path class="trail-path"
+              d="M 95 62 L 95 162 Q 95 190 123 190 L 322 190 Q 350 190 350 218 L 350 362 Q 350 390 322 390 L 138 390 Q 110 390 110 418 L 110 532 Q 110 560 138 560 L 210 560 Q 230 560 230 582 L 230 680"
+              fill="none" stroke="#C69363" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+        <path d="M 95 62 L 95 162 Q 95 190 123 190 L 322 190 Q 350 190 350 218 L 350 362 Q 350 390 322 390 L 138 390 Q 110 390 110 418 L 110 532 Q 110 560 138 560 L 210 560 Q 230 560 230 582 L 230 680"
+              fill="none" stroke="#161614" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+        <!-- Start (Top) -->
+        <g class="wp active" data-idx="0" transform="translate(95,62)">
+          <circle class="wp-ring" r="22" fill="#FFF3B0" stroke="#161614" stroke-width="3.5"/>
+          <rect x="30" y="-12" width="114" height="24" rx="4" fill="#FAF6EC" stroke="#161614" stroke-width="2"/>
+          <text x="87" y="4" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="900" fill="#161614">CLICK TO MOVE</text>
+        </g>
+
+        <!-- Stop 1: Mini Stall Cluster around top-right junction -->
+        <g class="wp" data-idx="1" transform="translate(300,190)">
+          <g transform="translate(-85,-106)">
+            <rect x="0" y="0" width="90" height="44" rx="3" fill="#FFF3B0" stroke="#161614" stroke-width="2.5"/>
+            <rect x="0" y="0" width="90" height="12" fill="#C81D25" stroke="#161614" stroke-width="2"/>
+            <text x="45" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="800" fill="#161614">STALL A</text>
+            <rect x="104" y="0" width="90" height="44" rx="3" fill="#D8F3DC" stroke="#161614" stroke-width="2.5"/>
+            <rect x="104" y="0" width="90" height="12" fill="#2D5A3D" stroke="#161614" stroke-width="2"/>
+            <text x="149" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="800" fill="#161614">STALL B</text>
+            <rect x="52" y="52" width="88" height="36" rx="3" fill="#FAF6EC" stroke="#161614" stroke-width="2.5"/>
+            <rect x="52" y="52" width="88" height="10" fill="#A47148" stroke="#161614" stroke-width="2"/>
+            <text x="96" y="79" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="#161614">STALL C</text>
+          </g>
+          <circle class="wp-ring" r="22" fill="#FAF6EC" stroke="#161614" stroke-width="3.5"/>
+          <text y="5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="900" fill="#161614">1</text>
+          <text x="-82" y="38" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="900" fill="#2D5A3D">CURATED STALLS</text>
+        </g>
+
+        <!-- Stop 2: Big Thorny Cactus + REJECTED + Polaroid + Robot -->
+        <g class="wp" data-idx="2" transform="translate(230,390)">
+          <!-- Thorny Cactus + REJECTED left of road -->
+          <g transform="translate(-205,-138)">
+            <path d="M 30 96 L 78 96 L 72 122 L 36 122 Z" fill="#C85A32" stroke="#161614" stroke-width="3"/>
+            <rect x="42" y="24" width="24" height="72" rx="12" fill="#2D6A4F" stroke="#161614" stroke-width="3.5"/>
+            <path d="M 42 62 Q 20 62 20 42 Q 20 32 28 32 Q 35 32 35 42 L 35 50 L 42 50" fill="#40916C" stroke="#161614" stroke-width="3"/>
+            <path d="M 66 56 Q 88 56 88 36 Q 88 26 80 26 Q 73 26 73 36 L 73 45 L 66 45" fill="#40916C" stroke="#161614" stroke-width="3"/>
+            <g stroke="#161614" stroke-width="2.2" stroke-linecap="round">
+              <line x1="42" y1="34" x2="34" y2="30"/><line x1="66" y1="34" x2="74" y2="30"/>
+              <line x1="42" y1="74" x2="33" y2="75"/><line x1="66" y1="72" x2="75" y2="73"/>
+              <line x1="20" y1="38" x2="12" y2="35"/><line x1="88" y1="32" x2="96" y2="29"/>
+            </g>
+            <circle cx="54" cy="20" r="7" fill="#FF9F1C" stroke="#161614" stroke-width="2.5"/>
+            <g transform="translate(22,8) rotate(-14)">
+              <rect x="-26" y="-11" width="66" height="20" rx="3" fill="#FAF6EC" stroke="#C81D25" stroke-width="2.8"/>
+              <text x="7" y="3" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="900" fill="#C81D25">REJECTED</text>
+            </g>
+          </g>
+          <!-- Polaroid center-above -->
+          <g transform="translate(-85,-140) rotate(5)">
+            <rect x="0" y="0" width="94" height="106" fill="#FFFFFF" stroke="#161614" stroke-width="3"/>
+            <rect x="8" y="8" width="78" height="64" fill="#FFF3B0" stroke="#161614" stroke-width="2"/>
+            <circle cx="34" cy="28" r="8" fill="#FAF6EC" stroke="#161614" stroke-width="2"/>
+            <line x1="34" y1="36" x2="34" y2="54" stroke="#161614" stroke-width="2.5"/>
+            <line x1="34" y1="42" x2="54" y2="38" stroke="#161614" stroke-width="2.5"/>
+            <text x="64" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="900" fill="#C81D25">OUCH!</text>
+            <rect x="52" y="44" width="12" height="22" rx="5" fill="#2D6A4F" stroke="#161614" stroke-width="2"/>
+            <text x="47" y="88" text-anchor="middle" font-family="ui-monospace, monospace" font-size="7.5" font-weight="800" fill="#161614">INCIDENT REPORT</text>
+            <text x="47" y="99" text-anchor="middle" font-family="ui-monospace, monospace" font-size="6.8" fill="#C81D25">WILD SPECIMEN!</text>
+          </g>
+          <!-- Robot buying cactus right -->
+          <g transform="translate(26,-116)">
+            <rect x="14" y="14" width="38" height="28" rx="5" fill="#A9B5B8" stroke="#161614" stroke-width="2.8"/>
+            <line x1="33" y1="14" x2="33" y2="4" stroke="#161614" stroke-width="2.5"/>
+            <circle cx="33" cy="3" r="3.5" fill="#C81D25" stroke="#161614" stroke-width="1.8"/>
+            <circle cx="25" cy="27" r="4" fill="#FFF3B0" stroke="#161614" stroke-width="2"/>
+            <circle cx="41" cy="27" r="4" fill="#FFF3B0" stroke="#161614" stroke-width="2"/>
+            <rect x="18" y="42" width="30" height="28" rx="3" fill="#89999E" stroke="#161614" stroke-width="2.8"/>
+            <line x1="48" y1="50" x2="64" y2="50" stroke="#161614" stroke-width="3"/>
+            <rect x="62" y="44" width="16" height="12" fill="#C85A32" stroke="#161614" stroke-width="2"/>
+            <circle cx="70" cy="37" r="7" fill="#2D6A4F" stroke="#161614" stroke-width="2"/>
+            <text x="44" y="84" text-anchor="middle" font-family="ui-monospace, monospace" font-size="7.5" font-weight="800" fill="#161614">AI + HUMAN</text>
+          </g>
+          <circle class="wp-ring" r="22" fill="#FAF6EC" stroke="#161614" stroke-width="3.5"/>
+          <text y="5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="900" fill="#161614">2</text>
+        </g>
+
+        <!-- Stop 3: Explorers with Magnifying Glasses -->
+        <g class="wp" data-idx="3" transform="translate(110,520)">
+          <g transform="translate(55,-74)">
+            <circle cx="18" cy="14" r="10" fill="#FFF3B0" stroke="#161614" stroke-width="2.5"/>
+            <ellipse cx="18" cy="5" rx="14" ry="4.5" fill="#A47148" stroke="#161614" stroke-width="2"/>
+            <rect x="10" y="24" width="16" height="22" rx="3" fill="#2D5A3D" stroke="#161614" stroke-width="2.5"/>
+            <line x1="26" y1="30" x2="42" y2="24" stroke="#161614" stroke-width="2.5"/>
+            <circle cx="49" cy="21" r="10" fill="#E3F4FF" stroke="#161614" stroke-width="2.8"/>
+            <circle cx="49" cy="22" r="4.5" fill="#2D6A4F"/>
+          </g>
+          <g transform="translate(155,-52)">
+            <circle cx="18" cy="14" r="10" fill="#FFF3B0" stroke="#161614" stroke-width="2.5"/>
+            <ellipse cx="18" cy="5" rx="14" ry="4.5" fill="#A47148" stroke="#161614" stroke-width="2"/>
+            <rect x="10" y="24" width="16" height="22" rx="3" fill="#C85A32" stroke="#161614" stroke-width="2.5"/>
+            <line x1="26" y1="30" x2="42" y2="24" stroke="#161614" stroke-width="2.5"/>
+            <circle cx="49" cy="21" r="10" fill="#E3F4FF" stroke="#161614" stroke-width="2.8"/>
+            <circle cx="49" cy="22" r="4.5" fill="#40916C"/>
+          </g>
+          <circle class="wp-ring" r="22" fill="#FAF6EC" stroke="#161614" stroke-width="3.5"/>
+          <text y="5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="900" fill="#161614">3</text>
+          <text x="155" y="18" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="900" fill="#C81D25">SUBMIT THORNY WORKS</text>
+        </g>
+
+        <!-- Final Gate (Bottom) -->
+        <g class="wp gate" data-idx="4" transform="translate(230,695)">
+          <rect x="-78" y="-32" width="156" height="60" rx="8" fill="#161614" stroke="#161614" stroke-width="3.5"/>
+          <text y="-2" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="900" fill="#FFF3B0">ENTER FAIR &rarr;</text>
+          <text y="16" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#FAF6EC">TAP TO STEP INSIDE</text>
+        </g>
+
+        <!-- Explorer Character -->
+        <g class="explorer" transform="translate(95,62)">
+          <circle r="17" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
+          <ellipse cx="0" cy="-12" rx="18" ry="5.5" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
+          <rect x="-9" y="-21" width="18" height="10" rx="3" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
+          <circle cx="-5" cy="0" r="2.2" fill="#161614"/><circle cx="5" cy="0" r="2.2" fill="#161614"/>
+          <path d="M -4.5 6 Q 0 10 4.5 6" fill="none" stroke="#161614" stroke-width="2.2" stroke-linecap="round"/>
         </g>
       </svg>
     </div>
 
     <div class="caption-bar">
-      <div style="flex:1;min-width:220px;">
-        <div id="cap-kicker" class="cap-kicker">Start · Click any point, drag, or use Arrow keys</div>
-        <p id="cap-text" class="cap-text">Follow the grid road across the 3 stops to discover Cactus Press — or click ENTER anytime.</p>
+      <div style="flex:1;min-width:200px;">
+        <div id="cap-kicker" class="cap-kicker">Start · Click to move</div>
+        <p id="cap-text" class="cap-text">Click a numbered junction, drag along the road, or press Arrow / WASD keys.</p>
       </div>
       <div style="display:flex;gap:0.4rem;">
         <button type="button" class="pill-btn" onclick="stepNext()">Next Stop &rarr;</button>
@@ -240,35 +352,50 @@
   </div>
 
   <script>
-    const STOPS = [
+    const STOPS_LAND = [
       { t: 0.00, k: 'Start · Click to move', txt: 'Click a numbered junction, drag along the road, or press Arrow / WASD keys.' },
       { t: 0.30, k: '1 · Curated Stalls', txt: 'Browse independent stalls around the fairground, each curated around thorny non-disciplinary themes.' },
       { t: 0.58, k: '2 · Unique Wild Specimens', txt: 'Every cactus carries real rejection Incident Reports — built for both human readers and AI robots.' },
       { t: 0.80, k: '3 · Field Explorers Wanted', txt: 'Got a thorny essay, theory, or pamphlet rejected by polite shelves? Submit your wildest work!' },
       { t: 1.00, k: 'Fairground Gate · Enter!', txt: 'Click ENTER (or press Enter) to step into the Cactus Press Exhibition Fair.' },
     ];
-    const path = document.getElementById('trail-path');
-    const totalLen = path.getTotalLength();
-    const explorer = document.getElementById('explorer');
-    const svg = document.getElementById('map-svg');
+    const STOPS_PORT = [
+      { t: 0.00, k: 'Start · Click to move', txt: 'Tap a numbered junction, drag your finger down the road, or use Next Stop.' },
+      { t: 0.27, k: '1 · Curated Stalls', txt: 'Browse independent stalls around the fairground, each curated around thorny non-disciplinary themes.' },
+      { t: 0.56, k: '2 · Unique Wild Specimens', txt: 'Every cactus carries real rejection Incident Reports — built for both human readers and AI robots.' },
+      { t: 0.78, k: '3 · Field Explorers Wanted', txt: 'Got a thorny essay, theory, or pamphlet rejected by polite shelves? Submit your wildest work!' },
+      { t: 1.00, k: 'Fairground Gate · Enter!', txt: 'Tap ENTER FAIR to step straight into the Cactus Press Exhibition Fair.' },
+    ];
+
     const visited = new Set([0]);
     let curT = 0, targetT = 0;
 
+    function activeRig() {
+      const isPort = window.matchMedia('(orientation: portrait)').matches;
+      const svg = document.getElementById(isPort ? 'map-svg-port' : 'map-svg-land');
+      const path = svg.querySelector('.trail-path');
+      const explorer = svg.querySelector('.explorer');
+      const stops = isPort ? STOPS_PORT : STOPS_LAND;
+      const vb = isPort ? { w: 460, h: 760 } : { w: 920, h: 460 };
+      return { svg, path, explorer, stops, vb, totalLen: path.getTotalLength() };
+    }
+
     function setAt(t) {
       curT = Math.max(0, Math.min(1, t));
+      const { svg, path, explorer, stops, totalLen } = activeRig();
       const pt = path.getPointAtLength(curT * totalLen);
       explorer.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
-      STOPS.forEach((st, idx) => {
-        if (Math.abs(curT - st.t) < 0.07) {
+      stops.forEach((st, idx) => {
+        if (Math.abs(curT - st.t) < 0.075) {
           if (idx > 0 && idx < 4) visited.add(idx);
           document.getElementById('cap-kicker').textContent = st.k;
           document.getElementById('cap-text').textContent = st.txt;
-          document.querySelectorAll('.wp').forEach(n => n.classList.remove('active'));
-          document.getElementById(`wp-${idx}`)?.classList.add('active');
-          if (idx > 0 && idx < 4) document.getElementById(`wp-${idx}`)?.classList.add('visited');
+          svg.querySelectorAll('.wp').forEach(n => n.classList.remove('active'));
+          svg.querySelector(`.wp[data-idx="${idx}"]`)?.classList.add('active');
+          if (idx > 0 && idx < 4) svg.querySelector(`.wp[data-idx="${idx}"]`)?.classList.add('visited');
         }
       });
-      if (visited.size >= 4) document.getElementById('wp-4')?.classList.add('ready');
+      if (visited.size >= 4) svg.querySelector('.wp[data-idx="4"]')?.classList.add('ready');
     }
 
     function moveTo(destT, enterOnArrive = false) {
@@ -289,21 +416,24 @@
     document.querySelectorAll('.wp').forEach(el => {
       el.addEventListener('click', () => {
         const idx = Number(el.dataset.idx);
-        moveTo(STOPS[idx].t, idx === 4);
+        const { stops } = activeRig();
+        moveTo(stops[idx].t, idx === 4);
       });
     });
 
     window.stepNext = () => {
-      const nxt = STOPS.findIndex(s => s.t > curT + 0.04);
+      const { stops } = activeRig();
+      const nxt = stops.findIndex(s => s.t > curT + 0.04);
       if (nxt === -1) enterFair();
-      else moveTo(STOPS[nxt].t, nxt === 4);
+      else moveTo(stops[nxt].t, nxt === 4);
     };
 
     let dragging = false;
     function project(cx, cy) {
+      const { svg, path, vb, totalLen } = activeRig();
       const r = svg.getBoundingClientRect();
-      const x = ((cx - r.left) / r.width) * 920;
-      const y = ((cy - r.top) / r.height) * 460;
+      const x = ((cx - r.left) / r.width) * vb.w;
+      const y = ((cy - r.top) / r.height) * vb.h;
       let bestT = curT, bestD = Infinity;
       for (let i = 0; i <= 100; i++) {
         const t = i / 100;
@@ -313,15 +443,18 @@
       }
       setAt(bestT);
     }
-    svg.addEventListener('pointerdown', (e) => { if (!e.target.closest('.wp')) { dragging = true; project(e.clientX, e.clientY); } });
+    document.getElementById('map-board').addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.wp')) { dragging = true; project(e.clientX, e.clientY); }
+    });
     window.addEventListener('pointermove', (e) => { if (dragging) project(e.clientX, e.clientY); });
     window.addEventListener('pointerup', () => { dragging = false; });
 
     window.addEventListener('keydown', (e) => {
-      if (['ArrowRight', 'ArrowUp', 'd', 'w'].includes(e.key)) { e.preventDefault(); setAt(curT + 0.04); }
-      else if (['ArrowLeft', 'ArrowDown', 'a', 's'].includes(e.key)) { e.preventDefault(); setAt(curT - 0.04); }
+      if (['ArrowRight', 'ArrowDown', 'd', 's'].includes(e.key)) { e.preventDefault(); setAt(curT + 0.04); }
+      else if (['ArrowLeft', 'ArrowUp', 'a', 'w'].includes(e.key)) { e.preventDefault(); setAt(curT - 0.04); }
       else if (e.key === 'Enter' && curT > 0.94) enterFair();
     });
+    window.addEventListener('resize', () => setAt(curT));
 
     function enterFair() { document.getElementById('entered').classList.add('show'); }
     setAt(0);
