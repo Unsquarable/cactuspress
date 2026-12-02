@@ -4067,6 +4067,23 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     width: 100%; min-height: 120px; box-sizing: border-box; font-family: var(--font-mono); font-size: 0.74rem;
     padding: 0.55rem; border: 2px solid var(--rr-border); background: var(--rr-soft); color: var(--rr-ink); line-height: 1.45;
   }
+  body.botanical-sheet {
+    --rr-bg: #EAE2CE;
+    --rr-paper: #FAF6EC;
+    --rr-ink: #161614;
+    --rr-muted: #4E4B42;
+    --rr-border: #161614;
+    --rr-accent: #2D5A3D;
+    --rr-soft: #F2EBDA;
+    margin: 0;
+    background: var(--rr-bg);
+    color: var(--rr-ink);
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    line-height: 1.65;
+  }
+  body.botanical-sheet a { color: var(--rr-accent); }
+  body.botanical-sheet a.pill, body.botanical-sheet .pill a { color: #FAF8F2 !important; text-decoration: none; }
+  body.botanical-sheet > main { padding: 48px 0 0 !important; max-width: none !important; margin: 0 !important; }
   .bot-shell { max-width: 980px; margin: 1.4rem auto 3rem; padding: 0 1.25rem; }
   .bot-hero {
     display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.5rem; align-items: start;
@@ -4707,7 +4724,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 root_rel="../../../",
                 jsonld=work,
                 show_header=False,
-                body_class="reading-room",
+                body_class="botanical-sheet",
                 extra_head=og_head,
             ),
             encoding="utf-8",
