@@ -7462,8 +7462,98 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       <a href="feeds/all.xml">Atom Feed</a>
       <a href="feeds/all.json">JSON Feed</a>
       <a href="feeds/cactus.opml">OPML</a>
+      <a href="#" id="btn-replay-intro" onclick="event.preventDefault();window.openCactusIntro && window.openCactusIntro(true);">Replay Intro</a>
     </div>
   </footer>"""
+
+    # Build production random portal intros from demos/intros/ -> dist/site/intros/intro-{1,2,3}.html
+    intros_src = ROOT / "demos" / "intros"
+    intros_out = SITE_DIR / "intros"
+    intro_files_built: list[str] = []
+    intro_sources = [
+        ("intro-1-fairground-arch.html", "intro-1.html"),
+        ("intro-2-path-walkthrough.html", "intro-2.html"),
+        ("intro-3-botanical-folder.html", "intro-3.html"),
+    ]
+    if intros_src.is_dir():
+        intros_out.mkdir(parents=True, exist_ok=True)
+        prod_hook = """<script>
+        (() => {
+          const origEnter = window.enterFair;
+          window.enterFair = () => {
+            if (window.parent && window.parent !== window) {
+              const sc = document.getElementById('scene');
+              if (sc) sc.classList.add('entering');
+              setTimeout(() => {
+                window.parent.postMessage({ type: 'cactus-intro-done' }, '*');
+              }, sc ? 420 : 60);
+            } else if (typeof origEnter === 'function') {
+              origEnter();
+            } else {
+              window.location.href = '../index.html';
+            }
+          };
+          document.querySelectorAll('a[href="index.html"], button[onclick*="location.reload"]').forEach(el => el.remove());
+        })();
+        </script>"""
+        for src_name, dst_name in intro_sources:
+            sp = intros_src / src_name
+            if sp.exists():
+                raw_intro = sp.read_text(encoding="utf-8")
+                # Strip mockup-only boilerplate at build time (All 3 Proposals, Replay, and top-bar on 1 & 3)
+                if dst_name in ("intro-1.html", "intro-3.html"):
+                    raw_intro = re.sub(r'<div class="top-bar">.*?</div>\s*</div>', "", raw_intro, count=1, flags=re.S)
+                    raw_intro = raw_intro.replace("padding-top: 2.85rem;", "padding-top: 0.55rem;")
+                    raw_intro = raw_intro.replace("padding: 3.3rem 0.9rem 1.4rem;", "padding: 1.4rem 0.9rem;")
+                else:
+                    raw_intro = re.sub(r'<a class="pill-btn" href="index\.html">.*?</a>', "", raw_intro)
+                    raw_intro = raw_intro.replace(
+                        'justify-content: space-between;',
+                        'justify-content: flex-end;',
+                        1,
+                    )
+                raw_intro = re.sub(r'<div id="entered".*?</div>\s*</div>', "", raw_intro, count=1, flags=re.S)
+                raw_intro = re.sub(r'<div id="entered"[^>]*>.*?</div>', "", raw_intro, count=1, flags=re.S)
+                raw_intro = raw_intro.replace("</body>", f"{prod_hook}\n</body>")
+                (intros_out / dst_name).write_text(raw_intro, encoding="utf-8")
+                intro_files_built.append(f"intros/{dst_name}")
+
+    intro_overlay_js = ""
+    if intro_files_built:
+        intro_list_json = json.dumps(intro_files_built)
+        intro_overlay_js = f"""<script>
+        (() => {{
+          const INTROS = {intro_list_json};
+          const KEY = 'cactus_intro_seen_v1';
+          function dismissIntro() {{
+            const fr = document.getElementById('cactus-intro-overlay');
+            try {{ sessionStorage.setItem(KEY, '1'); }} catch (_e) {{}}
+            if (!fr) return;
+            fr.style.opacity = '0';
+            setTimeout(() => fr.remove(), 420);
+          }}
+          window.addEventListener('message', (e) => {{
+            if (e && e.data && e.data.type === 'cactus-intro-done') dismissIntro();
+          }});
+          window.openCactusIntro = (force = false) => {{
+            if (document.getElementById('cactus-intro-overlay')) return;
+            const qs = new URLSearchParams(window.location.search);
+            if (!force) {{
+              if (qs.get('nointro') === '1') return;
+              if (window.location.hash && window.location.hash.startsWith('#stall-')) return;
+              try {{ if (sessionStorage.getItem(KEY) === '1' && qs.get('intro') !== '1') return; }} catch (_e) {{}}
+            }}
+            const pick = INTROS[Math.floor(Math.random() * INTROS.length)];
+            const fr = document.createElement('iframe');
+            fr.id = 'cactus-intro-overlay';
+            fr.title = 'Welcome to Cactus Press Fair';
+            fr.src = pick;
+            fr.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:9999;background:#FAF6EC;opacity:1;transition:opacity 0.42s ease;';
+            document.body.appendChild(fr);
+          }};
+          window.openCactusIntro(false);
+        }})();
+        </script>"""
 
     landing_html = page_shell(
         "Home",
@@ -7472,7 +7562,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         jsonld=catalog_graph,
         show_header=False,
         body_class="market-page",
-    ).replace("</body>", f"{bottom_bar}\n</body>")
+    ).replace("</body>", f"{bottom_bar}\n{intro_overlay_js}\n</body>")
     (SITE_DIR / "index.html").write_text(landing_html, encoding="utf-8")
 
     # Standalone Self-Contained 404 Page (Beach, Sea Monsters & Signpost Back to Marketplace)
