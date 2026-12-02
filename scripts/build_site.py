@@ -584,7 +584,7 @@ body.market-page main {{
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  max-width: 1240px;
+  max-width: min(95vw, 1760px);
   margin: 0 auto;
   padding: 0 1.25rem;
   display: flex;
@@ -837,6 +837,22 @@ body.market-page footer.site-footer {{
 }}
 .upper-shelf-wrap .plant-label .label-title {{
   font-size: calc(var(--tag-size, 0.9rem) * 0.8);
+}}
+.upper-shelf-props {{
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 0.2rem 1rem 0;
+  position: relative;
+  z-index: 3;
+}}
+.upper-shelf-props .tip-jar-link,
+.upper-shelf-props .table-cultivars-book {{
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
 }}
 .upper-shelf-ledge {{
   height: 14px;
@@ -1519,6 +1535,63 @@ body.market-page footer.site-footer {{
   padding: 0.5rem 0.6rem;
   font-size: 0.76rem;
   line-height: 1.35;
+}}
+@media (min-width: 1440px) {{
+  .shop-specimen {{ flex: 0 0 214px; }}
+  .shop-specimen .cactus-hit {{ width: 198px; height: 184px; }}
+  .plant-label {{ width: 204px; min-height: 50px; }}
+  .upper-shelf-wrap .shop-specimen {{ flex: 0 0 168px; }}
+  .upper-shelf-wrap .shop-specimen .cactus-hit {{ width: 154px; height: 142px; }}
+  .upper-shelf-wrap .plant-label {{ width: 160px; }}
+  .table-scroll {{ gap: 1.8rem; }}
+}}
+@media (min-width: 1800px) {{
+  .shop-specimen {{ flex: 0 0 242px; }}
+  .shop-specimen .cactus-hit {{ width: 224px; height: 208px; }}
+  .plant-label {{ width: 230px; min-height: 54px; }}
+  .table-scroll {{ gap: 2.2rem; }}
+}}
+@media (max-width: 768px) {{
+  /* Mobile Fair: Fixed upper shelf holds Tip Jar + Cultivar Memorial Book; lower shelf scrolls ONLY cacti */
+  .stall-panel .upper-shelf-wrap {{
+    display: flex !important;
+    margin-bottom: -14px;
+    z-index: 3;
+  }}
+  .upper-shelf-wrap .upper-scroll {{ display: none !important; }}
+  .upper-shelf-props {{ display: flex !important; }}
+  .upper-shelf-ledge {{ margin: 0 14px; height: 11px; }}
+  .upper-shelf-riser {{ height: 26px; margin: 0 22px; }}
+  .market-table-body > .tip-jar-link,
+  .market-table-body > .table-cultivars-book {{
+    display: none !important;
+  }}
+  .table-browse-wrap {{
+    pointer-events: auto;
+    overflow: visible;
+  }}
+  .table-scroll,
+  .stall-panel.two-tier .table-browse-wrap .table-scroll {{
+    padding: 0.35rem 16px 0 16px !important;
+    gap: 0.85rem;
+    pointer-events: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    justify-content: flex-start;
+  }}
+  .table-scroll .shop-specimen {{
+    flex: 0 0 152px;
+    scroll-snap-align: center;
+  }}
+  .table-scroll .shop-specimen .cactus-hit {{
+    width: 140px;
+    height: 130px;
+  }}
+  .table-scroll .plant-label {{
+    width: 146px;
+    height: 42px;
+  }}
+  .table-arrow {{ display: none !important; }}
 }}
 @media (max-width: 720px) {{
   .pole-cactopedia-poster {{ width: 64px; padding: 0.26rem 0.2rem; }}
@@ -4112,13 +4185,29 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     padding: 0.75rem; white-space: pre-wrap; word-break: break-word; font-size: 0.76rem; line-height: 1.5;
     margin: 0.65rem 0; max-height: 240px; overflow-y: auto;
   }
+  @media (min-width: 1440px) {
+    body.reading-room { --rr-font-size: 1.14rem; }
+    .rr-layout { max-width: 1320px; grid-template-columns: 300px minmax(0, 1fr); gap: 2.3rem; }
+    .bot-shell { max-width: 1180px; }
+    .bot-hero { grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; }
+  }
   @media (max-width: 860px) {
-    .rr-layout { grid-template-columns: 1fr; padding: 0 0.75rem; margin-top: 0.85rem; }
+    /* Mobile Reading Room & Botanical Sheet: Bottom navigation bar for one-handed thumb access */
+    .rr-topbar {
+      top: auto; bottom: 0; left: 0; right: 0;
+      border-bottom: none; border-top: 2.5px solid var(--rr-border);
+      padding: 0.38rem 0.75rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.14);
+    }
+    body.reading-room > main, body.botanical-sheet > main { padding: 0 0 68px !important; }
+    .rr-brand-text { font-size: 0.68rem; letter-spacing: 0.06em; }
+    .rr-layout { grid-template-columns: 1fr; padding: 0 0.75rem; margin-top: 0.75rem; }
+    .bot-shell { padding: 0 0.75rem; margin-top: 0.75rem; }
     .rr-btn.rr-mobile-menu-btn { display: inline-flex; }
     .rr-read-controls {
-      display: none; position: absolute; right: 0.75rem; top: 100%; margin-top: 0.25rem;
-      background: var(--rr-paper); border: 2px solid var(--rr-border); box-shadow: 4px 4px 0 var(--rr-border);
-      padding: 0.5rem; z-index: 60;
+      display: none; position: absolute; right: 0; bottom: calc(100% + 0.4rem); top: auto; margin-top: 0;
+      background: var(--rr-paper); border: 2px solid var(--rr-border); box-shadow: 4px -4px 0 var(--rr-border);
+      padding: 0.5rem; z-index: 75; min-width: 210px; justify-content: flex-end;
     }
     .rr-read-controls.open { display: flex; }
     .rr-sidebar {
@@ -5429,6 +5518,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <div class="stall-open-frame">
                 <div class="upper-shelf-wrap">
                   <div class="table-scroll upper-scroll"></div>
+                  <div class="upper-shelf-props" aria-label="Tip Jar and Cultivar Memorial Book">
+                    {tip_jar_link_html}
+                    {cultivars_book_html}
+                  </div>
                   <div class="upper-shelf-ledge" aria-hidden="true"></div>
                   <div class="upper-shelf-riser" aria-hidden="true"></div>
                 </div>
@@ -5526,6 +5619,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <div class="stall-open-frame">
             <div class="upper-shelf-wrap">
               <div class="table-scroll upper-scroll"></div>
+              <div class="upper-shelf-props" aria-label="Tip Jar and Cultivar Memorial Book">
+                {tip_jar_link_html}
+                {cultivars_book_html}
+              </div>
               <div class="upper-shelf-ledge" aria-hidden="true"></div>
               <div class="upper-shelf-riser" aria-hidden="true"></div>
             </div>
@@ -6353,8 +6450,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         const frameW = panel.clientWidth || window.innerWidth;
         const availW = Math.max(220, frameW - 72 - 186 - 86);
         const tallEnough = window.innerHeight >= 640;
+        const isMobile = window.innerWidth <= 768;
         const singleRowNeed = allSpecs.length * 212 + Math.max(0, allSpecs.length - 1) * 18;
-        const useTwoTier = tallEnough && allSpecs.length >= 3 && singleRowNeed > availW;
+        const useTwoTier = !isMobile && tallEnough && allSpecs.length >= 3 && singleRowNeed > availW;
         panel.classList.toggle('two-tier', useTwoTier);
 
         if (useTwoTier) {
