@@ -3,107 +3,126 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Proposal 1 — Fairground Archway &amp; Exhibition Poster · Cactus Press</title>
+  <title>Proposal 1 — Fairground Entrance: Poster, Gravel Road &amp; Map · Cactus Press</title>
   <style>
     :root {
       --ink: #161614; --paper: #FAF6EC; --accent: #2D5A3D; --crimson: #C81D25; --gold: #FFF3B0; --wood: #A47148;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; overflow: hidden; font-family: Georgia, serif; color: var(--ink); }
+    html, body { height: 100%; margin: 0; overflow-x: hidden; font-family: Georgia, serif; color: var(--ink); }
     body {
-      background: linear-gradient(180deg, #4FB3F6 0%, #8FD3FB 48%, #E4F4FF 72%, #E8D5A8 72%, #D4B47C 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+      background: linear-gradient(180deg, #4FB3F6 0%, #98D7FC 44%, #E3F4FF 60%, #E7D4A6 60%, #D1B077 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100dvh; padding: 3.1rem 0.9rem 1.2rem; position: relative;
     }
     .top-bar {
-      position: fixed; top: 0.75rem; left: 0.9rem; right: 0.9rem; z-index: 30;
-      display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.72rem;
+      position: fixed; top: 0.65rem; left: 0.85rem; right: 0.85rem; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .pill-btn {
-      font-family: var(--mono); font-size: 0.72rem; font-weight: 800; padding: 0.32rem 0.65rem;
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 800; padding: 0.32rem 0.66rem;
       background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
       text-decoration: none; cursor: pointer;
     }
     .pill-btn:hover { background: var(--gold); }
 
-    /* Sun + Drifting Clouds */
-    .sun {
-      position: absolute; top: 8%; right: 12%; width: 72px; height: 72px; border-radius: 50%;
-      background: #FFE066; border: 3px solid var(--ink); box-shadow: 0 0 0 10px rgba(255,224,102,0.28);
-      animation: sunPulse 4s ease-in-out infinite;
+    .scene {
+      width: min(96vw, 1140px); position: relative; z-index: 10;
+      animation: sceneIn 0.85s cubic-bezier(.22,1,.36,1) both;
+      transition: transform 0.6s cubic-bezier(.55,.06,.68,.19), opacity 0.5s ease;
     }
-    @keyframes sunPulse { 50% { transform: scale(1.06); } }
+    .scene.entering { transform: scale(1.65) translateY(-4%); opacity: 0; }
+    @keyframes sceneIn { from { transform: scale(0.92) translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-    /* Fairground Stage with smooth approach zoom */
-    .stage {
-      width: min(94vw, 920px); display: flex; flex-direction: column; align-items: center; position: relative; z-index: 10;
-      animation: approachFair 1.1s cubic-bezier(.22,.9,.32,1) forwards;
-      transition: transform 0.65s cubic-bezier(.55,.06,.68,.19), opacity 0.55s ease;
-    }
-    .stage.entering { transform: scale(1.55); opacity: 0; }
-    @keyframes approachFair {
-      from { transform: scale(0.86) translateY(28px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    /* Timber Archway */
-    .arch-wrap { width: 100%; position: relative; }
-    .arch-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 0 rgba(22,22,20,0.18)); }
-    .pennant { transform-origin: top center; animation: flutter 2.4s ease-in-out infinite alternate; }
+    .arch-svg { display: block; width: 100%; max-height: 165px; height: auto; filter: drop-shadow(0 5px 0 rgba(22,22,20,0.18)); }
+    .pennant { transform-origin: top center; animation: flutter 2.3s ease-in-out infinite alternate; }
     .pennant:nth-child(2n) { animation-delay: -0.9s; }
     @keyframes flutter { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 
-    /* Exhibition Poster nailed inside the arch */
-    .poster {
-      width: min(88%, 620px); margin: -18px auto 0; background: var(--paper);
-      border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
-      padding: clamp(0.9rem, 2.5vw, 1.4rem); position: relative; z-index: 12;
-      animation: posterDrop 0.9s 0.35s cubic-bezier(.22,1.15,.36,1) both;
+    /* 3-part Entrance Layout: Big Poster Left | Gravel Road Center | Big Stalls Map Right */
+    .entrance-grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr 1.05fr; gap: 1rem; align-items: stretch;
+      margin-top: -12px;
     }
-    @keyframes posterDrop {
-      from { transform: translateY(-18px) rotate(-1.5deg); opacity: 0; }
-      to { transform: translateY(0) rotate(-0.4deg); opacity: 1; }
-    }
-    .poster-kicker {
-      font-family: var(--mono); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--crimson); text-align: center; margin-bottom: 0.25rem;
-    }
-    .poster h1 {
-      text-align: center; font-size: clamp(1.25rem, 3vw, 1.85rem); line-height: 1.18; margin: 0 0 0.45rem;
-    }
-    .poster-tag {
-      text-align: center; font-style: italic; font-size: clamp(0.88rem, 1.8vw, 1rem); color: #3D3A34; margin: 0 0 0.9rem;
-    }
-    .fair-overview {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; margin-bottom: 1rem;
-    }
-    .zone-box {
-      background: #F2EBDA; border: 2px solid var(--ink); padding: 0.5rem 0.55rem; text-align: center;
-      font-family: var(--mono); font-size: 0.68rem; line-height: 1.35;
-    }
-    .zone-box strong { display: block; font-size: 0.72rem; color: var(--accent); margin-bottom: 0.18rem; }
-    .poster-cta-row { display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
-    .enter-btn {
-      font-family: var(--mono); font-size: 0.88rem; font-weight: 800; letter-spacing: 0.05em;
-      padding: 0.68rem 1.4rem; background: var(--accent); color: #FFF;
-      border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer;
-    }
-    .enter-btn:hover { background: var(--ink); transform: translate(-1px, -1px); }
 
-    /* Destination toast (simulating portal entry in standalone mock) */
+    /* LEFT: Big Vintage Attraction Poster */
+    .poster-board {
+      background: #FFF7D6; border: 3.5px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
+      padding: 0.75rem; position: relative; transform: rotate(-1.2deg);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      animation: dropLeft 0.75s 0.2s cubic-bezier(.22,1.1,.36,1) both;
+    }
+    @keyframes dropLeft { from { transform: translateY(-20px) rotate(-4deg); opacity: 0; } to { transform: rotate(-1.2deg); opacity: 1; } }
+    .poster-inner {
+      width: 100%; height: 100%; border: 2.5px dashed var(--crimson); padding: 0.6rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+      background: radial-gradient(circle at 50% 42%, #FFFDF5 0%, #FFF3B0 85%);
+    }
+    .poster-ribbon {
+      background: var(--crimson); color: #FAF6EC; font-family: var(--mono); font-size: 0.7rem;
+      font-weight: 900; letter-spacing: 0.14em; padding: 0.22rem 0.75rem; border: 2px solid var(--ink);
+      text-transform: uppercase;
+    }
+    .poster-headline {
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem); font-weight: 900; line-height: 1.08;
+      margin: 0.35rem 0 0.2rem; text-transform: uppercase; letter-spacing: 0.02em;
+    }
+    .poster-sub {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 800; color: var(--accent);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    /* CENTER: Perspective Gravel Road + Walk-In Gate */
+    .road-panel {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      min-height: 360px; cursor: pointer;
+    }
+    .road-svg { width: 100%; height: 100%; min-height: 340px; display: block; }
+    .enter-sign {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      font-family: var(--mono); font-size: 0.92rem; font-weight: 900; letter-spacing: 0.08em;
+      padding: 0.7rem 1.45rem; background: var(--accent); color: #FFF;
+      border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); cursor: pointer;
+      white-space: nowrap; transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .road-panel:hover .enter-sign, .enter-sign:hover {
+      background: var(--ink); transform: translateX(-50%) translateY(-4px) scale(1.04);
+    }
+
+    /* RIGHT: Big Illustrated "Visit Our Stalls" Map Board */
+    .map-board {
+      background: #F6ECD1; border: 3.5px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
+      padding: 0.75rem; transform: rotate(1.1deg);
+      display: flex; flex-direction: column; justify-content: space-between;
+      animation: dropRight 0.75s 0.32s cubic-bezier(.22,1.1,.36,1) both;
+    }
+    @keyframes dropRight { from { transform: translateY(-20px) rotate(4deg); opacity: 0; } to { transform: rotate(1.1deg); opacity: 1; } }
+    .map-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2.5px solid var(--ink); padding-bottom: 0.35rem; margin-bottom: 0.45rem;
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .map-svg { width: 100%; height: auto; display: block; border: 2px solid var(--ink); background: #EFE3C2; }
+    .map-foot {
+      font-family: var(--mono); font-size: 0.66rem; font-weight: 800; text-align: center;
+      margin-top: 0.4rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
     .entered-banner {
       display: none; text-align: center; background: var(--paper); border: 3px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink); padding: 1.4rem 1.8rem; max-width: 440px; z-index: 20;
+      box-shadow: 7px 7px 0 var(--ink); padding: 1.5rem 1.8rem; max-width: 440px; z-index: 30;
     }
-    .entered-banner.show { display: block; animation: approachFair 0.4s ease; }
+    .entered-banner.show { display: block; }
 
-    @media (max-width: 640px) {
-      .fair-overview { grid-template-columns: 1fr; gap: 0.4rem; }
-      .zone-box { text-align: left; display: flex; gap: 0.5rem; align-items: center; }
-      .poster { width: 96%; margin-top: -8px; }
+    @media (max-width: 860px) {
+      .entrance-grid { grid-template-columns: 1fr; gap: 0.85rem; margin-top: 0.25rem; }
+      .poster-board, .map-board { transform: none; }
+      .road-panel { min-height: 220px; order: -1; }
+      .road-svg { min-height: 210px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .sun, .stage, .pennant, .poster { animation: none !important; }
+      .scene, .pennant, .poster-board, .map-board { animation: none !important; }
     }
   </style>
 </head>
@@ -116,68 +135,147 @@
     </div>
   </div>
 
-  <div class="sun" aria-hidden="true"></div>
+  <div id="scene" class="scene">
+    <!-- Grand Timber Fairground Archway -->
+    <svg class="arch-svg" viewBox="0 0 1100 155" xmlns="http://www.w3.org/2000/svg" aria-label="Cactus Press Fairground Archway">
+      <rect x="46" y="54" width="34" height="102" fill="#A47148" stroke="#161614" stroke-width="4"/>
+      <rect x="1020" y="54" width="34" height="102" fill="#A47148" stroke="#161614" stroke-width="4"/>
+      <path d="M 30 74 Q 550 2 1070 74 L 1070 106 Q 550 38 30 106 Z" fill="#C69363" stroke="#161614" stroke-width="4"/>
+      <rect x="290" y="16" width="520" height="58" rx="6" fill="#FAF6EC" stroke="#161614" stroke-width="4"/>
+      <text x="550" y="43" text-anchor="middle" font-family="Georgia, serif" font-size="25" font-weight="900" fill="#161614" letter-spacing="2.5">CACTUS PRESS FAIR</text>
+      <text x="550" y="63" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#2D5A3D" letter-spacing="2">NEWLY DISCOVERED WILD SPECIES</text>
+      <g>
+        <polygon class="pennant" points="118,92 158,88 138,128" fill="#C81D25" stroke="#161614" stroke-width="3"/>
+        <polygon class="pennant" points="168,86 208,82 188,122" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
+        <polygon class="pennant" points="218,80 258,77 238,116" fill="#2D5A3D" stroke="#161614" stroke-width="3"/>
+        <polygon class="pennant" points="842,77 882,80 862,116" fill="#2D5A3D" stroke="#161614" stroke-width="3"/>
+        <polygon class="pennant" points="892,82 932,86 912,122" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
+        <polygon class="pennant" points="942,88 982,92 962,128" fill="#C81D25" stroke="#161614" stroke-width="3"/>
+      </g>
+    </svg>
 
-  <div id="stage" class="stage">
-    <div class="arch-wrap">
-      <svg class="arch-svg" viewBox="0 0 900 175" xmlns="http://www.w3.org/2000/svg" aria-label="Cactus Press Fairground Archway">
-        <!-- Timber posts -->
-        <rect x="44" y="62" width="32" height="115" fill="#A47148" stroke="#161614" stroke-width="4"/>
-        <rect x="824" y="62" width="32" height="115" fill="#A47148" stroke="#161614" stroke-width="4"/>
-        <!-- Main arched header beam -->
-        <path d="M 28 84 Q 450 2 872 84 L 872 118 Q 450 42 28 118 Z" fill="#C69363" stroke="#161614" stroke-width="4"/>
-        <!-- Arch Signboard -->
-        <rect x="200" y="22" width="500" height="58" rx="6" fill="#FAF6EC" stroke="#161614" stroke-width="4"/>
-        <text x="450" y="47" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="800" fill="#161614" letter-spacing="2">CACTUS PRESS FAIRGROUND</text>
-        <text x="450" y="67" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#2D5A3D" letter-spacing="2">EXHIBITION OF WILD NON-DISCIPLINARY SPECIES</text>
-        <!-- Fluttering pennants -->
-        <g>
-          <polygon class="pennant" points="110,104 146,100 128,136" fill="#C81D25" stroke="#161614" stroke-width="3"/>
-          <polygon class="pennant" points="154,99 190,95 172,131" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
-          <polygon class="pennant" points="200,94 236,91 218,127" fill="#2D5A3D" stroke="#161614" stroke-width="3"/>
-          <polygon class="pennant" points="664,91 700,94 682,127" fill="#2D5A3D" stroke="#161614" stroke-width="3"/>
-          <polygon class="pennant" points="710,95 746,99 728,131" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
-          <polygon class="pennant" points="754,100 790,104 772,136" fill="#C81D25" stroke="#161614" stroke-width="3"/>
-        </g>
-      </svg>
+    <div class="entrance-grid">
+      <!-- LEFT: Big Illustrated Attraction Poster -->
+      <aside class="poster-board" aria-label="Wild Species Attraction Poster">
+        <div class="poster-inner">
+          <div class="poster-ribbon">&#9733; LIVE EXHIBITION &#9733;</div>
+          <div class="poster-headline">Newly Discovered Wild Species!</div>
+          <svg viewBox="0 0 260 210" width="215" height="174" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Sunburst rays -->
+            <g stroke="#E9C46A" stroke-width="5" opacity="0.7">
+              <line x1="130" y1="100" x2="130" y2="10"/><line x1="130" y1="100" x2="215" y2="32"/>
+              <line x1="130" y1="100" x2="245" y2="100"/><line x1="130" y1="100" x2="45" y2="32"/>
+              <line x1="130" y1="100" x2="15" y2="100"/>
+            </g>
+            <!-- Potted thorny cactus -->
+            <path d="M 92 156 L 168 156 L 158 198 L 102 198 Z" fill="#C85A32" stroke="#161614" stroke-width="4.5"/>
+            <rect x="86" y="146" width="88" height="14" rx="3" fill="#D97248" stroke="#161614" stroke-width="4"/>
+            <!-- Main cactus body + arms -->
+            <rect x="112" y="52" width="36" height="96" rx="18" fill="#2D6A4F" stroke="#161614" stroke-width="4.5"/>
+            <path d="M 112 104 Q 76 104 76 76 L 76 68 Q 76 56 88 56 Q 100 56 100 68 L 100 84 L 112 84" fill="#40916C" stroke="#161614" stroke-width="4.5"/>
+            <path d="M 148 92 Q 184 92 184 64 L 184 58 Q 184 46 172 46 Q 160 46 160 58 L 160 74 L 148 74" fill="#40916C" stroke="#161614" stroke-width="4.5"/>
+            <!-- Spines -->
+            <g stroke="#161614" stroke-width="2.5" stroke-linecap="round">
+              <line x1="112" y1="70" x2="103" y2="66"/><line x1="148" y1="68" x2="157" y2="64"/>
+              <line x1="112" y1="118" x2="103" y2="120"/><line x1="148" y1="116" x2="157" y2="118"/>
+              <line x1="76" y1="70" x2="67" y2="68"/><line x1="184" y1="62" x2="193" y2="60"/>
+            </g>
+            <!-- Bright flower crown -->
+            <circle cx="130" cy="46" r="11" fill="#FF9F1C" stroke="#161614" stroke-width="3"/>
+            <circle cx="130" cy="46" r="4.5" fill="#C81D25"/>
+            <!-- Corner stars -->
+            <text x="26" y="42" font-size="22" fill="#C81D25">&#10022;</text>
+            <text x="216" y="42" font-size="22" fill="#C81D25">&#10022;</text>
+          </svg>
+          <div class="poster-sub">Thorny · Free · Humans &amp; AIs Welcome</div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Gravel Road Leading Straight Into the Fair -->
+      <div class="road-panel" onclick="enterFair()" role="button" tabindex="0" aria-label="Walk down the gravel road to enter the Cactus Press Fair">
+        <svg class="road-svg" viewBox="0 0 340 360" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <!-- Distant fairground tents on the horizon -->
+          <g transform="translate(0,18)">
+            <polygon points="75,92 125,52 175,92" fill="#C81D25" stroke="#161614" stroke-width="3"/>
+            <rect x="85" y="92" width="80" height="36" fill="#FAF6EC" stroke="#161614" stroke-width="3"/>
+            <polygon points="180,96 226,60 272,96" fill="#2D5A3D" stroke="#161614" stroke-width="3"/>
+            <rect x="190" y="96" width="72" height="32" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
+          </g>
+          <!-- Perspective gravel road -->
+          <polygon points="132,140 208,140 326,360 14,360" fill="#D9C7A3" stroke="#161614" stroke-width="3.5"/>
+          <!-- Gravel pebbles -->
+          <g fill="#A48B63" opacity="0.75">
+            <circle cx="165" cy="175" r="2.5"/><circle cx="182" cy="192" r="2.2"/><circle cx="145" cy="218" r="3"/>
+            <circle cx="204" cy="232" r="3.2"/><circle cx="122" cy="264" r="3.6"/><circle cx="176" cy="258" r="2.8"/>
+            <circle cx="228" cy="278" r="3.8"/><circle cx="96" cy="312" r="4"/><circle cx="248" cy="316" r="4"/>
+            <circle cx="155" cy="300" r="3.2"/><circle cx="195" cy="296" r="3.2"/>
+          </g>
+          <!-- Wooden fence posts along road edges -->
+          <rect x="114" y="136" width="8" height="24" fill="#A47148" stroke="#161614" stroke-width="2"/>
+          <rect x="86" y="182" width="10" height="32" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
+          <rect x="46" y="246" width="12" height="44" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
+          <rect x="218" y="136" width="8" height="24" fill="#A47148" stroke="#161614" stroke-width="2"/>
+          <rect x="244" y="182" width="10" height="32" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
+          <rect x="282" y="246" width="12" height="44" fill="#A47148" stroke="#161614" stroke-width="2.5"/>
+          <!-- Dotted walking footsteps leading inward -->
+          <path d="M 170 296 L 170 162" stroke="#2D5A3D" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/>
+          <polygon points="170,148 160,166 180,166" fill="#2D5A3D"/>
+        </svg>
+        <button type="button" class="enter-sign" onclick="event.stopPropagation();enterFair();">WALK IN · ENTER FAIR &rarr;</button>
+      </div>
+
+      <!-- RIGHT: Big Illustrated "Visit Our Stalls" Map -->
+      <aside class="map-board" aria-label="Visit Our Stalls Fairground Map">
+        <div class="map-header">
+          <span>Visit Our Stalls</span>
+          <span style="color:var(--crimson);">FAIR MAP</span>
+        </div>
+        <svg class="map-svg" viewBox="0 0 320 245" xmlns="http://www.w3.org/2000/svg">
+          <!-- Paths -->
+          <path d="M 160 225 L 160 140 L 76 140 L 76 72 M 160 140 L 244 140 L 244 72 M 160 140 L 160 58"
+                fill="none" stroke="#C69363" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 160 225 L 160 140 L 76 140 L 76 72 M 160 140 L 244 140 L 244 72 M 160 140 L 160 58"
+                fill="none" stroke="#161614" stroke-width="2" stroke-dasharray="5 5"/>
+          <!-- Stall 1 (Top Left) -->
+          <rect x="24" y="26" width="104" height="52" rx="4" fill="#FFF3B0" stroke="#161614" stroke-width="3"/>
+          <rect x="24" y="26" width="104" height="14" fill="#C81D25" stroke="#161614" stroke-width="2.5"/>
+          <text x="76" y="57" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#161614">STALL 01</text>
+          <text x="76" y="70" text-anchor="middle" font-family="Georgia, serif" font-size="8.5" fill="#2D5A3D">Too Big to Succeed</text>
+          <!-- Stall 2 (Top Right) -->
+          <rect x="192" y="26" width="104" height="52" rx="4" fill="#D8F3DC" stroke="#161614" stroke-width="3"/>
+          <rect x="192" y="26" width="104" height="14" fill="#2D5A3D" stroke="#161614" stroke-width="2.5"/>
+          <text x="244" y="57" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#161614">ALL CACTI</text>
+          <text x="244" y="70" text-anchor="middle" font-family="Georgia, serif" font-size="8.5" fill="#161614">Full Exhibition</text>
+          <!-- Botanical Lab (Center Top) -->
+          <rect x="134" y="20" width="52" height="36" rx="4" fill="#FAF6EC" stroke="#161614" stroke-width="2.5"/>
+          <text x="160" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="#161614">LAB</text>
+          <!-- Reading Room + Cultivars side booths -->
+          <rect x="26" y="156" width="92" height="34" rx="4" fill="#FAF6EC" stroke="#161614" stroke-width="2.5"/>
+          <text x="72" y="177" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="#161614">READING ROOM</text>
+          <rect x="202" y="156" width="92" height="34" rx="4" fill="#FAF6EC" stroke="#161614" stroke-width="2.5"/>
+          <text x="248" y="177" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="#161614">CULTIVARS</text>
+          <!-- YOU ARE HERE pin -->
+          <circle cx="160" cy="218" r="10" fill="#C81D25" stroke="#161614" stroke-width="2.5"/>
+          <circle cx="160" cy="218" r="3.5" fill="#FFF"/>
+          <text x="160" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="900" fill="#C81D25">YOU ARE HERE</text>
+        </svg>
+        <div class="map-foot">Curated Stalls · Botanical Lab · Reading Room</div>
+      </aside>
     </div>
-
-    <article class="poster">
-      <div class="poster-kicker">Field Bulletin · New Wild Species Discovered</div>
-      <h1>Step Inside &amp; Inspect Thorny Ideas Rescued from the Wild</h1>
-      <p class="poster-tag">Every cactus on our market stalls is a real, non-disciplinary work — rejected by polite shelves, free for humans &amp; AIs to read.</p>
-      <div class="fair-overview">
-        <div class="zone-box">
-          <strong>1. Curated Stalls</strong>
-          <span>Switch stalls via the wooden signpost &amp; browse specimens on the table.</span>
-        </div>
-        <div class="zone-box">
-          <strong>2. Touch &amp; Read</strong>
-          <span>Click any cactus for its Botanical Sheet, Reading Room, EPUB &amp; raw.md.</span>
-        </div>
-        <div class="zone-box">
-          <strong>3. Mind the Spines</strong>
-          <span>File a Bleeding Report by email or visit domesticated Cultivars.</span>
-        </div>
-      </div>
-      <div class="poster-cta-row">
-        <button type="button" class="enter-btn" onclick="enterFair()">Enter the Fairground &rarr;</button>
-      </div>
-    </article>
   </div>
 
   <div id="entered" class="entered-banner">
     <h2 style="margin:0 0 0.45rem;">Welcome to the Cactus Fair!</h2>
-    <p style="font-size:0.9rem;margin:0 0 1rem;">In production, this smoothly fades out the overlay to reveal the live market stalls immediately (remembered via <code>sessionStorage</code>).</p>
-    <button type="button" class="pill-btn" onclick="location.reload()">Replay Archway Intro</button>
+    <p style="font-size:0.9rem;margin:0 0 1rem;">In production, walking down the gravel road smoothly zooms into the live market stalls.</p>
+    <button type="button" class="pill-btn" onclick="location.reload()">Replay Entrance</button>
   </div>
 
   <script>
     function enterFair() {
-      const st = document.getElementById('stage');
-      st.classList.add('entering');
+      const sc = document.getElementById('scene');
+      sc.classList.add('entering');
       setTimeout(() => {
-        st.style.display = 'none';
+        sc.style.display = 'none';
         document.getElementById('entered').classList.add('show');
       }, 520);
     }
