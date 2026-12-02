@@ -56,6 +56,13 @@
       background: var(--paper); border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
       padding: 1.5rem 1.8rem; max-width: 430px; text-align: center;
     }
+    @media (max-width: 720px) {
+      .game-shell { padding: 3rem 0.5rem 0.65rem; gap: 0.45rem; }
+      .map-board { max-height: none; min-height: 250px; }
+      .caption-bar { padding: 0.55rem 0.7rem; gap: 0.5rem; }
+      .cap-text { font-size: 0.82rem; }
+      .caption-bar .pill-btn { flex: 1 1 auto; text-align: center; padding: 0.48rem 0.65rem; }
+    }
   </style>
 </head>
 <body>

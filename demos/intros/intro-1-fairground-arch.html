@@ -116,10 +116,18 @@
     .entered-banner.show { display: block; }
 
     @media (max-width: 860px) {
-      .entrance-grid { grid-template-columns: 1fr; gap: 0.85rem; margin-top: 0.25rem; }
-      .poster-board, .map-board { transform: none; }
-      .road-panel { min-height: 220px; order: -1; }
-      .road-svg { min-height: 210px; }
+      body { justify-content: flex-start; padding: 3.1rem 0.65rem 1.4rem; overflow-y: auto; }
+      .arch-svg { max-height: 92px; }
+      .entrance-grid { grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.25rem; }
+      .road-panel { grid-column: 1 / -1; min-height: 175px; order: -1; }
+      .road-svg { min-height: 170px; max-height: 190px; }
+      .enter-sign { bottom: 16px; font-size: 0.82rem; padding: 0.6rem 1.2rem; }
+      .poster-board, .map-board { transform: none; padding: 0.55rem; }
+      .poster-board svg { width: 135px; height: 110px; }
+      .poster-headline { font-size: 1rem; }
+    }
+    @media (max-width: 520px) {
+      .entrance-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       .scene, .pennant, .poster-board, .map-board { animation: none !important; }
