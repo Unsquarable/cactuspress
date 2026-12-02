@@ -1490,12 +1490,15 @@ body.market-page footer.site-footer {{
 .pole-cactopedia-poster .poster-kicker {{
   display: block;
   width: 100%;
+  box-sizing: border-box;
   background: #C81D25;
   color: #FFFFFF;
-  font-size: 0.46rem;
+  font-size: 0.42rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 0.08rem 0.12rem;
+  letter-spacing: 0.02em;
+  padding: 0.07rem 0.08rem;
+  white-space: nowrap;
+  overflow: hidden;
 }}
 .pole-cactopedia-poster .poster-title {{
   font-size: 0.54rem;
@@ -1552,16 +1555,24 @@ body.market-page footer.site-footer {{
   .table-scroll {{ gap: 2.2rem; }}
 }}
 @media (max-width: 768px) {{
-  /* Mobile Fair: Fixed upper shelf holds Tip Jar + Cultivar Memorial Book; lower shelf scrolls ONLY cacti */
+  /* Mobile Fair: Pole-to-pole upper shelf (no floating base) holds compact Tip Jar + Cultivars; lower shelf scrolls ONLY cacti */
   .stall-panel .upper-shelf-wrap {{
     display: flex !important;
-    margin-bottom: -14px;
+    margin-bottom: 6px;
     z-index: 3;
   }}
   .upper-shelf-wrap .upper-scroll {{ display: none !important; }}
-  .upper-shelf-props {{ display: flex !important; }}
-  .upper-shelf-ledge {{ margin: 0 14px; height: 11px; }}
-  .upper-shelf-riser {{ height: 26px; margin: 0 22px; }}
+  .upper-shelf-props {{ display: flex !important; gap: 1.15rem; padding: 0 0.75rem; }}
+  .upper-shelf-props .tip-jar-link svg {{ width: 42px; height: auto; }}
+  .upper-shelf-props .table-cultivars-book svg {{ width: 50px; height: auto; }}
+  .upper-shelf-ledge {{
+    margin: 0 -2px;
+    height: 10px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }}
+  .upper-shelf-riser {{ display: none !important; }}
   .market-table-body > .tip-jar-link,
   .market-table-body > .table-cultivars-book {{
     display: none !important;
@@ -1594,7 +1605,8 @@ body.market-page footer.site-footer {{
   .table-arrow {{ display: none !important; }}
 }}
 @media (max-width: 720px) {{
-  .pole-cactopedia-poster {{ width: 64px; padding: 0.26rem 0.2rem; }}
+  .pole-cactopedia-poster {{ width: 68px; padding: 0.24rem 0.18rem; }}
+  .pole-cactopedia-poster .poster-kicker {{ font-size: 0.37rem; letter-spacing: 0; padding: 0.06rem 0.05rem; }}
 }}
 .welcome-stall-sign {{
   display: inline-flex;
