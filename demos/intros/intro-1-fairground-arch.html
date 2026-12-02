@@ -116,18 +116,42 @@
     .entered-banner.show { display: block; }
 
     @media (max-width: 860px) {
-      body { justify-content: flex-start; padding: 3.1rem 0.65rem 1.4rem; overflow-y: auto; }
-      .arch-svg { max-height: 92px; }
-      .entrance-grid { grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.25rem; }
-      .road-panel { grid-column: 1 / -1; min-height: 175px; order: -1; }
-      .road-svg { min-height: 170px; max-height: 190px; }
-      .enter-sign { bottom: 16px; font-size: 0.82rem; padding: 0.6rem 1.2rem; }
-      .poster-board, .map-board { transform: none; padding: 0.55rem; }
-      .poster-board svg { width: 135px; height: 110px; }
-      .poster-headline { font-size: 1rem; }
-    }
-    @media (max-width: 520px) {
-      .entrance-grid { grid-template-columns: 1fr; }
+      body { justify-content: flex-start; padding: 3rem 0.6rem 1.2rem; overflow-y: auto; }
+      .arch-svg { max-height: 78px; }
+      .entrance-grid {
+        display: flex; flex-direction: column; gap: 0.55rem; margin-top: -4px;
+      }
+      /* 1. Horizontal Banner Poster directly below the entrance arch */
+      .poster-board {
+        order: 1; transform: none; padding: 0.4rem;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .poster-inner {
+        flex-direction: row; align-items: center; text-align: left; gap: 0.6rem;
+        padding: 0.45rem 0.6rem;
+      }
+      .poster-inner svg { width: 68px; height: 56px; flex-shrink: 0; order: -1; }
+      .poster-copy { display: flex; flex-direction: column; gap: 0.14rem; flex: 1; min-width: 0; }
+      .poster-ribbon { align-self: flex-start; font-size: 0.58rem; padding: 0.12rem 0.45rem; }
+      .poster-headline { font-size: 0.92rem; margin: 0.1rem 0 0; line-height: 1.1; }
+      .poster-sub { font-size: 0.6rem; }
+
+      /* 2. Perspective Gravel Road & Enter Gate in the middle */
+      .road-panel {
+        order: 2; min-height: 165px; margin: 0.1rem 0;
+      }
+      .road-svg { min-height: 165px; max-height: 185px; }
+      .enter-sign { bottom: 14px; font-size: 0.8rem; padding: 0.55rem 1.15rem; }
+
+      /* 3. Handheld Fair Map at the bottom, tilted as if consulting it before entering */
+      .map-board {
+        order: 3; transform: perspective(700px) rotateX(8deg);
+        padding: 0.55rem 0.65rem; box-shadow: 0 8px 0 var(--ink);
+        margin-top: 0.15rem;
+      }
+      .map-header { font-size: 0.68rem; margin-bottom: 0.35rem; }
+      .map-svg { max-height: 185px; }
+      .map-foot { font-size: 0.6rem; margin-top: 0.3rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .scene, .pennant, .poster-board, .map-board { animation: none !important; }
@@ -163,11 +187,14 @@
     </svg>
 
     <div class="entrance-grid">
-      <!-- LEFT: Big Illustrated Attraction Poster -->
+      <!-- LEFT (Desktop) / HORIZONTAL BANNER BELOW ARCH (Mobile): Vintage Attraction Poster -->
       <aside class="poster-board" aria-label="Wild Species Attraction Poster">
         <div class="poster-inner">
-          <div class="poster-ribbon">&#9733; LIVE EXHIBITION &#9733;</div>
-          <div class="poster-headline">Newly Discovered Wild Species!</div>
+          <div class="poster-copy">
+            <div class="poster-ribbon">&#9733; LIVE EXHIBITION &#9733;</div>
+            <div class="poster-headline">Newly Discovered Wild Species!</div>
+            <div class="poster-sub">Thorny · Free · Humans &amp; AIs Welcome</div>
+          </div>
           <svg viewBox="0 0 260 210" width="215" height="174" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <!-- Sunburst rays -->
             <g stroke="#E9C46A" stroke-width="5" opacity="0.7">
@@ -195,7 +222,6 @@
             <text x="26" y="42" font-size="22" fill="#C81D25">&#10022;</text>
             <text x="216" y="42" font-size="22" fill="#C81D25">&#10022;</text>
           </svg>
-          <div class="poster-sub">Thorny · Free · Humans &amp; AIs Welcome</div>
         </div>
       </aside>
 
