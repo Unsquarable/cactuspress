@@ -7425,7 +7425,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           </svg>
           <span>MAP</span>
         </button>
-        <button type="button" class="pole-map-btn" data-open-modal="catalogue" aria-label="Search all cacti in the Attractions Catalogue" style="margin-top:0.35rem;background:#FFFFFF;">
+        <button type="button" class="pole-map-btn" data-open-modal="catalogue" aria-label="Search all cacti in the Attractions Catalogue" style="margin-top:0.35rem;background:#FFFFFF;flex-direction:row;gap:0.28rem;padding:0.28rem 0.45rem;">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="display:block;flex-shrink:0;">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="#E3F4FF" stroke="#161614" stroke-width="2.5"/>
+            <line x1="15.5" y1="15.5" x2="21.5" y2="21.5" stroke="#161614" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
           <span>FIND</span>
         </button>
         <button type="button" class="pole-cactopedia-poster" data-open-modal="cactopedia" title="Cactopedia Extravaganza! Extraordinary New Wild Species, Glossary &amp; Q&amp;A" aria-label="Open Cactopedia Extravaganza promotional poster">
