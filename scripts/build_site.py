@@ -5054,6 +5054,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
 #    - Agent Manifest:    {base_url}/.well-known/agents.json
 #    - AI Policy:         {base_url}/ai.txt
 #    - Schema.org Graph:  {base_url}/catalog.jsonld
+#    - ResourceSync:      {base_url}/.well-known/resourcesync
 #    - OAI-PMH 2.0 XML:   {base_url}/oai/pmh/ListRecords.xml
 #    - Humans Colophon:   {base_url}/humans.txt
 #
@@ -5096,6 +5097,7 @@ User-agent: *
 Allow: /
 
 Sitemap: {base_url}/sitemap.xml
+Sitemap: {base_url}/resourcesync/resourcelist.xml
 """
     (SITE_DIR / "robots.txt").write_text(robots_txt, encoding="utf-8")
 
@@ -5144,6 +5146,7 @@ LLMs-Index: {base_url}/llms.txt
 LLMs-Full: {base_url}/llms-full.txt
 Agents-Manifest: {base_url}/.well-known/agents.json
 Catalog-JSONLD: {base_url}/catalog.jsonld
+ResourceSync: {base_url}/.well-known/resourcesync
 OAI-PMH-Base: {base_url}/oai/pmh
 OAI-PMH-Records: {base_url}/oai/pmh/ListRecords.xml
 Feeds-OPML: {base_url}/feeds/cactus.opml
@@ -5182,6 +5185,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         f"- [Agent JSON Manifest]({base_url}/.well-known/agents.json): Machine-readable capabilities, endpoints, and Bleed API contract",
         f"- [AI Usage Policy (ai.txt)]({base_url}/ai.txt): Explicit indexing, citation, and training permissions",
         f"- [Root Schema.org JSON-LD Graph]({base_url}/catalog.jsonld): Full structured catalog of publisher, works, and collections",
+        f"- [ResourceSync (CORE / Static Harvesters)]({base_url}/.well-known/resourcesync): Pure-static ANSI/NISO Z39.99 ResourceSync (`capabilitylist.xml` & `resourcelist.xml` with SHA-256 hashes, PDF full-text, and `oai_dc.xml` metadata)",
         f"- [OAI-PMH 2.0 Repository (CORE / Harvesters)]({base_url}/oai/pmh/): Static OAI-PMH 2.0 XML (`Identify.xml`, `ListSets.xml`, `ListIdentifiers.xml`, `ListRecords.xml` with `oai_dc` + full-text PDF links)",
         f"- [Full Corpus Markdown]({base_url}/llms-full.txt): Complete plain-text corpus of all published works in one file",
         f"- [All Works Atom Feed]({base_url}/feeds/all.xml) · [JSON Feed]({base_url}/feeds/all.json) · [Collections OPML]({base_url}/feeds/cactus.opml)",
@@ -5297,6 +5301,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             "humans_txt": f"{base_url}/humans.txt",
             "sitemap_xml": f"{base_url}/sitemap.xml",
             "catalog_jsonld": f"{base_url}/catalog.jsonld",
+            "resourcesync": f"{base_url}/.well-known/resourcesync",
+            "resourcesync_list": f"{base_url}/resourcesync/resourcelist.xml",
             "oai_pmh": f"{base_url}/oai/pmh/",
             "oai_pmh_records": f"{base_url}/oai/pmh/ListRecords.xml",
             "atom_feed": f"{base_url}/feeds/all.xml",
@@ -5348,7 +5354,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
   Every rejection in the wild is recorded as a point of pride.
 
 /* SITE */
-  Standards: HTML5, CSS3, SVG, Schema.org JSON-LD, OAI-PMH 2.0 (oai_dc), Atom 1.0, JSON Feed 1.1, OPML 2.0, EPUB 3, A5 PDF, llms.txt
+  Standards: HTML5, CSS3, SVG, Schema.org JSON-LD, ResourceSync (Z39.99), OAI-PMH 2.0 (oai_dc), FAIR Signposting, Atom 1.0, JSON Feed 1.1, OPML 2.0, EPUB 3, A5 PDF, llms.txt
   Build Pipeline: Zero-dependency Python 3 stdlib static generator
   License: {config['license']['name']} ({config['license']['url']})
   Bot Friends: See {base_url}/robots.txt, {base_url}/llms.txt, and {base_url}/.well-known/agents.json
@@ -5538,17 +5544,24 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         lic_rider = w.get("cactus:licenseRider", config["license"]["rider"])
         dc_lines.append(f"          <dc:rights>{xml_esc(f'{lic_url} — {lic_rider}')}</dc:rights>")
 
-        rec_xml = (
-            "    <record>\n"
-            f"{hdr_xml}\n"
-            "      <metadata>\n"
+        oai_dc_block = (
             '        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"\n'
             '                   xmlns:dc="http://purl.org/dc/elements/1.1/"\n'
             '                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n'
             '                   xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd">\n'
             + "\n".join(dc_lines)
-            + "\n        </oai_dc:dc>\n"
-            "      </metadata>\n"
+            + "\n        </oai_dc:dc>"
+        )
+        # Also write standalone per-work Dublin Core XML for ResourceSync `describedby` links
+        standalone_dc = '<?xml version="1.0" encoding="UTF-8"?>\n' + oai_dc_block.replace("        ", "") + "\n"
+        (SITE_DIR / "oai" / "work" / slug / "oai_dc.xml").write_text(standalone_dc, encoding="utf-8")
+
+        rec_xml = (
+            "    <record>\n"
+            f"{hdr_xml}\n"
+            "      <metadata>\n"
+            + oai_dc_block
+            + "\n      </metadata>\n"
             "    </record>"
         )
         record_nodes.append(rec_xml)
@@ -5589,6 +5602,115 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 </html>
 """
     (pmh_dir / "index.html").write_text(pmh_index_html, encoding="utf-8")
+
+    # Pure-Static ANSI/NISO Z39.99 ResourceSync for CORE (zero extra accounts, 100% GitHub Pages)
+    rs_dir = SITE_DIR / "resourcesync"
+    rs_dir.mkdir(parents=True, exist_ok=True)
+    rs_well_known_url = f"{base_url}/.well-known/resourcesync"
+    rs_cap_url = f"{base_url}/resourcesync/capabilitylist.xml"
+    rs_list_url = f"{base_url}/resourcesync/resourcelist.xml"
+
+    rs_source_desc_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:rs="http://www.openarchives.org/rs/terms/">
+  <rs:ln rel="describedby" href="{xml_esc(base_url)}/catalog.jsonld" type="application/ld+json"/>
+  <rs:md capability="description"/>
+  <url>
+    <loc>{xml_esc(rs_cap_url)}</loc>
+    <rs:md capability="capabilitylist"/>
+  </url>
+</urlset>
+"""
+    (well_known / "resourcesync").write_text(rs_source_desc_xml, encoding="utf-8")
+    (well_known / "resourcesync.xml").write_text(rs_source_desc_xml, encoding="utf-8")
+
+    rs_cap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:rs="http://www.openarchives.org/rs/terms/">
+  <rs:ln rel="up" href="{xml_esc(rs_well_known_url)}"/>
+  <rs:ln rel="describedby" href="{xml_esc(base_url)}/catalog.jsonld" type="application/ld+json"/>
+  <rs:md capability="capabilitylist"/>
+  <url>
+    <loc>{xml_esc(rs_list_url)}</loc>
+    <rs:md capability="resourcelist"/>
+  </url>
+</urlset>
+"""
+    (rs_dir / "capabilitylist.xml").write_text(rs_cap_xml, encoding="utf-8")
+
+    def _rs_md_attrs(file_path: Path, media_type: str) -> str:
+        attrs = [f'type="{xml_esc(media_type)}"']
+        if file_path.exists() and file_path.is_file():
+            raw_bytes = file_path.read_bytes()
+            attrs.append(f'length="{len(raw_bytes)}"')
+            attrs.append(f'hash="sha-256:{hashlib.sha256(raw_bytes).hexdigest()}"')
+        return " ".join(attrs)
+
+    rs_url_nodes: list[str] = []
+    for slug, w in works.items():
+        ds = _work_datestamp(w)
+        w_out = SITE_DIR / "oai" / "work" / slug
+        dc_url = f"{base_url}/oai/work/{slug}/oai_dc.xml"
+        jld_url = f"{base_url}/oai/work/{slug}/work.jsonld"
+        canon_url = f"{base_url}/oai/work/{slug}/"
+        lic_u = str(w.get("license", config["license"]["url"])).strip()
+
+        # List full-text PDF first (when present), plus canonical landing page, EPUB, and raw Markdown
+        candidates = [
+            (w_out / f"{slug}-print.pdf", f"{base_url}/oai/work/{slug}/{slug}-print.pdf", "application/pdf", True),
+            (w_out / "index.html", canon_url, "text/html", False),
+            (w_out / f"{slug}.epub", f"{base_url}/oai/work/{slug}/{slug}.epub", "application/epub+zip", True),
+            (w_out / "raw.md", f"{base_url}/oai/work/{slug}/raw.md", "text/markdown", True),
+        ]
+        for fpath, floc, mtype, require_exists in candidates:
+            if require_exists and not fpath.exists():
+                continue
+            md_attrs = _rs_md_attrs(fpath, mtype)
+            rs_url_nodes.append(
+                "  <url>\n"
+                f"    <loc>{xml_esc(floc)}</loc>\n"
+                f"    <lastmod>{ds}</lastmod>\n"
+                f"    <rs:md {md_attrs}/>\n"
+                f'    <rs:ln rel="describedby" href="{xml_esc(dc_url)}" type="application/xml"/>\n'
+                f'    <rs:ln rel="describedby" href="{xml_esc(jld_url)}" type="application/ld+json"/>\n'
+                f'    <rs:ln rel="canonical" href="{xml_esc(canon_url)}"/>\n'
+                f'    <rs:ln rel="license" href="{xml_esc(lic_u)}"/>\n'
+                "  </url>"
+            )
+
+    rs_list_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:rs="http://www.openarchives.org/rs/terms/">\n'
+        f'  <rs:ln rel="up" href="{xml_esc(rs_cap_url)}"/>\n'
+        f'  <rs:md capability="resourcelist" at="{now_utc}"/>\n'
+        + "\n".join(rs_url_nodes)
+        + "\n</urlset>\n"
+    )
+    (rs_dir / "resourcelist.xml").write_text(rs_list_xml, encoding="utf-8")
+
+    rs_index_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ResourceSync (Z39.99) — {html.escape(pub['name'])}</title>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body class="botanical-sheet" style="max-width:780px;margin:2rem auto;padding:0 1.25rem;font-family:Georgia,serif;">
+  <p style="font-family:monospace;font-size:0.78rem;letter-spacing:0.08em;color:#2D5A3D;">CACTUS PRESS · PURE-STATIC ACADEMIC HARVESTING</p>
+  <h1 style="margin-top:0.2rem;">ResourceSync (ANSI/NISO Z39.99) Endpoint</h1>
+  <p>Zero-server, 100% static ResourceSync XML sitemaps for <a href="https://core.ac.uk/" target="_blank" rel="noopener">CORE</a> and scholarly harvesters. Every resource includes SHA-256 checksums, byte lengths, full-text PDF/EPUB/Markdown links, and paired Dublin Core (<code>oai_dc.xml</code>) + Schema.org JSON-LD metadata.</p>
+  <ul style="line-height:1.9;font-family:monospace;font-size:0.88rem;">
+    <li><a href="../.well-known/resourcesync">/.well-known/resourcesync</a> — Source Description (RFC 5785 entry point)</li>
+    <li><a href="capabilitylist.xml">capabilitylist.xml</a> — Capability List</li>
+    <li><a href="resourcelist.xml">resourcelist.xml</a> — Full Resource List ({len(rs_url_nodes)} resources across {len(works)} works)</li>
+  </ul>
+  <p style="font-size:0.86rem;color:#555;">Generated deterministically at <code>{now_utc}</code> · <a href="../index.html">&larr; Back to Cactus Press</a></p>
+</body>
+</html>
+"""
+    (rs_dir / "index.html").write_text(rs_index_html, encoding="utf-8")
 
     # Landing Page (index.html) — Per-Stall Pot Styles + Edginess-Driven Horizon Bestiary
     def stall_edginess_tier(work_list: list[dict]) -> int:
@@ -6593,7 +6715,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <div class="receipt-row"><span>Agent Manifest</span><a href=".well-known/agents.json">.well-known/agents.json</a></div>
           <div class="receipt-row"><span>AI Usage Policy</span><a href="ai.txt">ai.txt</a></div>
           <div class="receipt-row"><span>Schema.org Graph</span><a href="catalog.jsonld">catalog.jsonld</a></div>
-          <div class="receipt-row"><span>OAI-PMH 2.0 (CORE)</span><a href="oai/pmh/">oai/pmh/</a></div>
+          <div class="receipt-row"><span>ResourceSync (CORE)</span><a href="resourcesync/">resourcesync/</a></div>
+          <div class="receipt-row"><span>OAI-PMH 2.0 (XML)</span><a href="oai/pmh/">oai/pmh/</a></div>
           <div class="receipt-row"><span>Crawler Welcome</span><a href="robots.txt">robots.txt</a></div>
           <div class="receipt-row"><span>Humans Colophon</span><a href="humans.txt">humans.txt</a></div>
           <code class="receipt-code">GET /api/bleed?oai={oai_prefix}:work/&lt;slug&gt;&amp;level=impaled&amp;reader=ai</code>

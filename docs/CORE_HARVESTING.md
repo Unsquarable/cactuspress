@@ -1,103 +1,41 @@
-# Listing Cactus Press on CORE (`core.ac.uk`) for OAI-PMH Harvesting
+# Listing Cactus Press on CORE (`core.ac.uk`) — Zero Extra Accounts!
 
-Cactus Press automatically builds a complete **OAI-PMH 2.0** (`oai_dc`) repository on every deploy under `/oai/pmh/`:
-
-- `https://cactuspress.eu/oai/pmh/` — Human-readable endpoint index
-- `https://cactuspress.eu/oai/pmh/Identify.xml` — Repository identity, admin email, and OAI identifier scheme
-- `https://cactuspress.eu/oai/pmh/ListMetadataFormats.xml` — `oai_dc` schema declaration
-- `https://cactuspress.eu/oai/pmh/ListSets.xml` — Market Stalls (`stall:<slug>`), `wild`, and `cultivars`
-- `https://cactuspress.eu/oai/pmh/ListIdentifiers.xml` — All OAI headers & datestamps
-- `https://cactuspress.eu/oai/pmh/ListRecords.xml` — Full Dublin Core records, including direct full-text PDF URLs (`https://cactuspress.eu/oai/work/<slug>/<slug>-print.pdf`) so CORE can harvest and index full text
+Cactus Press is 100% harvestable by **CORE** directly from static **GitHub Pages** (`https://cactuspress.eu`) with **zero external servers, zero Cloudflare accounts, and zero quotas**, using **ResourceSync (ANSI/NISO Z39.99)** + **FAIR Signposting** + **HTML Citation Meta Tags**.
 
 ---
 
-## Important Note About Static GitHub Pages & `?verb=` Query Strings
+## Primary Method: Pure-Static ResourceSync on GitHub Pages (Recommended)
 
-Standard OAI-PMH 2.0 harvesters (including CORE's validator) call a single base URL with query parameters, such as:
+CORE officially supports **ResourceSync** as a first-class harvesting protocol alongside OAI-PMH. Unlike OAI-PMH, ResourceSync requires **no `GET` query parameters** — it is pure static XML served directly by GitHub Pages:
 
-```text
-https://cactuspress.eu/oai/pmh?verb=Identify
-https://cactuspress.eu/oai/pmh?verb=ListMetadataFormats
-https://cactuspress.eu/oai/pmh?verb=ListSets
-https://cactuspress.eu/oai/pmh?verb=ListIdentifiers&metadataPrefix=oai_dc
-https://cactuspress.eu/oai/pmh?verb=ListRecords&metadataPrefix=oai_dc
-```
+- **Source Description (RFC 5785 entry point)**: `https://cactuspress.eu/.well-known/resourcesync`
+- **Capability List**: `https://cactuspress.eu/resourcesync/capabilitylist.xml`
+- **Resource List**: `https://cactuspress.eu/resourcesync/resourcelist.xml`
+  - Lists every work's full-text **PDF** (`<slug>-print.pdf`), **EPUB 3**, **Landing Page**, and **raw Markdown**, complete with `lastmod` UTC timestamps, `length`, and `sha-256` checksums.
+  - Every resource links via `<rs:ln rel="describedby">` to both its standalone **Dublin Core XML** (`oai_dc.xml`) and **Schema.org JSON-LD** (`work.jsonld`), plus `<rs:ln rel="license">` (CC BY 4.0) and `<rs:ln rel="canonical">`.
+- **Human-readable overview**: `https://cactuspress.eu/resourcesync/`
 
-Because **GitHub Pages** serves static files and ignores query strings, you should put a tiny free **Cloudflare Worker** (100,000 free requests/day) in front of the static XML files — either on a free `*.workers.dev` URL (e.g. `https://cactus-oai.your-handle.workers.dev/oai/pmh`) or routed on `cactuspress.eu/oai/pmh*` if DNS is on Cloudflare.
+In addition, every work landing page (`/oai/work/<slug>/index.html` and `read.html`) includes:
+- Highwire Press / Google Scholar / CORE Discovery meta tags (`citation_pdf_url`, `citation_title`, `citation_author`, `citation_publication_date`, `citation_abstract`, etc.)
+- Dublin Core HTML meta tags (`DC.title`, `DC.creator`, `DC.identifier`, `DC.rights`, etc.)
+- FAIR Signposting `<link>` headers (`rel="cite-as"`, `rel="item" type="application/pdf"`, `rel="describedby"`, `rel="license"`, `rel="author"` with ORCID)
 
-### Ready-to-Paste Cloudflare Worker (`oai-pmh-router.js`)
+### Step-by-Step: Registering on CORE
 
-```javascript
-const STATIC_ORIGIN = "https://cactuspress.eu/oai/pmh";
-
-const VERB_MAP = {
-  Identify: "Identify.xml",
-  ListMetadataFormats: "ListMetadataFormats.xml",
-  ListSets: "ListSets.xml",
-  ListIdentifiers: "ListIdentifiers.xml",
-  ListRecords: "ListRecords.xml",
-};
-
-export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    const verb = url.searchParams.get("verb");
-
-    if (!verb) {
-      return fetch(`${STATIC_ORIGIN}/index.html`);
-    }
-
-    // Handle GetRecord by filtering ListRecords.xml on the fly
-    if (verb === "GetRecord") {
-      const id = url.searchParams.get("identifier") || "";
-      const res = await fetch(`${STATIC_ORIGIN}/ListRecords.xml`);
-      const xml = await res.text();
-      const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const m = xml.match(new RegExp(`<record>[\\s\\S]*?<identifier>${escapedId}<\\/identifier>[\\s\\S]*?<\\/record>`));
-      const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
-      const body = m
-        ? `<?xml version="1.0" encoding="UTF-8"?>\n<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><responseDate>${now}</responseDate><request verb="GetRecord" identifier="${id}" metadataPrefix="oai_dc">${url.origin}${url.pathname}</request><GetRecord>${m[0]}</GetRecord></OAI-PMH>`
-        : `<?xml version="1.0" encoding="UTF-8"?>\n<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><responseDate>${now}</responseDate><request>${url.origin}${url.pathname}</request><error code="idDoesNotExist">Unknown identifier</error></OAI-PMH>`;
-      return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8" } });
-    }
-
-    const file = VERB_MAP[verb];
-    if (!file) {
-      const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
-      return new Response(
-        `<?xml version="1.0" encoding="UTF-8"?>\n<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><responseDate>${now}</responseDate><request>${url.origin}${url.pathname}</request><error code="badVerb">Unsupported OAI-PMH verb</error></OAI-PMH>`,
-        { headers: { "content-type": "application/xml; charset=utf-8" } }
-      );
-    }
-
-    const upstream = await fetch(`${STATIC_ORIGIN}/${file}`);
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: {
-        "content-type": "application/xml; charset=utf-8",
-        "cache-control": "public, max-age=3600",
-      },
-    });
-  },
-};
-```
+1. Wait ~2 minutes after pushing to `main` so GitHub Actions builds the PDFs and deploys to `https://cactuspress.eu`.
+2. Verify your live ResourceSync files in a browser:
+   - `https://cactuspress.eu/.well-known/resourcesync`
+   - `https://cactuspress.eu/resourcesync/resourcelist.xml` (confirm `<loc>...-print.pdf</loc>` is listed with `type="application/pdf"` and `hash="sha-256:..."`).
+3. Go to **https://core.ac.uk/about/become-a-data-provider** (or **https://core.ac.uk/services/repository-dashboard**) and submit:
+   - **Repository Name**: `Cactus Press`
+   - **Homepage URL**: `https://cactuspress.eu`
+   - **Harvesting Endpoint (ResourceSync)**: `https://cactuspress.eu/.well-known/resourcesync` (or `https://cactuspress.eu/resourcesync/resourcelist.xml`)
+   - **Admin Email**: `cactuspress.eu@gmail.com`
 
 ---
 
-## Step-by-Step: Registering Cactus Press on CORE
+## Optional: Static OAI-PMH 2.0 XML Snapshots
 
-1. **Verify your live OAI-PMH endpoint** (after deploying the Cloudflare Worker above):
-   - Open `<your-oai-base-url>?verb=Identify` and confirm valid XML is returned.
-   - Open `<your-oai-base-url>?verb=ListRecords&metadataPrefix=oai_dc` and confirm every work lists its `https://cactuspress.eu/oai/work/<slug>/<slug>-print.pdf` identifier.
-2. **Optional — Validate with OAI-PMH Validator**:
-   - Run your base URL through `https://oval.base-search.net/` (BASE OAI-PMH validator) to verify zero XML/schema warnings.
-3. **Register on CORE**:
-   - Go to **https://core.ac.uk/services/repository-dashboard** (or **https://core.ac.uk/about/become-a-data-provider**) and click **Become a Data Provider / Register Repository**.
-   - Enter:
-     - **Repository Name**: `Cactus Press`
-     - **Homepage URL**: `https://cactuspress.eu`
-     - **OAI-PMH Base URL**: `<your-oai-base-url>` (e.g. `https://cactuspress.eu/oai/pmh` or your Worker URL)
-     - **Admin Email**: `cactuspress.eu@gmail.com`
-     - **Metadata Format**: `oai_dc`
-4. **Bonus Indexing (Same Endpoint!)**:
-   - You can register the exact same OAI-PMH base URL with **BASE** (`base-search.net`) and **OpenAIRE** (`provide.openaire.eu`) for additional academic discovery.
+Cactus Press also generates static OAI-PMH 2.0 XML files under `https://cactuspress.eu/oai/pmh/` (`Identify.xml`, `ListMetadataFormats.xml`, `ListSets.xml`, `ListIdentifiers.xml`, `ListRecords.xml`).
+
+Because GitHub Pages ignores `?verb=` query strings, if you ever want live OAI-PMH 2.0 query dispatch (e.g. for legacy OAI-only aggregators like BASE), you can optionally place any tiny HTTP router (e.g., a 20-line PHP script or serverless function) in front of those static XML files — completely optional and not required for CORE when using ResourceSync above.
