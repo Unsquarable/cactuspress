@@ -3917,6 +3917,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     --rr-soft: #232824;
   }
   body.reading-room a { color: var(--rr-accent); }
+  body.reading-room a.pill, body.reading-room .pill a { color: #FAF8F2 !important; text-decoration: none; }
+  body.reading-room a.pill:hover { background: var(--rr-accent); }
   body.reading-room > main { padding: 48px 0 0 !important; max-width: none !important; margin: 0 !important; }
   .rr-topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 60;
@@ -4044,6 +4046,43 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
   .rr-desk { max-width: 66ch; margin: 2.3rem auto 0; padding-top: 1.6rem; border-top: 3px solid var(--rr-border); }
   .rr-desk-card { background: var(--rr-soft); border: 2px solid var(--rr-border); padding: 0.95rem 1.1rem; margin-bottom: 1rem; font-size: 0.9rem; }
   .rr-desk-card h3 { font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.5rem; }
+  .rr-oai-tap {
+    cursor: pointer; padding: 0.08rem 0.28rem; border-radius: 3px;
+    border: 1px dashed transparent; transition: background 0.15s, border-color 0.15s;
+    user-select: all;
+  }
+  .rr-oai-tap:hover { border-color: var(--rr-border); background: var(--rr-soft); }
+  .rr-oai-tap.armed { background: #FFF3B0; color: #181815; border-color: var(--rr-border); }
+  .rr-oai-hint { display: block; font-size: 0.6rem; color: var(--rr-accent); margin-top: 0.12rem; min-height: 0.85rem; }
+  .rr-share-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.45rem; margin: 0.5rem 0 0.65rem; }
+  .rr-share-thumb {
+    border: 2px solid var(--rr-border); background: var(--rr-soft); padding: 0.25rem; cursor: pointer;
+    text-align: center; font-family: var(--font-mono); font-size: 0.6rem; color: var(--rr-ink);
+  }
+  .rr-share-thumb.active { border-color: var(--rr-accent); box-shadow: 3px 3px 0 var(--rr-accent); background: var(--rr-paper); }
+  .rr-share-thumb img { width: 100%; height: 64px; object-fit: contain; display: block; margin-bottom: 0.2rem; background: #FFF; }
+  .rr-share-preview { display: flex; gap: 0.75rem; align-items: flex-start; flex-wrap: wrap; margin-bottom: 0.65rem; }
+  .rr-share-preview img { width: 140px; height: 140px; object-fit: contain; border: 2px solid var(--rr-border); background: #FFF; flex-shrink: 0; }
+  .rr-share-textarea {
+    width: 100%; min-height: 120px; box-sizing: border-box; font-family: var(--font-mono); font-size: 0.74rem;
+    padding: 0.55rem; border: 2px solid var(--rr-border); background: var(--rr-soft); color: var(--rr-ink); line-height: 1.45;
+  }
+  .bot-shell { max-width: 980px; margin: 1.4rem auto 3rem; padding: 0 1.25rem; }
+  .bot-hero {
+    display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.5rem; align-items: start;
+    background: var(--rr-paper); border: 2.5px solid var(--rr-border); box-shadow: 6px 6px 0 var(--rr-border);
+    padding: 1.4rem; margin-bottom: 1.4rem;
+  }
+  .bot-read-cta {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-family: var(--font-mono); font-size: 0.84rem; font-weight: 800; letter-spacing: 0.04em;
+    padding: 0.62rem 1.15rem; background: var(--rr-accent); color: #FFFFFF !important;
+    border: 2.5px solid var(--rr-border); box-shadow: 4px 4px 0 var(--rr-border);
+    text-decoration: none; cursor: pointer;
+  }
+  .bot-read-cta:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--rr-border); }
+  .bot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+  @media (max-width: 760px) { .bot-hero { grid-template-columns: 1fr; } }
   dialog.rr-cite-dialog {
     width: min(620px, 92vw); padding: 1.15rem 1.25rem;
     background: var(--rr-paper); color: var(--rr-ink);
@@ -4240,6 +4279,33 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         }
         citations_json = json.dumps(citations_map).replace("</", "<\\/")
 
+        # Collect selectable illustrations for the Share modal (Vignettes, Botanical Share Card, Cover, Figures)
+        share_illustrations: list[dict] = []
+        vigs_meta = work.get("cactus:vignettes") or []
+        v_dir_out = w_dir / "vignettes"
+        if v_dir_out.is_dir():
+            for idx_v, svg_f in enumerate(sorted(v_dir_out.glob("*.svg")), start=1):
+                share_illustrations.append({"label": f"Vignette {idx_v}", "src": f"vignettes/{svg_f.name}"})
+        share_illustrations.append({"label": "Botanical Card", "src": "share-card.svg"})
+        if (w_dir / "cover-web.svg").exists():
+            share_illustrations.append({"label": "Book Cover", "src": "cover-web.svg"})
+        assets_out = w_dir / "assets"
+        if assets_out.is_dir():
+            for img_f in sorted(assets_out.iterdir()):
+                if img_f.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".webp") and not img_f.name.startswith("."):
+                    share_illustrations.append({"label": img_f.stem[:18], "src": f"assets/{img_f.name}"})
+        share_illustrations_json = json.dumps(share_illustrations).replace("</", "<\\/")
+        v0_post = (vigs_meta[0].get("postText") if vigs_meta and isinstance(vigs_meta[0], dict) else "") or work.get("description", "")
+        default_micropost = (
+            f"{work['name']}\n"
+            f"{v0_post}\n\n"
+            f"OAI: {work['@id']}\n"
+            f"Botanical Sheet: {canonical_work_url}\n"
+            f"Read: {canonical_work_url}read.html\n"
+            f"#CactusPress"
+        )
+        default_micropost_json = json.dumps(default_micropost).replace("</", "<\\/")
+
         toc_entries = extract_toc(md_raw)
         toc_html = (
             '<div class="rr-toc"><div class="rr-toc-title">Contents</div><ul>'
@@ -4254,6 +4320,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         rr_js = f"""<script>
         (() => {{
           const CITATIONS = {citations_json};
+          const SHARE_ILLUS = {share_illustrations_json};
+          const DEFAULT_MICROPOST = {default_micropost_json};
           const backLink = document.getElementById('rr-back-fair');
           const params = new URLSearchParams(window.location.search);
           const stall = params.get('stall');
@@ -4298,13 +4366,27 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
           backdrop?.addEventListener('click', () => setDrawer(false));
           sidebar?.querySelectorAll('.rr-toc a').forEach(a => a.addEventListener('click', () => setDrawer(false)));
 
-          // Click-to-copy OAI in Specimen card
-          document.getElementById('rr-copy-oai')?.addEventListener('click', async (e) => {{
-            const btn = e.currentTarget;
-            try {{ await navigator.clipboard.writeText(btn.dataset.oai || ''); }} catch (_e) {{}}
-            const prev = btn.textContent;
-            btn.textContent = 'Copied!';
-            setTimeout(() => {{ btn.textContent = prev; }}, 1100);
+          // Two-click OAI copy (1st click arms, 2nd click copies)
+          document.querySelectorAll('.rr-oai-tap').forEach(el => {{
+            let armedTimer = null;
+            el.addEventListener('click', async () => {{
+              const hint = el.parentElement?.querySelector('.rr-oai-hint');
+              if (!el.classList.contains('armed')) {{
+                el.classList.add('armed');
+                if (hint) hint.textContent = 'Click again to copy OAI';
+                clearTimeout(armedTimer);
+                armedTimer = setTimeout(() => {{
+                  el.classList.remove('armed');
+                  if (hint) hint.textContent = '';
+                }}, 3200);
+              }} else {{
+                clearTimeout(armedTimer);
+                el.classList.remove('armed');
+                try {{ await navigator.clipboard.writeText(el.dataset.oai || el.textContent || ''); }} catch (_e) {{}}
+                if (hint) hint.textContent = '✓ OAI copied to clipboard!';
+                setTimeout(() => {{ if (hint) hint.textContent = ''; }}, 1800);
+              }}
+            }});
           }});
 
           // Cite modal (BibTeX, APA, MLA, Chicago, OAI — click-to-copy, zero downloads)
@@ -4333,6 +4415,51 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
           }});
           document.getElementById('rr-cite-close')?.addEventListener('click', () => citeDlg?.close());
 
+          // Share modal (Social Media Micropost + Illustration Picker)
+          const shareDlg = document.getElementById('rr-share-modal');
+          const shareThumbs = document.getElementById('rr-share-thumbs');
+          const shareImg = document.getElementById('rr-share-preview-img');
+          const shareDl = document.getElementById('rr-share-dl-img');
+          const shareTa = document.getElementById('rr-share-text');
+          const shareCount = document.getElementById('rr-share-charcount');
+          let selectedIllus = 0;
+          const renderShareIllus = () => {{
+            if (!shareThumbs || !SHARE_ILLUS.length) return;
+            const cur = SHARE_ILLUS[selectedIllus] || SHARE_ILLUS[0];
+            if (shareImg) {{ shareImg.src = cur.src; shareImg.alt = cur.label; }}
+            if (shareDl) {{ shareDl.href = cur.src; shareDl.download = cur.src.split('/').pop() || 'cactus-illustration.svg'; }}
+            shareThumbs.innerHTML = SHARE_ILLUS.map((it, idx) =>
+              `<button type="button" class="rr-share-thumb ${{idx === selectedIllus ? 'active' : ''}}" data-illus-idx="${{idx}}">` +
+              `<img src="${{it.src}}" alt="${{it.label}}"/><span>${{it.label}}</span></button>`
+            ).join('');
+            shareThumbs.querySelectorAll('[data-illus-idx]').forEach(b => {{
+              b.addEventListener('click', () => {{
+                selectedIllus = Number(b.getAttribute('data-illus-idx') || 0);
+                renderShareIllus();
+              }});
+            }});
+          }};
+          const updateShareCount = () => {{
+            if (shareCount && shareTa) shareCount.textContent = `${{shareTa.value.length}} chars`;
+          }};
+          shareTa?.addEventListener('input', updateShareCount);
+          document.querySelectorAll('[data-open-share]').forEach(b => {{
+            b.addEventListener('click', () => {{
+              if (shareTa && !shareTa.value) shareTa.value = DEFAULT_MICROPOST;
+              updateShareCount();
+              renderShareIllus();
+              shareDlg?.showModal();
+            }});
+          }});
+          document.getElementById('rr-share-copy')?.addEventListener('click', async (e) => {{
+            const btn = e.currentTarget;
+            try {{ await navigator.clipboard.writeText(shareTa ? shareTa.value : DEFAULT_MICROPOST); }} catch (_e) {{}}
+            const prev = btn.textContent;
+            btn.textContent = '✓ Micropost Copied!';
+            setTimeout(() => {{ btn.textContent = prev; }}, 1400);
+          }});
+          document.getElementById('rr-share-close')?.addEventListener('click', () => shareDlg?.close());
+
           const basketBtn = document.getElementById('book-add-basket');
           if (basketBtn) {{
             basketBtn.addEventListener('click', () => {{
@@ -4355,12 +4482,143 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         }})();
         </script>"""
 
-        work_body = f"""
+        shared_modals_html = f"""
+        <dialog id="rr-cite-modal" class="rr-cite-dialog" aria-label="Cite This Work">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+            <strong style="text-transform:uppercase;letter-spacing:0.06em;">Cite This Cactus Specimen</strong>
+            <button type="button" id="rr-cite-close" class="rr-btn">&times; Close</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+            <button type="button" class="rr-btn active" data-cite-style="apa">APA</button>
+            <button type="button" class="rr-btn" data-cite-style="bibtex">BibTeX</button>
+            <button type="button" class="rr-btn" data-cite-style="mla">MLA</button>
+            <button type="button" class="rr-btn" data-cite-style="chicago">Chicago</button>
+            <button type="button" class="rr-btn" data-cite-style="oai">OAI / URL</button>
+          </div>
+          <pre id="rr-cite-pre" class="rr-cite-pre"></pre>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" id="rr-cite-copy" class="rr-btn active">Copy Citation</button>
+          </div>
+        </dialog>
+
+        <dialog id="rr-share-modal" class="rr-cite-dialog" aria-label="Share This Cactus Specimen">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
+            <strong style="text-transform:uppercase;letter-spacing:0.06em;">Share Micropost &amp; Illustration</strong>
+            <button type="button" id="rr-share-close" class="rr-btn">&times; Close</button>
+          </div>
+          <div style="font-size:0.7rem;color:var(--rr-muted);margin-bottom:0.3rem;">1. Choose an illustration to accompany your post:</div>
+          <div id="rr-share-thumbs" class="rr-share-thumbs"></div>
+          <div class="rr-share-preview">
+            <img id="rr-share-preview-img" src="share-card.svg" alt="Selected illustration"/>
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:0.7rem;color:var(--rr-muted);margin-bottom:0.25rem;">2. Edit or copy your social micropost (with Title, OAI &amp; links):</div>
+              <textarea id="rr-share-text" class="rr-share-textarea"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.4rem;flex-wrap:wrap;gap:0.4rem;">
+                <span id="rr-share-charcount" style="font-size:0.66rem;color:var(--rr-muted);">0 chars</span>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  <a id="rr-share-dl-img" class="rr-btn" href="share-card.svg" download>&#8595; Save Illustration</a>
+                  <button type="button" id="rr-share-copy" class="rr-btn active">Copy Micropost</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </dialog>
+        """
+
+        botanical_body = f"""
         <header class="rr-topbar">
           <div class="rr-top-left">
             <a id="rr-back-fair" class="rr-btn" href="../../../index.html">&larr; Cactus Fair</a>
           </div>
           <a class="rr-brand" href="../../../index.html" title="Cactus Press — {html.escape(work['name'])}">
+            <svg class="rr-brand-cactus" viewBox="0 0 500 440" width="30" height="26" aria-hidden="true">{sketch_grp}</svg>
+            <span class="rr-brand-text">CACTUS PRESS</span>
+          </a>
+          <div class="rr-top-right">
+            <button type="button" id="rr-mob-menu" class="rr-btn rr-mobile-menu-btn" aria-label="Options">Menu &#9662;</button>
+            <div id="rr-read-controls" class="rr-read-controls">
+              <a class="rr-btn active" href="read.html">Read Full Work &rarr;</a>
+              <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
+              <button type="button" class="rr-btn" data-open-share="1">Share</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="bot-shell">
+          <section class="bot-hero">
+            <div style="text-align:center;">
+              <svg class="rr-emblem" viewBox="0 0 500 440" width="195" height="172" aria-hidden="true">{sketch_grp}</svg>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;">
+                <strong>OAI:</strong> <code class="rr-oai-tap" data-oai="{html.escape(work['@id'])}" title="Click twice to copy OAI">{html.escape(work['@id'])}</code>
+                <span class="rr-oai-hint"></span>
+              </div>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Species:</strong> {html.escape(species_name)}</div>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Edginess:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Stall:</strong> {col_links}</div>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
+            </div>
+            <div>
+              <div class="rr-kicker">Cactus Press · Botanical Specimen Sheet · {html.escape(work.get('@type', 'Article'))}</div>
+              {dom_banner_html}
+              <h1 style="font-size:clamp(1.5rem, 2.8vw, 2.1rem);line-height:1.2;margin:0 0 0.45rem;">{html.escape(work['name'])}</h1>
+              <p class="rr-lead" style="margin-bottom:0.75rem;">{html.escape(work.get('description', ''))}</p>
+              <div class="rr-byline" style="margin-bottom:0.85rem;">
+                <span><strong>Author:</strong> {author_disp_html}</span>
+                <span><strong>Published:</strong> {html.escape(work.get('datePublished', ''))}</span>
+              </div>
+              {kw_html}
+              {abstract_html}
+              <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;margin:1rem 0 0.85rem;">
+                <a class="bot-read-cta" href="read.html">&#128214; Open in Cactus Reading Room &rarr;</a>
+                <button type="button" class="rr-btn" data-open-share="1" style="padding:0.45rem 0.75rem;">Share Micropost</button>
+                <button type="button" class="rr-btn" data-open-cite="1" style="padding:0.45rem 0.75rem;">Cite</button>
+                <a class="rr-btn" href="#rr-bleed-desk" style="padding:0.45rem 0.75rem;">Bleed Report</a>
+              </div>
+              <div class="rr-card-actions" style="margin-top:0.5rem;">
+                {''.join(book_actions)}
+              </div>
+            </div>
+          </section>
+
+          <section aria-label="Botanical Description, Handling Notes and Field Reports">
+            {f'<div class="rr-desk-card">{encounter_block_html}</div>' if encounter_block_html else ''}
+            {f'<div class="rr-desk-card">{handling_blocks_html}</div>' if handling_blocks_html else ''}
+            <div class="bot-grid">
+              <div class="rr-desk-card">
+                <h3>Encounters in the Wild</h3>
+                {''.join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>'}
+                <div style="margin-top:0.6rem;">{accident_btn}</div>
+              </div>
+              <div id="rr-bleed-desk" class="rr-desk-card" style="scroll-margin-top:4.5rem;">
+                <h3>File a Bleeding Report (Email to Stall)</h3>
+                <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">Tap a spine to send a prefilled <code>[BLEED]</code> addendum to the stall curator.</p>
+                <div class="bleed-bar">{bleed_buttons}</div>
+                {f'<div style="margin-top:0.85rem;">{bleeding_reports_html}</div>' if bleeding_reports_html else ''}
+              </div>
+            </div>
+            <div class="rr-desk-card">
+              <h3>Spreading Cactus Cluster &amp; Cultivars</h3>
+              {render_spread_cluster(work, tokens)}
+              <div style="margin-top:0.65rem;display:flex;flex-wrap:wrap;gap:0.45rem;">{spread_btn}</div>
+            </div>
+            {f'<div class="rr-desk-card">{vig_html}</div>' if vig_html else ''}
+            <div style="display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;margin-top:1.4rem;font-family:var(--font-mono);font-size:0.76rem;">
+              <a class="rr-btn" href="../../../index.html">&larr; Return to Cactus Fair</a>
+              <a class="rr-btn active" href="read.html">Open in Cactus Reading Room &rarr;</a>
+            </div>
+          </section>
+        </div>
+        {shared_modals_html}
+        {rr_js}
+        """
+
+        read_body = f"""
+        <header class="rr-topbar">
+          <div class="rr-top-left">
+            <a class="rr-btn" href="index.html">&larr; Botanical Sheet</a>
+            <a id="rr-back-fair" class="rr-btn" href="../../../index.html">Fair</a>
+          </div>
+          <a class="rr-brand" href="index.html" title="Botanical Specimen Sheet — {html.escape(work['name'])}">
             <svg class="rr-brand-cactus" viewBox="0 0 500 440" width="30" height="26" aria-hidden="true">{sketch_grp}</svg>
             <span class="rr-brand-text">CACTUS PRESS</span>
           </a>
@@ -4373,6 +4631,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
               <button type="button" id="rr-font-dec" class="rr-btn" title="Smaller text">A-</button>
               <button type="button" id="rr-font-inc" class="rr-btn" title="Larger text">A+</button>
               <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
+              <button type="button" class="rr-btn" data-open-share="1">Share</button>
+              <a class="rr-btn" href="#rr-bleed-desk">Bleed</a>
             </div>
           </div>
         </header>
@@ -4385,16 +4645,18 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             <button type="button" id="rr-sidebar-close" class="rr-btn rr-sidebar-close" aria-label="Close panel">&times;</button>
             <svg class="rr-emblem" viewBox="0 0 500 440" width="150" height="132" aria-hidden="true">{sketch_grp}</svg>
             <div class="rr-meta-line">
-              <strong>OAI:</strong> <code>{html.escape(work['@id'])}</code>
-              <button type="button" id="rr-copy-oai" class="rr-btn" data-oai="{html.escape(work['@id'])}" style="padding:0.05rem 0.28rem;font-size:0.6rem;margin-left:0.2rem;">Copy</button>
+              <strong>OAI:</strong> <code class="rr-oai-tap" data-oai="{html.escape(work['@id'])}" title="Click twice to copy OAI">{html.escape(work['@id'])}</code>
+              <span class="rr-oai-hint"></span>
             </div>
             <div class="rr-meta-line"><strong>Species:</strong> {html.escape(species_name)}</div>
             <div class="rr-meta-line"><strong>Edginess:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
             <div class="rr-meta-line"><strong>Stall:</strong> {col_links}</div>
             <div class="rr-meta-line"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
-            {f'<div class="rr-meta-line"><strong>Keywords:</strong></div>{kw_html}' if kw_html else ''}
             <div class="rr-card-actions">
+              <a class="rr-btn" href="index.html">Botanical Sheet</a>
               <button type="button" class="rr-btn" data-open-cite="1">Cite</button>
+              <button type="button" class="rr-btn" data-open-share="1">Share</button>
+              <a class="rr-btn" href="#rr-bleed-desk">Bleed Report</a>
               {''.join(book_actions)}
             </div>
             {toc_html}
@@ -4416,56 +4678,44 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
               {md_to_html(md_raw)}
             </article>
 
-            <section class="rr-desk" aria-label="Specimen Reports, Encounters and Reader Dispatches">
-              {f'<div class="rr-desk-card">{encounter_block_html}</div>' if encounter_block_html else ''}
-              {f'<div class="rr-desk-card">{handling_blocks_html}</div>' if handling_blocks_html else ''}
-              <div class="rr-desk-card">
-                <h3>Encounters in the Wild</h3>
-                {''.join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>'}
-                <div style="margin-top:0.6rem;">{accident_btn}</div>
-              </div>
-              <div class="rr-desk-card">
+            <section class="rr-desk" aria-label="Bleeding Report and Reader Dispatches">
+              <div id="rr-bleed-desk" class="rr-desk-card" style="scroll-margin-top:4.5rem;">
                 <h3>File a Bleeding Report (Email to Stall)</h3>
                 <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">Tap a spine to send a prefilled <code>[BLEED]</code> addendum to the stall curator.</p>
                 <div class="bleed-bar">{bleed_buttons}</div>
                 {f'<div style="margin-top:0.85rem;">{bleeding_reports_html}</div>' if bleeding_reports_html else ''}
               </div>
               <div class="rr-desk-card">
-                <h3>Spreading Cactus Cluster &amp; Cultivars</h3>
-                {render_spread_cluster(work, tokens)}
-                <div style="margin-top:0.65rem;display:flex;flex-wrap:wrap;gap:0.45rem;">{spread_btn}</div>
+                <h3>Encounters in the Wild</h3>
+                {''.join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>'}
+                <div style="margin-top:0.6rem;">{accident_btn}</div>
               </div>
-              {f'<div class="rr-desk-card">{vig_html}</div>' if vig_html else ''}
-              <div style="text-align:center;margin-top:1.4rem;font-family:var(--font-mono);font-size:0.76rem;">
-                <a class="rr-btn" href="../../../index.html">&larr; Return to the Cactus Press Exhibition Fair</a>
+              <div style="display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;margin-top:1.4rem;font-family:var(--font-mono);font-size:0.76rem;">
+                <a class="rr-btn" href="index.html">&larr; Botanical Specimen Sheet</a>
+                <a class="rr-btn" href="../../../index.html">Cactus Press Exhibition Fair</a>
               </div>
             </section>
           </main>
         </div>
-
-        <dialog id="rr-cite-modal" class="rr-cite-dialog" aria-label="Cite This Work">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
-            <strong style="text-transform:uppercase;letter-spacing:0.06em;">Cite This Cactus Specimen</strong>
-            <button type="button" id="rr-cite-close" class="rr-btn">&times; Close</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
-            <button type="button" class="rr-btn active" data-cite-style="apa">APA</button>
-            <button type="button" class="rr-btn" data-cite-style="bibtex">BibTeX</button>
-            <button type="button" class="rr-btn" data-cite-style="mla">MLA</button>
-            <button type="button" class="rr-btn" data-cite-style="chicago">Chicago</button>
-            <button type="button" class="rr-btn" data-cite-style="oai">OAI / URL</button>
-          </div>
-          <pre id="rr-cite-pre" class="rr-cite-pre"></pre>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" id="rr-cite-copy" class="rr-btn active">Copy Citation</button>
-          </div>
-        </dialog>
+        {shared_modals_html}
         {rr_js}
         """
         (w_dir / "index.html").write_text(
             page_shell(
-                work["name"],
-                work_body,
+                f"{work['name']} — Botanical Specimen",
+                botanical_body,
+                root_rel="../../../",
+                jsonld=work,
+                show_header=False,
+                body_class="reading-room",
+                extra_head=og_head,
+            ),
+            encoding="utf-8",
+        )
+        (w_dir / "read.html").write_text(
+            page_shell(
+                f"{work['name']} — Reading Room",
+                read_body,
                 root_rel="../../../",
                 jsonld=work,
                 show_header=False,
