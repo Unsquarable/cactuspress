@@ -4273,9 +4273,58 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
   }
 </style>"""
 
+        pdf_canonical_url = f"{base_url}/oai/work/{slug}/{slug}-print.pdf"
+        epub_canonical_url = f"{base_url}/oai/work/{slug}/{slug}.epub"
+        read_canonical_url = f"{base_url}/oai/work/{slug}/read.html"
+        pub_date_raw = str(work.get("datePublished", "2026-01-01")).strip()
+        pub_date_slash = pub_date_raw.replace("-", "/")
+        work_lic_url = str(work.get("license", config["license"]["url"])).strip()
+        work_lang = str(work.get("inLanguage", "en")).strip()
+        work_abs_meta = str(work.get("abstract") or work.get("description") or "").strip()
+        work_kw_meta = ", ".join(str(k).strip() for k in work.get("keywords", []) if str(k).strip())
+
+        scholar_meta_lines = [
+            f'  <link rel="canonical" href="{html.escape(canonical_work_url)}"/>',
+            f'  <link rel="cite-as" href="{html.escape(canonical_work_url)}"/>',
+            f'  <link rel="item" type="application/pdf" href="{html.escape(pdf_canonical_url)}" title="Full-Text PDF (A5)"/>',
+            f'  <link rel="item" type="application/epub+zip" href="{html.escape(epub_canonical_url)}" title="EPUB 3 Edition"/>',
+            f'  <link rel="license" href="{html.escape(work_lic_url)}"/>',
+            f'  <link rel="alternate" type="text/markdown" href="raw.md" title="Raw Markdown for AI Readers"/>',
+            f'  <link rel="describedby" type="application/ld+json" href="work.jsonld" title="Schema.org JSON-LD"/>',
+            f'  <meta name="citation_title" content="{html.escape(work["name"])}"/>',
+        ]
+        for a in author_items:
+            if isinstance(a, dict) and a.get("name"):
+                scholar_meta_lines.append(f'  <meta name="citation_author" content="{html.escape(a["name"])}"/>')
+                scholar_meta_lines.append(f'  <meta name="DC.creator" content="{html.escape(a["name"])}"/>')
+                sa = a.get("sameAs") or a.get("@id") or ""
+                if isinstance(sa, list):
+                    sa = sa[0] if sa else ""
+                sa = str(sa).strip()
+                if sa.startswith("http://") or sa.startswith("https://"):
+                    scholar_meta_lines.append(f'  <link rel="author" href="{html.escape(sa)}"/>')
+        scholar_meta_lines.extend([
+            f'  <meta name="citation_publication_date" content="{html.escape(pub_date_slash)}"/>',
+            f'  <meta name="citation_publisher" content="{html.escape(config["publisher"]["name"])}"/>',
+            f'  <meta name="citation_language" content="{html.escape(work_lang)}"/>',
+            f'  <meta name="citation_public_url" content="{html.escape(canonical_work_url)}"/>',
+            f'  <meta name="citation_pdf_url" content="{html.escape(pdf_canonical_url)}"/>',
+            f'  <meta name="citation_fulltext_html_url" content="{html.escape(read_canonical_url)}"/>',
+            f'  <meta name="DC.title" content="{html.escape(work["name"])}"/>',
+            f'  <meta name="DC.date" content="{html.escape(pub_date_raw)}"/>',
+            f'  <meta name="DC.publisher" content="{html.escape(config["publisher"]["name"])}"/>',
+            f'  <meta name="DC.identifier" content="{html.escape(work["@id"])}"/>',
+            f'  <meta name="DC.language" content="{html.escape(work_lang)}"/>',
+            f'  <meta name="DC.rights" content="{html.escape(work_lic_url)}"/>',
+        ])
+        if work_abs_meta:
+            scholar_meta_lines.append(f'  <meta name="citation_abstract" content="{html.escape(work_abs_meta)}"/>')
+            scholar_meta_lines.append(f'  <meta name="DC.description" content="{html.escape(work_abs_meta)}"/>')
+        if work_kw_meta:
+            scholar_meta_lines.append(f'  <meta name="citation_keywords" content="{html.escape(work_kw_meta)}"/>')
+
         og_head = (
-            f'<link rel="alternate" type="text/markdown" href="raw.md" title="Raw Markdown for AI Readers"/>\n'
-            f'  <link rel="describedby" type="application/ld+json" href="work.jsonld" title="Schema.org JSON-LD"/>\n'
+            "\n".join(scholar_meta_lines) + "\n"
             f'  <meta property="og:type" content="article"/>\n'
             f'  <meta property="og:title" content="{html.escape(work["name"])} — Cactus Press"/>\n'
             f'  <meta property="og:description" content="{html.escape(work.get("description", ""))}"/>\n'
