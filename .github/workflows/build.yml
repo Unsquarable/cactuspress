@@ -26,7 +26,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate, AI-QA & Build Static Portal + EPUBs + Covers + Vignettes
+      - name: Install WeasyPrint & Fonts for Single-Column Linked A5 PDFs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libcairo2 \
+            libgdk-pixbuf-2.0-0 shared-mime-info fonts-liberation fonts-dejavu-core
+          pip install --no-cache-dir weasyprint
+
+      - name: Validate, AI-QA & Build Static Portal + PDFs + EPUBs + Covers + Vignettes
         run: python3 scripts/build.py
 
       - name: Configure GitHub Pages

@@ -3550,6 +3550,10 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         if print_src.exists():
             shutil.copy2(print_src, w_dir / f"{slug}-print.html")
             downloads.insert(1, f'<a class="pill sage" href="{slug}-print.html">Print Edition (A5)</a>')
+        pdf_src = DIST_DIR / "books" / slug / f"{slug}-print.pdf"
+        if pdf_src.exists():
+            shutil.copy2(pdf_src, w_dir / f"{slug}-print.pdf")
+            downloads.insert(0, f'<a class="pill sage" href="{slug}-print.pdf" download>PDF (A5)</a>')
 
         vig_dir = DIST_DIR / "vignettes" / slug
         vig_html = ""
@@ -3633,6 +3637,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         author_disp_html = ", ".join(author_html_parts) or html.escape(author_disp)
 
         book_actions = [
+            f'<a class="paper-btn" href="{slug}-print.pdf" download>⬇ PDF (A5)</a>' if pdf_src.exists() else "",
             f'<a class="paper-btn" href="{slug}.epub" download>⬇ EPUB 3</a>' if epub_src.exists() else "",
             f'<a class="paper-btn" href="{slug}-print.html" target="_blank">Print (A5)</a>' if print_src.exists() else "",
             '<a class="paper-btn" href="raw.md" target="_blank">raw.md</a>',
@@ -3978,6 +3983,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             "description": work.get("description", ""),
             "canonical_url": canonical_work_url,
             "raw_markdown_url": f"{base_url}/oai/work/{slug}/raw.md",
+            "pdf_url": f"{base_url}/oai/work/{slug}/{slug}-print.pdf",
             "epub_url": f"{base_url}/oai/work/{slug}/{slug}.epub",
             "image_svg_url": share_img_url,
             "license": config["license"]["spdx"],
@@ -4999,6 +5005,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
 #    - Agent Manifest:    {base_url}/.well-known/agents.json
 #    - AI Policy:         {base_url}/ai.txt
 #    - Schema.org Graph:  {base_url}/catalog.jsonld
+#    - OAI-PMH 2.0 XML:   {base_url}/oai/pmh/ListRecords.xml
 #    - Humans Colophon:   {base_url}/humans.txt
 #
 #  License: {config['license']['name']} ({config['license']['url']})
@@ -5088,6 +5095,8 @@ LLMs-Index: {base_url}/llms.txt
 LLMs-Full: {base_url}/llms-full.txt
 Agents-Manifest: {base_url}/.well-known/agents.json
 Catalog-JSONLD: {base_url}/catalog.jsonld
+OAI-PMH-Base: {base_url}/oai/pmh
+OAI-PMH-Records: {base_url}/oai/pmh/ListRecords.xml
 Feeds-OPML: {base_url}/feeds/cactus.opml
 """
     (SITE_DIR / "ai.txt").write_text(ai_txt, encoding="utf-8")
@@ -5124,6 +5133,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         f"- [Agent JSON Manifest]({base_url}/.well-known/agents.json): Machine-readable capabilities, endpoints, and Bleed API contract",
         f"- [AI Usage Policy (ai.txt)]({base_url}/ai.txt): Explicit indexing, citation, and training permissions",
         f"- [Root Schema.org JSON-LD Graph]({base_url}/catalog.jsonld): Full structured catalog of publisher, works, and collections",
+        f"- [OAI-PMH 2.0 Repository (CORE / Harvesters)]({base_url}/oai/pmh/): Static OAI-PMH 2.0 XML (`Identify.xml`, `ListSets.xml`, `ListIdentifiers.xml`, `ListRecords.xml` with `oai_dc` + full-text PDF links)",
         f"- [Full Corpus Markdown]({base_url}/llms-full.txt): Complete plain-text corpus of all published works in one file",
         f"- [All Works Atom Feed]({base_url}/feeds/all.xml) · [JSON Feed]({base_url}/feeds/all.json) · [Collections OPML]({base_url}/feeds/cactus.opml)",
         f"- [Sitemap XML]({base_url}/sitemap.xml) · [Robots Welcome]({base_url}/robots.txt) · [Humans Colophon]({base_url}/humans.txt)",
@@ -5148,7 +5158,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         edge_txt = f"Bleed {edge.get('score', '?')}/4 ({edge.get('label', 'Prickly')})"
         llms_lines.append(
             f"- [{w['name']}]({base_url}/oai/work/{slug}/raw.md) — {w.get('description', '')} "
-            f"| OAI: `{w['@id']}` · {edge_txt} · [JSON-LD]({base_url}/oai/work/{slug}/work.jsonld) · [EPUB]({base_url}/oai/work/{slug}/{slug}.epub)"
+            f"| OAI: `{w['@id']}` · {edge_txt} · [JSON-LD]({base_url}/oai/work/{slug}/work.jsonld) · [PDF]({base_url}/oai/work/{slug}/{slug}-print.pdf) · [EPUB]({base_url}/oai/work/{slug}/{slug}.epub)"
         )
     if dom_list:
         llms_lines += ["", "## Cultivars / Sold Out (Domesticated Varieties Acquired by Proper Publishers)"]
@@ -5238,6 +5248,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             "humans_txt": f"{base_url}/humans.txt",
             "sitemap_xml": f"{base_url}/sitemap.xml",
             "catalog_jsonld": f"{base_url}/catalog.jsonld",
+            "oai_pmh": f"{base_url}/oai/pmh/",
+            "oai_pmh_records": f"{base_url}/oai/pmh/ListRecords.xml",
             "atom_feed": f"{base_url}/feeds/all.xml",
             "json_feed": f"{base_url}/feeds/all.json",
             "opml": f"{base_url}/feeds/cactus.opml",
@@ -5287,7 +5299,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
   Every rejection in the wild is recorded as a point of pride.
 
 /* SITE */
-  Standards: HTML5, CSS3, SVG, Schema.org JSON-LD, Atom 1.0, JSON Feed 1.1, OPML 2.0, EPUB 3, llms.txt
+  Standards: HTML5, CSS3, SVG, Schema.org JSON-LD, OAI-PMH 2.0 (oai_dc), Atom 1.0, JSON Feed 1.1, OPML 2.0, EPUB 3, A5 PDF, llms.txt
   Build Pipeline: Zero-dependency Python 3 stdlib static generator
   License: {config['license']['name']} ({config['license']['url']})
   Bot Friends: See {base_url}/robots.txt, {base_url}/llms.txt, and {base_url}/.well-known/agents.json
@@ -5304,6 +5316,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         f"{base_url}/contribute/",
         f"{base_url}/llms.txt",
         f"{base_url}/catalog.jsonld",
+        f"{base_url}/oai/pmh/",
     ]
     for c_slug in collections:
         sitemap_urls.append(f"{base_url}/oai/collection/{c_slug}/")
@@ -5320,6 +5333,213 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 </urlset>
 """
     (SITE_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
+    # Static OAI-PMH 2.0 XML Repository for CORE (core.ac.uk), OpenAIRE & academic harvesters
+    pmh_dir = SITE_DIR / "oai" / "pmh"
+    pmh_dir.mkdir(parents=True, exist_ok=True)
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    pmh_base_url = f"{base_url}/oai/pmh"
+    xml_esc = lambda val: html.escape(str(val or ""), quote=True)
+
+    def _work_datestamp(w: dict) -> str:
+        raw = str(w.get("dateModified") or w.get("datePublished") or today_iso).strip()
+        if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", raw):
+            return raw
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", raw):
+            return f"{raw}T00:00:00Z"
+        return f"{today_iso}T00:00:00Z"
+
+    all_datestamps = sorted(_work_datestamp(w) for w in works.values())
+    earliest_datestamp = all_datestamps[0] if all_datestamps else f"{today_iso}T00:00:00Z"
+    sample_slug = next(iter(works.keys()), "2026-0001")
+    sample_oai = works[sample_slug]["@id"] if works else f"{oai_prefix}:work/{sample_slug}"
+
+    pmh_wrap = lambda req_attrs, inner: (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"\n'
+        '         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n'
+        '         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">\n'
+        f'  <responseDate>{now_utc}</responseDate>\n'
+        f'  <request {req_attrs}>{xml_esc(pmh_base_url)}</request>\n'
+        f'{inner}\n'
+        '</OAI-PMH>\n'
+    )
+
+    identify_xml = pmh_wrap(
+        'verb="Identify"',
+        f"""  <Identify>
+    <repositoryName>{xml_esc(pub['name'])}</repositoryName>
+    <baseURL>{xml_esc(pmh_base_url)}</baseURL>
+    <protocolVersion>2.0</protocolVersion>
+    <adminEmail>{xml_esc(contact_email)}</adminEmail>
+    <earliestDatestamp>{earliest_datestamp}</earliestDatestamp>
+    <deletedRecord>no</deletedRecord>
+    <granularity>YYYY-MM-DDThh:mm:ssZ</granularity>
+    <description>
+      <oai-identifier xmlns="http://www.openarchives.org/OAI/2.0/oai-identifier"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai-identifier http://www.openarchives.org/OAI/2.0/oai-identifier.xsd">
+        <scheme>oai</scheme>
+        <repositoryIdentifier>{xml_esc(pub['domain'])}</repositoryIdentifier>
+        <delimiter>:</delimiter>
+        <sampleIdentifier>{xml_esc(sample_oai)}</sampleIdentifier>
+      </oai-identifier>
+    </description>
+  </Identify>""",
+    )
+    (pmh_dir / "Identify.xml").write_text(identify_xml, encoding="utf-8")
+
+    list_formats_xml = pmh_wrap(
+        'verb="ListMetadataFormats"',
+        """  <ListMetadataFormats>
+    <metadataFormat>
+      <metadataPrefix>oai_dc</metadataPrefix>
+      <schema>http://www.openarchives.org/OAI/2.0/oai_dc.xsd</schema>
+      <metadataNamespace>http://www.openarchives.org/OAI/2.0/oai_dc/</metadataNamespace>
+    </metadataFormat>
+  </ListMetadataFormats>""",
+    )
+    (pmh_dir / "ListMetadataFormats.xml").write_text(list_formats_xml, encoding="utf-8")
+
+    set_nodes: list[str] = [
+        "    <set>\n"
+        "      <setSpec>wild</setSpec>\n"
+        "      <setName>Wild Works (Active Cactus Press Catalog)</setName>\n"
+        "    </set>"
+    ]
+    if dom_list:
+        set_nodes.append(
+            "    <set>\n"
+            "      <setSpec>cultivars</setSpec>\n"
+            "      <setName>Cultivars (Domesticated Varieties)</setName>\n"
+            "    </set>"
+        )
+    for c_slug, col in collections.items():
+        set_desc = str(col.get("description") or "").strip()
+        desc_xml = (
+            "\n      <setDescription>\n"
+            '        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"\n'
+            '                   xmlns:dc="http://purl.org/dc/elements/1.1/">\n'
+            f"          <dc:description>{xml_esc(set_desc)}</dc:description>\n"
+            "        </oai_dc:dc>\n"
+            "      </setDescription>"
+            if set_desc
+            else ""
+        )
+        set_nodes.append(
+            "    <set>\n"
+            f"      <setSpec>stall:{xml_esc(c_slug)}</setSpec>\n"
+            f"      <setName>{xml_esc(col['name'])}</setName>{desc_xml}\n"
+            "    </set>"
+        )
+    list_sets_xml = pmh_wrap(
+        'verb="ListSets"',
+        "  <ListSets>\n" + "\n".join(set_nodes) + "\n  </ListSets>",
+    )
+    (pmh_dir / "ListSets.xml").write_text(list_sets_xml, encoding="utf-8")
+
+    header_nodes: list[str] = []
+    record_nodes: list[str] = []
+    for slug, w in works.items():
+        oai_id = w["@id"]
+        ds = _work_datestamp(w)
+        specs = ["cultivars" if w.get("cactus:domesticated") else "wild"]
+        for cs, _col in work_to_collections.get(slug, []):
+            specs.append(f"stall:{cs}")
+        spec_xml = "\n".join(f"        <setSpec>{xml_esc(sp)}</setSpec>" for sp in specs)
+        hdr_xml = (
+            "      <header>\n"
+            f"        <identifier>{xml_esc(oai_id)}</identifier>\n"
+            f"        <datestamp>{ds}</datestamp>\n"
+            f"{spec_xml}\n"
+            "      </header>"
+        )
+        header_nodes.append(hdr_xml.replace("      ", "    "))
+
+        # Build Dublin Core (oai_dc) fields for CORE full-text harvesting
+        dc_lines: list[str] = [f"          <dc:title>{xml_esc(w['name'])}</dc:title>"]
+        raw_auth = w.get("author")
+        auth_list = raw_auth if isinstance(raw_auth, list) else ([raw_auth] if isinstance(raw_auth, dict) else [])
+        for a in auth_list:
+            if isinstance(a, dict) and a.get("name"):
+                dc_lines.append(f"          <dc:creator>{xml_esc(a['name'])}</dc:creator>")
+        for kw in w.get("keywords", []):
+            if str(kw).strip():
+                dc_lines.append(f"          <dc:subject>{xml_esc(kw)}</dc:subject>")
+        abs_txt = str(w.get("abstract") or "").strip()
+        desc_txt = str(w.get("description") or "").strip()
+        if abs_txt:
+            dc_lines.append(f"          <dc:description>{xml_esc(abs_txt)}</dc:description>")
+        if desc_txt and desc_txt != abs_txt:
+            dc_lines.append(f"          <dc:description>{xml_esc(desc_txt)}</dc:description>")
+        dc_lines.append(f"          <dc:publisher>{xml_esc(pub['name'])}</dc:publisher>")
+        dc_lines.append(f"          <dc:date>{xml_esc(w.get('datePublished', today_iso))}</dc:date>")
+        dc_lines.append("          <dc:type>text</dc:type>")
+        dc_lines.append(f"          <dc:type>{xml_esc(w.get('@type', 'ScholarlyArticle'))}</dc:type>")
+        dc_lines.append("          <dc:format>application/pdf</dc:format>")
+        dc_lines.append("          <dc:format>application/epub+zip</dc:format>")
+        dc_lines.append("          <dc:format>text/html</dc:format>")
+        dc_lines.append("          <dc:format>text/markdown</dc:format>")
+        dc_lines.append(f"          <dc:identifier>{xml_esc(oai_id)}</dc:identifier>")
+        dc_lines.append(f"          <dc:identifier>{xml_esc(f'{base_url}/oai/work/{slug}/')}</dc:identifier>")
+        dc_lines.append(f"          <dc:identifier>{xml_esc(f'{base_url}/oai/work/{slug}/{slug}-print.pdf')}</dc:identifier>")
+        dc_lines.append(f"          <dc:identifier>{xml_esc(f'{base_url}/oai/work/{slug}/{slug}.epub')}</dc:identifier>")
+        dc_lines.append(f"          <dc:language>{xml_esc(w.get('inLanguage', 'en'))}</dc:language>")
+        lic_url = w.get("license", config["license"]["url"])
+        lic_rider = w.get("cactus:licenseRider", config["license"]["rider"])
+        dc_lines.append(f"          <dc:rights>{xml_esc(f'{lic_url} — {lic_rider}')}</dc:rights>")
+
+        rec_xml = (
+            "    <record>\n"
+            f"{hdr_xml}\n"
+            "      <metadata>\n"
+            '        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"\n'
+            '                   xmlns:dc="http://purl.org/dc/elements/1.1/"\n'
+            '                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n'
+            '                   xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd">\n'
+            + "\n".join(dc_lines)
+            + "\n        </oai_dc:dc>\n"
+            "      </metadata>\n"
+            "    </record>"
+        )
+        record_nodes.append(rec_xml)
+
+    list_ids_xml = pmh_wrap(
+        'verb="ListIdentifiers" metadataPrefix="oai_dc"',
+        "  <ListIdentifiers>\n" + "\n".join(header_nodes) + "\n  </ListIdentifiers>",
+    )
+    (pmh_dir / "ListIdentifiers.xml").write_text(list_ids_xml, encoding="utf-8")
+
+    list_records_xml = pmh_wrap(
+        'verb="ListRecords" metadataPrefix="oai_dc"',
+        "  <ListRecords>\n" + "\n".join(record_nodes) + "\n  </ListRecords>",
+    )
+    (pmh_dir / "ListRecords.xml").write_text(list_records_xml, encoding="utf-8")
+
+    pmh_index_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>OAI-PMH 2.0 Repository — {html.escape(pub['name'])}</title>
+  <link rel="stylesheet" href="../../assets/style.css"/>
+</head>
+<body class="botanical-sheet" style="max-width:780px;margin:2rem auto;padding:0 1.25rem;font-family:Georgia,serif;">
+  <p style="font-family:monospace;font-size:0.78rem;letter-spacing:0.08em;color:#2D5A3D;">CACTUS PRESS · ACADEMIC HARVESTING</p>
+  <h1 style="margin-top:0.2rem;">OAI-PMH 2.0 Metadata Repository</h1>
+  <p>Static OAI-PMH 2.0 XML endpoints (Dublin Core <code>oai_dc</code>) for <a href="https://core.ac.uk/" target="_blank" rel="noopener">CORE</a>, OpenAIRE, BASE, and scholarly harvesters. Every record includes canonical OAI identifiers and direct full-text PDF &amp; EPUB links.</p>
+  <ul style="line-height:1.9;font-family:monospace;font-size:0.88rem;">
+    <li><a href="Identify.xml">Identify.xml</a> — Repository identity &amp; admin contact</li>
+    <li><a href="ListMetadataFormats.xml">ListMetadataFormats.xml</a> — Supported schemas (<code>oai_dc</code>)</li>
+    <li><a href="ListSets.xml">ListSets.xml</a> — Collections / Market Stalls ({len(collections)} stalls)</li>
+    <li><a href="ListIdentifiers.xml">ListIdentifiers.xml</a> — OAI headers &amp; datestamps ({len(works)} works)</li>
+    <li><a href="ListRecords.xml">ListRecords.xml</a> — Full Dublin Core metadata + full-text PDF URLs ({len(works)} records)</li>
+  </ul>
+  <p style="font-size:0.86rem;color:#555;">Generated deterministically at <code>{now_utc}</code> · <a href="../../index.html">&larr; Back to Cactus Press</a></p>
+</body>
+</html>
+"""
+    (pmh_dir / "index.html").write_text(pmh_index_html, encoding="utf-8")
 
     # Landing Page (index.html) — Per-Stall Pot Styles + Edginess-Driven Horizon Bestiary
     def stall_edginess_tier(work_list: list[dict]) -> int:
@@ -6324,6 +6544,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <div class="receipt-row"><span>Agent Manifest</span><a href=".well-known/agents.json">.well-known/agents.json</a></div>
           <div class="receipt-row"><span>AI Usage Policy</span><a href="ai.txt">ai.txt</a></div>
           <div class="receipt-row"><span>Schema.org Graph</span><a href="catalog.jsonld">catalog.jsonld</a></div>
+          <div class="receipt-row"><span>OAI-PMH 2.0 (CORE)</span><a href="oai/pmh/">oai/pmh/</a></div>
           <div class="receipt-row"><span>Crawler Welcome</span><a href="robots.txt">robots.txt</a></div>
           <div class="receipt-row"><span>Humans Colophon</span><a href="humans.txt">humans.txt</a></div>
           <code class="receipt-code">GET /api/bleed?oai={oai_prefix}:work/&lt;slug&gt;&amp;level=impaled&amp;reader=ai</code>
