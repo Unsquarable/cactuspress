@@ -1004,12 +1004,11 @@ body.market-page footer.site-footer {{
   outline: none;
 }}
 .table-cultivars-book.empty {{
-  cursor: default;
-  filter: grayscale(0.5) opacity(0.8);
+  cursor: pointer;
 }}
 .table-cultivars-book.empty:hover {{
-  transform: none;
-  filter: grayscale(0.5) opacity(0.8);
+  transform: translateY(-4px) rotate(-2deg);
+  filter: drop-shadow(0 0 10px rgba(255, 224, 102, 0.9));
 }}
 @keyframes hintLeft {{
   0%, 100% {{ transform: translateY(-50%) translateX(0); }}
@@ -1555,24 +1554,49 @@ body.market-page footer.site-footer {{
   .table-scroll {{ gap: 2.2rem; }}
 }}
 @media (max-width: 768px) {{
-  /* Mobile Fair: Pole-to-pole upper shelf (no floating base) holds compact Tip Jar + Cultivars; lower shelf scrolls ONLY cacti */
+  /* Mobile Fair: Two compact pole-mounted side shelves (Cultivars full-size LEFT, Tip Jar RIGHT); lower shelf scrolls ONLY cacti */
   .stall-panel .upper-shelf-wrap {{
     display: flex !important;
-    margin-bottom: 6px;
-    z-index: 3;
+    margin-bottom: 4px;
+    z-index: 15;
+    pointer-events: auto;
   }}
-  .upper-shelf-wrap .upper-scroll {{ display: none !important; }}
-  .upper-shelf-props {{ display: flex !important; gap: 1.15rem; padding: 0 0.75rem; }}
-  .upper-shelf-props .tip-jar-link svg {{ width: 42px; height: auto; }}
-  .upper-shelf-props .table-cultivars-book svg {{ width: 50px; height: auto; }}
-  .upper-shelf-ledge {{
-    margin: 0 -2px;
-    height: 10px;
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-  }}
+  .upper-shelf-wrap .upper-scroll,
+  .upper-shelf-ledge,
   .upper-shelf-riser {{ display: none !important; }}
+  .upper-shelf-props {{
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    padding: 0;
+    gap: 0;
+    position: relative;
+    z-index: 16;
+    pointer-events: auto;
+  }}
+  .upper-shelf-props .table-cultivars-book {{
+    order: 1;
+    position: relative;
+    padding: 0 10px 0 4px;
+    border-bottom: 8px solid #F4F1E8;
+    box-shadow: 0 3px 0 #161614, 0 8px 0 -2px #A47148, 0 10px 0 -2px #161614;
+    border-radius: 0 3px 3px 0;
+    pointer-events: auto;
+    z-index: 17;
+  }}
+  .upper-shelf-props .table-cultivars-book svg {{ width: 92px; height: auto; display: block; }}
+  .upper-shelf-props .tip-jar-link {{
+    order: 2;
+    position: relative;
+    padding: 0 6px 0 10px;
+    border-bottom: 8px solid #F4F1E8;
+    box-shadow: 0 3px 0 #161614, 0 8px 0 -2px #A47148, 0 10px 0 -2px #161614;
+    border-radius: 3px 0 0 3px;
+    pointer-events: auto;
+    z-index: 17;
+  }}
+  .upper-shelf-props .tip-jar-link svg {{ width: 62px; height: auto; display: block; }}
   .market-table-body > .tip-jar-link,
   .market-table-body > .table-cultivars-book {{
     display: none !important;
@@ -5447,9 +5471,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       <text x="126" y="200" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700" fill="#161614">{dom_count}</text>
     </svg>"""
     cultivars_book_html = (
-        f'<button type="button" class="table-cultivars-book{" empty" if dom_is_empty else ""}" '
-        f'{"disabled aria-disabled=\"true\" title=\"Cultivars · Memorial of Lost Species (None Yet)\"" if dom_is_empty else f"data-open-modal=\"memorial\" title=\"Open Cultivars · Memorial of Lost Species ({dom_count})\""} '
-        f'aria-label="{"Empty Cultivars Memorial Book" if dom_is_empty else f"Open Cultivars Memorial Book-Catalogue ({dom_count} Lost Species)"}">'
+        f'<button type="button" class="table-cultivars-book" '
+        f'data-open-modal="memorial" '
+        f'title="Open Cultivars · Memorial of Lost Species ({dom_count})" '
+        f'aria-label="Open Cultivars Memorial Book-Catalogue ({dom_count} Lost Species)">'
         f'{compact_memorial_book_svg}</button>'
     )
 
@@ -6331,7 +6356,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <p>In loving memory of wild cacti successfully grafted, bred thornless, and acclimatised as ornamental plants by proper nurseries.</p>
         </div>
         <div class="memorial-polaroid-grid">
-          {"".join(memorial_album_cards) if memorial_album_cards else "<p style='text-align:center;font-family:var(--font-mono);font-size:0.8rem;'>No species lost yet — every cactus is still wild.</p>"}
+          {"".join(memorial_album_cards) if memorial_album_cards else "<div style='grid-column:1/-1;background:#FAF6EC;border:2px solid #161614;padding:1rem 1.15rem;font-size:0.86rem;line-height:1.55;'><p style='margin:0 0 0.55rem;'><strong>What are Cultivars?</strong> <em>(From the Cactus Press Gazette)</em></p><p style='margin:0 0 0.55rem;'>Sometimes a verified wild cactus is later accepted by a &ldquo;proper&rdquo; publisher or nursery&mdash;successfully grafted, bred thornless, acclimatised for polite shelves, and sold as an ornamental plant behind a paywall. Rather than deleting it, we press a vintage Polaroid of the lost specimen into this tabletop Memorial Book alongside a link to the new ornamental edition.</p><p style='margin:0;font-family:var(--font-mono);font-size:0.76rem;color:#2D5A3D;'><strong>Status:</strong> No wild species have been lost yet &mdash; every cactus at the fair is still wild!</p></div>"}
         </div>
       </div>
     </dialog>
