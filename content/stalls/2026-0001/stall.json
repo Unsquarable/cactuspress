@@ -1,0 +1,22 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "cactus": "https://cactuspress.eu/ns/cactus#"
+  },
+  "@type": "Collection",
+  "@id": "oai:cactuspress.eu:collection/2026-0001",
+  "id": "2026-0001",
+  "name": "Too Big to Succeed",
+  "curator": "Alessio",
+  "contact": "alessio.p.antonini@gmail.com",
+  "description": "Cacti soo bloated, ambitious or dense that do not fit in or crack any pot",
+  "works": [
+    {
+      "id": "2026-0001",
+      "oai": "oai:cactuspress.eu:work/2026-0001",
+      "curatorialNote": "A remarkable examplar sqeezed by its own ambition",
+      "workUrl": "works/2026-0001/work.jsonld",
+      "manuscriptUrl": "works/2026-0001/manuscript.md"
+    }
+  ]
+}

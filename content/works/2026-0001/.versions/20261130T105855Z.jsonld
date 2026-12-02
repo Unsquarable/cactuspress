@@ -1,0 +1,84 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0001",
+  "@type": "ScholarlyArticle",
+  "identifier": "oai:cactuspress.eu:work/2026-0001",
+  "name": "Hypertext as Social Artefact: A Case for Hyperdocumentality",
+  "description": "A non-disciplinary Cactus Press work by Alessio Antonini, Sam Brooker.",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Alessio Antonini",
+      "sameAs": "https://orcid.org/0000-0002-3639-3622"
+    },
+    {
+      "@type": "Person",
+      "name": "Sam Brooker",
+      "sameAs": "https://orcid.org/0000-0003-4708-5649"
+    }
+  ],
+  "datePublished": "2026-11-30",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "non-disciplinary"
+  ],
+  "cactus:publicationStatus": "draft",
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/oai/work/2026-0001/raw.md",
+    "toneNotes": "Theory for social media, forums and similar collaborative objects as Hypertext, adapting the Documentality theory and other communication and speech action theories to describe the ontological",
+    "lastAiReview": "2026-11-30"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 0
+    }
+  ],
+  "cactus:edginess": {
+    "score": 2.0,
+    "label": "Paper Cut",
+    "dominantLevel": "scratched"
+  },
+  "sameAs": [],
+  "cactus:spread": [],
+  "cactus:lastModified": "2026-11-30T10:58:48Z",
+  "cactus:revision": 44,
+  "cactus:editorialEncounter": {
+    "collectedBy": "Alessio",
+    "tale": "Rejected twice from its own community, found and rescued in its thorniest version"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0001",
+  "@type": "Book",
+  "identifier": "oai:cactuspress.eu:work/2026-0001",
+  "name": "Hypertext as Social Artefact: A Case for Hyperdocumentality",
+  "description": "A non-disciplinary Cactus Press work by Alessio Antonini, Sam Brooker.",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Alessio Antonini"
+    },
+    {
+      "@type": "Person",
+      "name": "Sam Brooker"
+    }
+  ],
+  "datePublished": "2026-11-30",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "non-disciplinary"
+  ],
+  "cactus:publicationStatus": "draft",
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/oai/work/2026-0001/raw.md",
+    "toneNotes": "Playful, non-disciplinary Cactus Press voice; metaphors are figurative.",
+    "lastAiReview": "2026-11-30"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 0
+    }
+  ],
+  "cactus:edginess": {
+    "score": 2.0,
+    "label": "Paper Cut",
+    "dominantLevel": "scratched"
+  },
+  "sameAs": [],
+  "cactus:spread": [],
+  "cactus:lastModified": "2026-11-30T10:33:10Z",
+  "cactus:revision": 9
+}

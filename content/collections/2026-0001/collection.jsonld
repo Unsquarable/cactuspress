@@ -1,0 +1,31 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "cactus": "https://cactuspress.eu/ns/cactus#"
+  },
+  "@id": "oai:cactuspress.eu:collection/2026-0001",
+  "@type": [
+    "Collection",
+    "ItemList"
+  ],
+  "identifier": "oai:cactuspress.eu:collection/2026-0001",
+  "name": "Too Big to Succeed",
+  "about": "Curated Cactus Stall",
+  "description": "Cacti soo bloated, ambitious or dense that do not fit in or crack any pot",
+  "curator": "Alessio",
+  "contact": "alessio.p.antonini@gmail.com",
+  "sourceUrl": "content/stalls/2026-0001/stall.json",
+  "keywords": [
+    "cactus-stall"
+  ],
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@id": "oai:cactuspress.eu:work/2026-0001"
+      },
+      "description": "A remarkable examplar sqeezed by its own ambition"
+    }
+  ]
+}
