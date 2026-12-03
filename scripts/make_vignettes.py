@@ -25,9 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import generate_cactus_group, thorn_level_from_work
 from generators.vignettes import compose_vignette_scene
 
-ROOT = Path(__file__).resolve().parent.parent
+from cactus_paths import CONTENT_ROOT as ROOT, engine_path
+
 CONFIG_PATH = ROOT / "cactus.config.json"
-TOKENS_PATH = ROOT / "design" / "brand-tokens.json"
+TOKENS_PATH = engine_path("design", "brand-tokens.json")
 WORKS_DIR = ROOT / "content" / "works"
 DIST_VIGNETTES_DIR = ROOT / "dist" / "vignettes"
 

@@ -22,7 +22,9 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urljoin
 
-ROOT = Path(__file__).resolve().parent.parent
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cactus_paths import CONTENT_ROOT as ROOT
 REGISTRY_PATH = ROOT / "stalls.json"
 CACHE_DIR = ROOT / "content" / "stalls-cache"
 WORKS_DIR = ROOT / "content" / "works"

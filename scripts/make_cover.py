@@ -24,9 +24,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cactus_gen import generate_cactus_group, thorn_level_from_work
+from cactus_paths import CONTENT_ROOT as ROOT, engine_path
 
-ROOT = Path(__file__).resolve().parent.parent
-TOKENS_PATH = ROOT / "design" / "brand-tokens.json"
+TOKENS_PATH = engine_path("design", "brand-tokens.json")
 WORKS_DIR = ROOT / "content" / "works"
 DIST_COVERS_DIR = ROOT / "dist" / "covers"
 

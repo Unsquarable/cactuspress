@@ -8,7 +8,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cactus_paths import CONTENT_ROOT as ROOT
 CONFIG_PATH = ROOT / "cactus.config.json"
 WORKS_DIR = ROOT / "content" / "works"
 COLLECTIONS_DIR = ROOT / "content" / "collections"

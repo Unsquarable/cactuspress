@@ -54,9 +54,10 @@ def stall_color_from_title(title: str) -> str:
     digest = hashlib.sha256(title.strip().lower().encode("utf-8")).digest()
     return STALL_STRIPE_PALETTE[digest[0] % len(STALL_STRIPE_PALETTE)]
 
-ROOT = Path(__file__).resolve().parent.parent
+from cactus_paths import CONTENT_ROOT as ROOT, engine_path
+
 CONFIG_PATH = ROOT / "cactus.config.json"
-TOKENS_PATH = ROOT / "design" / "brand-tokens.json"
+TOKENS_PATH = engine_path("design", "brand-tokens.json")
 CONTENT_DIR = ROOT / "content"
 WORKS_DIR = CONTENT_DIR / "works"
 COLLECTIONS_DIR = CONTENT_DIR / "collections"
@@ -7902,7 +7903,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
   </footer>"""
 
     # Build production portal intro (Proposal 3: 3-Beat Visual Diorama & Vintage Ticket) -> dist/site/intros/intro-3.html
-    intros_src = ROOT / "demos" / "intros"
+    intros_src = engine_path("demos", "intros")
     intros_out = SITE_DIR / "intros"
     intro_files_built: list[str] = []
     intro_sources = [

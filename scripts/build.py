@@ -25,8 +25,13 @@ PIPELINE = [
 
 def main() -> int:
     include_drafts = "--include-drafts" in sys.argv[1:]
+    frozen = bool(getattr(sys, "frozen", False))
     for step in PIPELINE:
-        cmd = [sys.executable, str(SCRIPTS_DIR / step[0]), *step[1:]]
+        script_path = str(SCRIPTS_DIR / step[0])
+        if frozen:
+            cmd = [sys.executable, "--exec-script", script_path, *step[1:]]
+        else:
+            cmd = [sys.executable, script_path, *step[1:]]
         if include_drafts and step[0] == "build_site.py":
             cmd.append("--include-drafts")
         print(f"==> Running {' '.join(step)}")

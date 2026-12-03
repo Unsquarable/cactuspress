@@ -13,7 +13,9 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cactus_paths import CONTENT_ROOT as ROOT
 WORKS_DIR = ROOT / "content" / "works"
 DIST_QA_DIR = ROOT / "dist" / "ai-review"
 
