@@ -57,6 +57,8 @@ Full documentation lives in [`docs/wiki/`](docs/wiki/Home.md) (structured so it 
 - [**Desktop App & Deployment**](docs/wiki/Desktop-App-and-Deployment.md)
 
 Additional technical references in `docs/`:
+- [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) — Updated Master Plan & Architectural Decision Record (`v1.1.0`)
+- [docs/CORE_HARVESTING.md](docs/CORE_HARVESTING.md) — Academic indexing via ResourceSync (Z39.99), OAI-PMH 2.0 & FAIR Signposting
 - [docs/DATA_MODEL_AND_OAI.md](docs/DATA_MODEL_AND_OAI.md)
 - [docs/MAILROOM_WORKFLOW.md](docs/MAILROOM_WORKFLOW.md)
 - [docs/ADMINISTRATOR_GUIDE.md](docs/ADMINISTRATOR_GUIDE.md)
