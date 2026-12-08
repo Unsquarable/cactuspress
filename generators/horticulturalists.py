@@ -546,6 +546,8 @@ def render_horticulturalists_widget(
     members: list[dict[str, Any]],
     widget_id: str = "hort",
     standalone_href: str = "",
+    two_column: bool = False,
+    intro_html: str = "",
 ) -> str:
     """Render the complete self-contained Horticulturalists Postcard + Draggable 2x Loupe + Commentary HTML."""
     svg_markup, positions = render_horticulturalists_svg(members)
@@ -589,23 +591,29 @@ def render_horticulturalists_widget(
         else ""
     )
 
-    return f"""<div class="hort-widget" id="{widget_id}-root">
-  <div class="hort-postcard">
-    <div class="hort-lens-stage" id="{widget_id}-stage" aria-label="Group portrait of the Cactus Press Horticulturalists outside the Botanical Lab">
-      <svg id="{widget_id}-main-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">{svg_markup}</svg>
-      <div class="hort-zoom-lens" id="{widget_id}-lens" aria-hidden="true">
-        <svg id="{widget_id}-lens-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">{svg_markup}</svg>
+    layout_cls = " hort-two-col" if two_column else ""
+    return f"""<div class="hort-widget{layout_cls}" id="{widget_id}-root">
+  <div class="hort-col-photo">
+    <div class="hort-postcard">
+      <div class="hort-lens-stage" id="{widget_id}-stage" aria-label="Group portrait of the Cactus Press Horticulturalists outside the Botanical Lab">
+        <svg id="{widget_id}-main-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">{svg_markup}</svg>
+        <div class="hort-zoom-lens" id="{widget_id}-lens" aria-hidden="true">
+          <svg id="{widget_id}-lens-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">{svg_markup}</svg>
+        </div>
+      </div>
+      <div class="hort-postcard-foot">
+        <span>Move magnifying glass &amp; click (drag on mobile) to inspect who&rsquo;s who</span>
+        <span id="{widget_id}-row-tag">{html.escape(first['row'] if first else 'Front Row')} &middot; {len(payload)} Horticulturalists</span>
       </div>
     </div>
-    <div class="hort-postcard-foot">
-      <span>Move magnifying glass &amp; click (drag on mobile) to inspect who&rsquo;s who</span>
-      <span id="{widget_id}-row-tag">{html.escape(first['row'] if first else 'Front Row')} &middot; {len(payload)} Horticulturalists</span>
+    <div class="hort-pills-bar">
+      <div class="hort-pills" id="{widget_id}-pills">{pills_html}</div>
+      {standalone_link}
     </div>
   </div>
-  <div class="hort-commentary" id="{widget_id}-commentary" aria-live="polite">{first_html}</div>
-  <div class="hort-pills-bar">
-    <div class="hort-pills" id="{widget_id}-pills">{pills_html}</div>
-    {standalone_link}
+  <div class="hort-col-info">
+    {intro_html}
+    <div class="hort-commentary" id="{widget_id}-commentary" aria-live="polite">{first_html}</div>
   </div>
   <script>
   (() => {{
@@ -724,7 +732,23 @@ def render_horticulturalists_widget(
 
 
 HORTICULTURALISTS_CSS = """
+.newspaper-page.newspaper-page-hort { column-count: 1 !important; }
 .hort-widget { margin-top: 0.45rem; }
+.hort-widget.hort-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.hort-widget.hort-two-col .hort-col-info {
+  border-left: 1px solid rgba(22, 22, 20, 0.25);
+  padding-left: 1.15rem;
+}
+.hort-widget.hort-two-col .hort-commentary { margin-top: 0; }
+@media (max-width: 780px) {
+  .hort-widget.hort-two-col { grid-template-columns: 1fr; gap: 0.8rem; }
+  .hort-widget.hort-two-col .hort-col-info { border-left: none; padding-left: 0; }
+}
 .hort-postcard {
   background: #FFFDF8;
   border: 2px solid #161614;

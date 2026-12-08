@@ -6651,10 +6651,15 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           </figure>
         </article>
 
-        <article class="newspaper-page" data-news-page="3">
+        <article class="newspaper-page newspaper-page-hort" data-news-page="3">
           <h3>Page 4 · The Horticulturalists (Editorial Board)</h3>
-          <p style="font-size:0.86rem;line-height:1.5;margin:0 0 0.55rem;">Photographed outside <strong>The Cactus Botanical Lab</strong> — the academics and researchers backing Cactus Press. Move the magnifying glass across the postcard (or drag it on mobile) to inspect who&rsquo;s who.</p>
-          {render_horticulturalists_widget(hort_members, widget_id="gaz-hort", standalone_href="horticulturalists/index.html")}
+          {render_horticulturalists_widget(
+              hort_members,
+              widget_id="gaz-hort",
+              standalone_href="horticulturalists/index.html",
+              two_column=True,
+              intro_html='<p style="font-size:0.84rem;line-height:1.5;margin:0 0 0.65rem;">Photographed outside <strong>The Cactus Botanical Lab</strong> &mdash; the academics and researchers backing Cactus Press. Move the magnifying glass across the postcard (or drag it on mobile) to inspect who&rsquo;s who.</p>',
+          )}
         </article>
         </div>
 
