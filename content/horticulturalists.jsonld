@@ -29,9 +29,11 @@
         "Digital Humanities",
         "Knowledge Graphs"
       ],
-      "cactus:photoComment": "That's Alessio Antonini in the boater hat — a researcher at the Knowledge Media Institute (The Open University), working on hypertext, documentality, and why thorny, non-disciplinary scholarship deserves its own conservatory.",
+      "cactus:photoComment": "That's Alessio Antonini in the Sonoran straw hat and ceremonial desert-stole toga — a researcher at the Knowledge Media Institute (The Open University), working on hypertext, documentality, and why thorny, non-disciplinary scholarship deserves its own conservatory.",
       "cactus:portrait": {
-        "hat": "boater",
+        "garment": "academic-toga",
+        "scarf": "academic-hood",
+        "hat": "sombrero",
         "glasses": true,
         "beard": "stubble",
         "coat": "#2F4F3E"
@@ -57,9 +59,11 @@
         "Interactive Narrative",
         "Design Theory"
       ],
-      "cactus:photoComment": "Right beside him is Sam Brooker — exploring augmented documents, interactive narrative systems, and how human and computational readers engage with unconventional scholarly artefacts.",
+      "cactus:photoComment": "Right beside him in the expedition coat, saffron desert scarf, and pith helmet is Sam Brooker — exploring augmented documents, interactive narrative systems, and how human and computational readers engage with unconventional scholarly artefacts.",
       "cactus:portrait": {
-        "hat": "none",
+        "garment": "expedition-coat",
+        "scarf": "desert-wrap",
+        "hat": "pith-helmet",
         "glasses": true,
         "beard": "none",
         "coat": "#4A3C2E"
@@ -84,9 +88,11 @@
         "Reading Cultures",
         "Open Scholarship"
       ],
-      "cactus:photoComment": "And here is Sally Blackburn-Daniels — bringing literary studies, reading cultures, and critical humanities scholarship to the Botanical Lab's wild-species curation.",
+      "cactus:photoComment": "And here is Sally Blackburn-Daniels in the woven Andean serape poncho and wide botanical sunhat — bringing literary studies, reading cultures, and critical humanities scholarship to the Botanical Lab's wild-species curation.",
       "cactus:portrait": {
-        "hat": "cloche",
+        "garment": "poncho",
+        "scarf": "bandana",
+        "hat": "wide-sunhat",
         "glasses": false,
         "beard": "none",
         "coat": "#6B3830"

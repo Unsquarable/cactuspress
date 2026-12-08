@@ -134,15 +134,119 @@ def _compute_staggered_rows(count: int) -> list[dict[str, Any]]:
 def _draw_person_svg(person: dict[str, Any], x: float, y: float, sc: float, idx: int) -> str:
     portrait = person.get("cactus:portrait") or {}
     default_coats = ["#2F4F3E", "#4A3C2E", "#6B3830", "#2C4251", "#544834"]
+    default_garments = ["academic-toga", "expedition-coat", "poncho"]
+    default_hats = ["sombrero", "pith-helmet", "wide-sunhat", "boater", "beret"]
+    default_scarves = ["academic-hood", "desert-wrap", "bandana"]
+
     coat = html.escape(str(portrait.get("coat") or default_coats[idx % len(default_coats)]))
-    hat = str(portrait.get("hat") or "none").lower()
+    garment = str(portrait.get("garment") or default_garments[idx % len(default_garments)]).lower()
+    hat = str(portrait.get("hat") or default_hats[idx % len(default_hats)]).lower()
+    scarf = str(portrait.get("scarf") or default_scarves[idx % len(default_scarves)]).lower()
     glasses = bool(portrait.get("glasses", False))
     beard = str(portrait.get("beard") or "none").lower()
     iron = "#1B241E"
     skin = "#EBD1B0"
 
+    # Garments: Academic Toga/Gown, Andean/Mexican Desert Poncho, or Botanical Expedition Coat
+    if garment == "academic-toga":
+        body_svg = (
+            # Flowing academic gown/toga with draped shoulder fold
+            f'<path d="M-29,46 L-25,-22 C-24,-37 -13,-43 0,-43 C13,-43 24,-37 25,-22 L29,46 Z" fill="{coat}" stroke="{iron}" stroke-width="2.1"/>'
+            # Pleated gown folds
+            f'<path d="M-12,-20 L-16,45 M12,-20 L16,45" stroke="rgba(255,248,230,0.22)" stroke-width="1.4"/>'
+            # Diagonal desert-woven ceremonial stole/toga drape (terracotta + gold stripe)
+            f'<path d="M-20,-39 L17,45 L26,45 L-8,-42 Z" fill="#C96A3F" stroke="{iron}" stroke-width="1.6"/>'
+            f'<path d="M-15,-39 L20,45" stroke="#FFD23F" stroke-width="2" stroke-dasharray="4 3"/>'
+            # Crisp white collar underneath
+            f'<polygon points="-8,-42 0,-22 8,-42" fill="#FAF6EC" stroke="{iron}" stroke-width="1.3"/>'
+        )
+    elif garment == "poncho":
+        body_svg = (
+            # Draped Andean / Mexican woven desert poncho
+            f'<path d="M-32,38 L-24,-25 C-22,-38 -11,-43 0,-43 C11,-43 22,-38 24,-25 L32,38 L0,47 Z" fill="{coat}" stroke="{iron}" stroke-width="2.1"/>'
+            # Geometric desert serape bands (ochre, sage, cream)
+            '<path d="M-27,8 L27,8" stroke="#E8B84B" stroke-width="4.5"/>'
+            '<path d="M-29,17 L29,17" stroke="#40916C" stroke-width="4"/>'
+            '<path d="M-25,-2 L-17,4 L-9,-2 L-1,4 L7,-2 L15,4 L23,-2" fill="none" stroke="#FAF6EC" stroke-width="1.8"/>'
+            # Fringed hem
+            f'<g stroke="{iron}" stroke-width="1.2">'
+            '<line x1="-26" y1="40" x2="-27" y2="47"/><line x1="-18" y1="42" x2="-19" y2="49"/>'
+            '<line x1="-9" y1="44" x2="-9" y2="50"/><line x1="0" y1="47" x2="0" y2="52"/>'
+            '<line x1="9" y1="44" x2="9" y2="50"/><line x1="18" y1="42" x2="19" y2="49"/>'
+            '<line x1="26" y1="40" x2="27" y2="47"/></g>'
+        )
+    else:
+        # Botanical field-expedition coat with satchel strap & pockets
+        body_svg = (
+            f'<path d="M-27,46 L-23,-22 C-22,-36 -12,-42 0,-42 C12,-42 22,-36 23,-22 L27,46 Z" fill="{coat}" stroke="{iron}" stroke-width="2.1"/>'
+            f'<polygon points="-9,-41 0,-18 9,-41" fill="#FAF6EC" stroke="{iron}" stroke-width="1.4"/>'
+            # Leather field-satchel strap across chest
+            f'<path d="M-19,-37 L18,45 L24,45 L-13,-39 Z" fill="#8C5328" stroke="{iron}" stroke-width="1.4"/>'
+            # Patch pockets
+            f'<rect x="-20" y="10" width="12" height="14" rx="1.5" fill="rgba(255,250,235,0.12)" stroke="{iron}" stroke-width="1.3"/>'
+            f'<rect x="8" y="10" width="12" height="14" rx="1.5" fill="rgba(255,250,235,0.12)" stroke="{iron}" stroke-width="1.3"/>'
+        )
+
+    # Scarves & Academic Hoods
+    scarf_svg = ""
+    if scarf == "desert-wrap":
+        scarf_svg = (
+            f'<path d="M-16,-43 Q0,-34 16,-43 L18,-33 Q0,-24 -18,-33 Z" fill="#E8B84B" stroke="{iron}" stroke-width="1.5"/>'
+            f'<path d="M-15,-38 Q0,-30 15,-38" stroke="#C81D25" stroke-width="1.8" fill="none"/>'
+            f'<path d="M8,-34 L14,4 L4,6 L2,-32 Z" fill="#E8B84B" stroke="{iron}" stroke-width="1.4"/>'
+            f'<line x1="6" y1="-2" x2="12" y2="-3" stroke="#C81D25" stroke-width="2"/>'
+        )
+    elif scarf == "academic-hood":
+        scarf_svg = (
+            f'<path d="M-19,-42 Q0,-26 19,-42 L15,-31 Q0,-17 -15,-31 Z" fill="#2D5A3D" stroke="{iron}" stroke-width="1.5"/>'
+            f'<path d="M-16,-39 Q0,-24 16,-39" stroke="#C81D25" stroke-width="2.4" fill="none"/>'
+        )
+    elif scarf == "bandana":
+        scarf_svg = (
+            f'<polygon points="-15,-42 15,-42 0,-21" fill="#C81D25" stroke="{iron}" stroke-width="1.5"/>'
+            '<circle cx="-5" cy="-36" r="1.1" fill="#FAF6EC"/><circle cx="5" cy="-36" r="1.1" fill="#FAF6EC"/><circle cx="0" cy="-30" r="1.1" fill="#FAF6EC"/>'
+        )
+
+    # Tiny cactus lapel pin on every Horticulturalist
+    cactus_pin_svg = (
+        '<g transform="translate(-14,-14)">'
+        f'<rect x="-2.2" y="-5" width="4.4" height="9" rx="2" fill="#52B788" stroke="{iron}" stroke-width="1"/>'
+        f'<path d="M-2.2,-1 L-4.8,-1 L-4.8,-3.5 M2.2,-2 L4.8,-2 L4.8,-4.5" stroke="#52B788" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+        '<circle cx="0" cy="-6" r="1.6" fill="#FFD23F"/>'
+        '</g>'
+    )
+
+    # Travel & Cactus-Inspired Hats
     hat_svg = ""
-    if hat == "boater":
+    if hat == "sombrero":
+        hat_svg = (
+            # Wide woven desert sombrero with crimson/sage band & tiny cactus bloom
+            f'<ellipse cx="0" cy="-82" rx="33" ry="6.5" fill="#E6CFA0" stroke="{iron}" stroke-width="1.9"/>'
+            f'<path d="M-15,-83 C-14,-103 14,-103 15,-83 Z" fill="#EED9AD" stroke="{iron}" stroke-width="1.9"/>'
+            f'<path d="M-15,-86 Q0,-82 15,-86" stroke="#C81D25" stroke-width="3.5" fill="none"/>'
+            f'<path d="M-15,-89 Q0,-86 15,-89" stroke="#2D5A3D" stroke-width="2" fill="none"/>'
+            f'<circle cx="13" cy="-88" r="3.6" fill="#C81D25" stroke="{iron}" stroke-width="1.2"/>'
+            '<circle cx="13" cy="-88" r="1.3" fill="#FFD23F"/>'
+        )
+    elif hat == "pith-helmet":
+        hat_svg = (
+            # 1910s Botanical Explorer Pith Helmet with sage wrap & cactus crest
+            f'<path d="M-25,-81 Q0,-77 25,-81 Q20,-85 16,-85 L-16,-85 Q-20,-85 -25,-81 Z" fill="#EAE0C5" stroke="{iron}" stroke-width="1.7"/>'
+            f'<path d="M-18,-83 C-18,-104 18,-104 18,-83 Z" fill="#F2E9D2" stroke="{iron}" stroke-width="1.8"/>'
+            f'<rect x="-17.5" y="-88" width="35" height="4.5" fill="#2D5A3D" stroke="{iron}" stroke-width="1.1"/>'
+            f'<circle cx="0" cy="-103" r="2.6" fill="#C97A50" stroke="{iron}" stroke-width="1.2"/>'
+        )
+    elif hat == "wide-sunhat":
+        hat_svg = (
+            # Dramatic Mediterranean / Andean botanical sunhat with cactus flower & ribbon
+            f'<ellipse cx="0" cy="-81" rx="31" ry="7" fill="#DEC491" stroke="{iron}" stroke-width="1.8"/>'
+            f'<path d="M-15,-82 C-15,-98 15,-98 15,-82 Z" fill="#E8D2A4" stroke="{iron}" stroke-width="1.8"/>'
+            f'<path d="M-15,-84 Q0,-80 15,-84" stroke="#C96A3F" stroke-width="3.4" fill="none"/>'
+            f'<circle cx="-13" cy="-86" r="4" fill="#FFD23F" stroke="{iron}" stroke-width="1.2"/>'
+            '<circle cx="-13" cy="-86" r="1.5" fill="#C81D25"/>'
+            f'<path d="M14,-82 Q22,-70 18,-56" stroke="#C96A3F" stroke-width="2.4" fill="none"/>'
+        )
+    elif hat == "boater":
         hat_svg = (
             f'<rect x="-23" y="-85" width="46" height="5.5" rx="2" fill="#EFE4C8" stroke="{iron}" stroke-width="1.8"/>'
             f'<rect x="-14" y="-96" width="28" height="12" fill="#EFE4C8" stroke="{iron}" stroke-width="1.8"/>'
@@ -182,9 +286,7 @@ def _draw_person_svg(person: dict[str, Any], x: float, y: float, sc: float, idx:
     return (
         f'<g class="hort-person" data-slug="{slug}" transform="translate({x:.1f},{y:.1f}) scale({sc:.2f})">'
         '<ellipse cx="0" cy="48" rx="25" ry="5.5" fill="rgba(22,22,20,0.16)"/>'
-        f'<path d="M-26,46 L-22,-22 C-21,-36 -12,-42 0,-42 C12,-42 21,-36 22,-22 L26,46 Z" fill="{coat}" stroke="{iron}" stroke-width="2.1"/>'
-        f'<polygon points="-9,-41 0,-16 9,-41" fill="#FAF6EC" stroke="{iron}" stroke-width="1.4"/>'
-        '<polygon points="-3.2,-36 3.2,-36 1.8,-21 -1.8,-21" fill="#2B4A38"/>'
+        f"{body_svg}{scarf_svg}{cactus_pin_svg}"
         f'<ellipse cx="0" cy="-64" rx="16" ry="19.5" fill="{skin}" stroke="{iron}" stroke-width="1.9"/>'
         '<path d="M-15,-72 C-13,-87 13,-87 15,-72" fill="#2A221B"/>'
         f'<circle cx="-6" cy="-64" r="1.7" fill="{iron}"/><circle cx="6" cy="-64" r="1.7" fill="{iron}"/>'
