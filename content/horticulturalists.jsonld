@@ -80,7 +80,7 @@
     },
     {
       "@type": "Person",
-      "@id": "oai:cactuspress.eu:person/sally-blackburn-daniels",
+      "@id": "https://orcid.org/0000-0001-8849-0494",
       "name": "Sally Blackburn-Daniels",
       "jobTitle": "Horticulturalist & Editorial Board Member",
       "affiliation": {
@@ -89,6 +89,7 @@
       },
       "url": "https://cactuspress.eu/horticulturalists/#sally-blackburn-daniels",
       "sameAs": [
+        "https://orcid.org/0000-0001-8849-0494",
         "https://scholar.google.com/citations?view_op=search_authors&mauthors=Sally+Blackburn-Daniels"
       ],
       "knowsAbout": [
