@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
+from generators.horticulturalists import HORTICULTURALISTS_CSS, render_horticulturalists_widget
 from generators.wild_encounters import render_wild_encounter_svg
 from generators.vignettes import render_fake_mustache_impostor_svg
 from mail_templates import (
@@ -2909,7 +2910,7 @@ footer.site-footer .service-links a:hover {{
   color: var(--crimson);
   background: none;
 }}
-"""
+""" + HORTICULTURALISTS_CSS
 
 
 def page_shell(
@@ -5018,17 +5019,97 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
 """
     (SITE_DIR / "feeds" / "cactus.opml").write_text(opml, encoding="utf-8")
 
+    # Load Editorial Board ("The Horticulturalists") from content/horticulturalists.jsonld
+    hort_src = ROOT / "content" / "horticulturalists.jsonld"
+    hort_doc: dict[str, Any] = {"itemListElement": []}
+    if hort_src.is_file():
+        try:
+            hort_doc = json.loads(hort_src.read_text(encoding="utf-8"))
+        except Exception:
+            hort_doc = {"itemListElement": []}
+    hort_members: list[dict[str, Any]] = [
+        m for m in (hort_doc.get("itemListElement") or []) if isinstance(m, dict) and m.get("name")
+    ]
+    if hort_src.is_file():
+        (SITE_DIR / "horticulturalists.jsonld").write_text(
+            json.dumps(hort_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+
+    # Standalone archival page: /horticulturalists/index.html (with Schema.org Person JSON-LD for AI grounding)
+    hort_dir = SITE_DIR / "horticulturalists"
+    hort_dir.mkdir(parents=True, exist_ok=True)
+    hort_roster_cards: list[str] = []
+    for hm in hort_members:
+        hname = str(hm.get("name") or "")
+        hslug = re.sub(r"[^a-z0-9]+", "-", hname.lower()).strip("-") or "member"
+        hrole = str(hm.get("jobTitle") or "Horticulturalist")
+        haff_raw = hm.get("affiliation")
+        haff = haff_raw.get("name", "") if isinstance(haff_raw, dict) else str(haff_raw or "")
+        hcomment = str(hm.get("cactus:photoComment") or hm.get("description") or "")
+        hareas = [str(a) for a in (hm.get("knowsAbout") or [])]
+        hsame = hm.get("sameAs") or []
+        if isinstance(hsame, str):
+            hsame = [hsame]
+        horcid = next((u for u in hsame if "orcid.org/" in str(u).lower()), "")
+        hscholar = next((u for u in hsame if "scholar.google" in str(u).lower()), "")
+        hweb = str(hm.get("url") or "").strip()
+        hlinks = []
+        if hweb and not hweb.startswith(f"{base_url}/horticulturalists/"):
+            hlinks.append(f'<a class="hort-cred-btn" href="{html.escape(hweb)}" target="_blank" rel="noopener">Website &nearr;</a>')
+        if horcid:
+            hlinks.append(f'<a class="hort-cred-btn" href="{html.escape(horcid)}" target="_blank" rel="noopener"><span class="hort-orcid">iD</span>ORCID &nearr;</a>')
+        if hscholar:
+            hlinks.append(f'<a class="hort-cred-btn" href="{html.escape(hscholar)}" target="_blank" rel="noopener">Google Scholar &nearr;</a>')
+        hort_roster_cards.append(
+            f'<article id="{html.escape(hslug)}" class="card" style="padding:1rem 1.15rem;margin-bottom:0.85rem;">'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.4rem;">'
+            f'<h3 style="margin:0;font-size:1.12rem;">{html.escape(hname)}</h3>'
+            f'<span class="mono" style="font-size:0.72rem;color:var(--sage);font-weight:700;">{html.escape(hrole)}</span>'
+            f'</div>'
+            f'<p style="margin:0.2rem 0 0.45rem;font-size:0.86rem;color:#4A463D;"><strong>{html.escape(haff)}</strong></p>'
+            f'<p style="margin:0 0 0.55rem;font-size:0.9rem;line-height:1.55;">{html.escape(hcomment)}</p>'
+            f'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">'
+            f'<div class="hort-tags">{"".join(f"<span class=hort-tag>{html.escape(a)}</span>" for a in hareas)}</div>'
+            f'<div class="hort-links">{"".join(hlinks)}</div>'
+            f'</div></article>'
+        )
+
+    hort_page_body = f"""
+      <div style="max-width:920px;margin:0 auto;">
+        <p class="mono" style="font-size:0.75rem;color:var(--sage);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.25rem;">Cactus Press &middot; Botanical Lab Editorial Board</p>
+        <h1 style="margin-top:0;">The Horticulturalists</h1>
+        <p style="max-width:740px;line-height:1.6;">The academics, researchers, and botanical curators backing Cactus Press. Inspect the group portrait outside the Cactus Botanical Lab with the magnifying glass (hover &amp; click on desktop, drag on mobile), or browse the structured academic roster below.</p>
+        {render_horticulturalists_widget(hort_members, widget_id="page-hort")}
+        <h2 style="margin-top:2rem;">Academic Roster &amp; Machine-Readable Credentials</h2>
+        {"".join(hort_roster_cards)}
+        <p class="mono" style="font-size:0.74rem;margin-top:1.25rem;">Machine-readable board metadata: <a href="../horticulturalists.jsonld">horticulturalists.jsonld</a> &middot; <a href="../index.html">&larr; Back to Cactus Press Fair</a></p>
+      </div>
+    """
+    (hort_dir / "index.html").write_text(
+        page_shell(
+            title="The Horticulturalists — Cactus Press Editorial Board",
+            body=hort_page_body,
+            root_rel="../",
+            jsonld=hort_doc,
+        ),
+        encoding="utf-8",
+    )
+
     # Root Catalog JSON-LD
+    org_node: dict[str, Any] = {
+        "@type": "Organization",
+        "@id": f"{base_url}/#publisher",
+        "name": config["publisher"]["name"],
+        "url": base_url,
+        "description": config["publisher"]["tagline"],
+    }
+    if hort_members:
+        org_node["member"] = [{"@id": m.get("@id") or m.get("name")} for m in hort_members]
     catalog_graph = {
         "@context": ["https://schema.org", {"cactus": config["publisher"]["namespace"]}],
         "@graph": [
-            {
-                "@type": "Organization",
-                "@id": f"{base_url}/#publisher",
-                "name": config["publisher"]["name"],
-                "url": base_url,
-                "description": config["publisher"]["tagline"],
-            },
+            org_node,
+            *hort_members,
             *works.values(),
             *collections.values(),
         ],
@@ -5055,6 +5136,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
 #    - Agent Manifest:    {base_url}/.well-known/agents.json
 #    - AI Policy:         {base_url}/ai.txt
 #    - Schema.org Graph:  {base_url}/catalog.jsonld
+#    - Editorial Board:   {base_url}/horticulturalists.jsonld
 #    - ResourceSync:      {base_url}/.well-known/resourcesync
 #    - OAI-PMH 2.0 XML:   {base_url}/oai/pmh/ListRecords.xml
 #    - Humans Colophon:   {base_url}/humans.txt
@@ -5195,9 +5277,22 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         "## Editorial Pages",
         f"- [The Cactus Manifesto]({base_url}/manifesto/): Why we publish prickly, non-disciplinary works",
         f"- [The Botanical Lab]({base_url}/greenhouse/): Wild-species verification rules and AI Readability QA",
+        f"- [The Horticulturalists (Editorial Board)]({base_url}/horticulturalists/): Academic board backing Cactus Press ([JSON-LD]({base_url}/horticulturalists.jsonld))",
         f"- [Cactopedia (Glossary & Q&A)]({base_url}/cactopedia/): Plain-language disambiguation of botanical metaphors (cacti, stalls, bleed scale, cultivars) for humans and AI agents",
         f"- [The Cactus License]({base_url}/license/): {config['license']['name']}",
         f"- [Contribute / Tip Jar]({base_url}/contribute/): Submit manuscripts, curate stalls, or mirror works",
+        "",
+        "## The Horticulturalists (Editorial Board & Academic Grounding)",
+        *(
+            [
+                f"- **{m['name']}** — {m.get('jobTitle', 'Horticulturalist')}, "
+                f"{(m.get('affiliation') or {}).get('name', '') if isinstance(m.get('affiliation'), dict) else m.get('affiliation', '')}"
+                + (f" | {', '.join(m.get('sameAs', []))}" if m.get("sameAs") else "")
+                for m in hort_members
+            ]
+            if hort_members
+            else [f"- See [{base_url}/horticulturalists/]({base_url}/horticulturalists/)"]
+        ),
         "",
         "## Market Stalls (Curated Collections)",
     ]
@@ -5302,6 +5397,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             "humans_txt": f"{base_url}/humans.txt",
             "sitemap_xml": f"{base_url}/sitemap.xml",
             "catalog_jsonld": f"{base_url}/catalog.jsonld",
+            "horticulturalists_jsonld": f"{base_url}/horticulturalists.jsonld",
+            "horticulturalists_page": f"{base_url}/horticulturalists/",
             "resourcesync": f"{base_url}/.well-known/resourcesync",
             "resourcesync_list": f"{base_url}/resourcesync/resourcelist.xml",
             "oai_pmh": f"{base_url}/oai/pmh/",
@@ -5332,6 +5429,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             "wild_works": len(wild_list),
             "domesticated_works": len(dom_list),
             "collections": len(collections),
+            "editorial_board_members": len(hort_members),
         },
     }
     well_known = SITE_DIR / ".well-known"
@@ -5368,6 +5466,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         f"{base_url}/",
         f"{base_url}/manifesto/",
         f"{base_url}/greenhouse/",
+        f"{base_url}/horticulturalists/",
+        f"{base_url}/horticulturalists.jsonld",
         f"{base_url}/license/",
         f"{base_url}/contribute/",
         f"{base_url}/llms.txt",
@@ -6550,11 +6650,17 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             <figcaption>Fig. 4 — Dispatch from the Reading Table: Humans &amp; beloved synthetic readers sharing one spine.</figcaption>
           </figure>
         </article>
+
+        <article class="newspaper-page" data-news-page="3">
+          <h3>Page 4 · The Horticulturalists (Editorial Board)</h3>
+          <p style="font-size:0.86rem;line-height:1.5;margin:0 0 0.55rem;">Photographed outside <strong>The Cactus Botanical Lab</strong> — the academics and researchers backing Cactus Press. Move the magnifying glass across the postcard (or drag it on mobile) to inspect who&rsquo;s who.</p>
+          {render_horticulturalists_widget(hort_members, widget_id="gaz-hort", standalone_href="horticulturalists/index.html")}
+        </article>
         </div>
 
         <div class="newspaper-pager">
           <button type="button" id="news-prev" class="paper-btn" aria-label="Previous page">&larr;</button>
-          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 3 · Manifesto</span>
+          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 4 · Manifesto</span>
           <button type="button" id="news-next" class="paper-btn" aria-label="Next page">&rarr;</button>
         </div>
       </div>
@@ -6716,6 +6822,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <div class="receipt-row"><span>Agent Manifest</span><a href=".well-known/agents.json">.well-known/agents.json</a></div>
           <div class="receipt-row"><span>AI Usage Policy</span><a href="ai.txt">ai.txt</a></div>
           <div class="receipt-row"><span>Schema.org Graph</span><a href="catalog.jsonld">catalog.jsonld</a></div>
+          <div class="receipt-row"><span>Editorial Board</span><a href="horticulturalists.jsonld">horticulturalists.jsonld</a></div>
           <div class="receipt-row"><span>ResourceSync (CORE)</span><a href="resourcesync/">resourcesync/</a></div>
           <div class="receipt-row"><span>OAI-PMH 2.0 (XML)</span><a href="oai/pmh/">oai/pmh/</a></div>
           <div class="receipt-row"><span>Crawler Welcome</span><a href="robots.txt">robots.txt</a></div>
@@ -7380,7 +7487,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const newsPrev = document.getElementById('news-prev');
       const newsNext = document.getElementById('news-next');
       const newsStatus = document.getElementById('news-page-status');
-      const NEWS_TITLES = ['Manifesto', 'Botanical Lab', 'AI Readers'];
+      const NEWS_TITLES = ['Manifesto', 'Botanical Lab', 'AI Readers', 'Horticulturalists'];
 
       function showNewsPage(idx) {
         newsIdx = Math.max(0, Math.min(newsPages.length - 1, idx));
@@ -7890,6 +7997,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     bottom_bar = """  <footer class="market-bottom-bar" aria-label="Service links and feeds">
     <div class="bottom-service-links">
       <a href="manifesto/index.html" data-open-modal="newspaper" data-news-page="0">About (Gazette)</a>
+      <a href="horticulturalists/index.html" data-open-modal="newspaper" data-news-page="3">Horticulturalists</a>
       <a href="greenhouse/index.html" data-open-modal="botanical-lab">Botanical Lab</a>
       <a href="cactopedia/index.html" data-open-modal="cactopedia">Cactopedia (Q&amp;A)</a>
       <a href="privacy/index.html" data-open-modal="privacy">Zero Cookies &amp; Terms</a>

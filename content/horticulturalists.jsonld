@@ -1,0 +1,96 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "cactus": "https://cactuspress.eu/ns#"
+  },
+  "@id": "oai:cactuspress.eu:board/horticulturalists",
+  "@type": "ItemList",
+  "name": "The Horticulturalists — Cactus Press Editorial Board",
+  "description": "The academics, researchers, and botanical curators behind the Cactus Press Botanical Lab, grounding non-disciplinary open publishing in serious scholarship.",
+  "itemListElement": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0000-0002-3639-3622",
+      "name": "Alessio Antonini",
+      "jobTitle": "Chief Horticulturalist & Co-Founder",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Knowledge Media Institute, The Open University (UK)"
+      },
+      "url": "https://cactuspress.eu/horticulturalists/#alessio-antonini",
+      "sameAs": [
+        "https://orcid.org/0000-0002-3639-3622",
+        "https://scholar.google.com/citations?view_op=search_authors&mauthors=Alessio+Antonini"
+      ],
+      "knowsAbout": [
+        "Hypertext",
+        "Documentality",
+        "Design Theory",
+        "Digital Humanities",
+        "Knowledge Graphs"
+      ],
+      "cactus:photoComment": "That's Alessio Antonini in the boater hat — a researcher at the Knowledge Media Institute (The Open University), working on hypertext, documentality, and why thorny, non-disciplinary scholarship deserves its own conservatory.",
+      "cactus:portrait": {
+        "hat": "boater",
+        "glasses": true,
+        "beard": "stubble",
+        "coat": "#2F4F3E"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0000-0003-4708-5649",
+      "name": "Sam Brooker",
+      "jobTitle": "Senior Horticulturalist & Co-Founder",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Cactus Press Botanical Lab"
+      },
+      "url": "https://cactuspress.eu/horticulturalists/#sam-brooker",
+      "sameAs": [
+        "https://orcid.org/0000-0003-4708-5649",
+        "https://scholar.google.com/citations?view_op=search_authors&mauthors=Sam+Brooker"
+      ],
+      "knowsAbout": [
+        "Hypertext",
+        "Augmented Documents",
+        "Interactive Narrative",
+        "Design Theory"
+      ],
+      "cactus:photoComment": "Right beside him is Sam Brooker — exploring augmented documents, interactive narrative systems, and how human and computational readers engage with unconventional scholarly artefacts.",
+      "cactus:portrait": {
+        "hat": "none",
+        "glasses": true,
+        "beard": "none",
+        "coat": "#4A3C2E"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "oai:cactuspress.eu:person/sally-blackburn-daniels",
+      "name": "Sally Blackburn-Daniels",
+      "jobTitle": "Horticulturalist & Editorial Board Member",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "The Open University (UK)"
+      },
+      "url": "https://cactuspress.eu/horticulturalists/#sally-blackburn-daniels",
+      "sameAs": [
+        "https://scholar.google.com/citations?view_op=search_authors&mauthors=Sally+Blackburn-Daniels"
+      ],
+      "knowsAbout": [
+        "Digital Humanities",
+        "Literary Studies",
+        "Reading Cultures",
+        "Open Scholarship"
+      ],
+      "cactus:photoComment": "And here is Sally Blackburn-Daniels — bringing literary studies, reading cultures, and critical humanities scholarship to the Botanical Lab's wild-species curation.",
+      "cactus:portrait": {
+        "hat": "cloche",
+        "glasses": false,
+        "beard": "none",
+        "coat": "#6B3830"
+      }
+    }
+  ]
+}
