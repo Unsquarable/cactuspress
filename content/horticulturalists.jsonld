@@ -34,8 +34,12 @@
         "garment": "academic-toga",
         "scarf": "academic-hood",
         "hat": "sombrero",
+        "hair": "bald",
         "glasses": true,
-        "beard": "stubble",
+        "beard": "full",
+        "beardColor": "#3E2F23",
+        "eyeColor": "#2A221B",
+        "heightScale": 1.0,
         "coat": "#2F4F3E"
       }
     },
@@ -64,8 +68,13 @@
         "garment": "expedition-coat",
         "scarf": "desert-wrap",
         "hat": "pith-helmet",
-        "glasses": true,
-        "beard": "none",
+        "hair": "scruffy",
+        "hairColor": "#6B5238",
+        "glasses": false,
+        "beard": "light",
+        "beardColor": "#8C7052",
+        "eyeColor": "#5B92B5",
+        "heightScale": 1.11,
         "coat": "#4A3C2E"
       }
     },
@@ -93,8 +102,12 @@
         "garment": "poncho",
         "scarf": "bandana",
         "hat": "wide-sunhat",
-        "glasses": false,
+        "hair": "long-blonde",
+        "hairColor": "#E3C16F",
+        "glasses": true,
         "beard": "none",
+        "eyeColor": "#3A6B5C",
+        "heightScale": 0.96,
         "coat": "#6B3830"
       }
     }

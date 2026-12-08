@@ -144,6 +144,11 @@ def _draw_person_svg(person: dict[str, Any], x: float, y: float, sc: float, idx:
     scarf = str(portrait.get("scarf") or default_scarves[idx % len(default_scarves)]).lower()
     glasses = bool(portrait.get("glasses", False))
     beard = str(portrait.get("beard") or "none").lower()
+    beard_color = html.escape(str(portrait.get("beardColor") or "#463728"))
+    hair = str(portrait.get("hair") or "short").lower()
+    hair_color = html.escape(str(portrait.get("hairColor") or "#2A221B"))
+    eye_color = html.escape(str(portrait.get("eyeColor") or "#1B241E"))
+    height_scale = float(portrait.get("heightScale") or 1.0)
     iron = "#1B241E"
     skin = "#EBD1B0"
 
@@ -270,27 +275,76 @@ def _draw_person_svg(person: dict[str, Any], x: float, y: float, sc: float, idx:
             f'<line x1="-18" y1="-81" x2="24" y2="-79" stroke="{iron}" stroke-width="2"/>'
         )
 
+    # Hair (behind head for long hair, on crown for short/scruffy, smooth highlight for bald)
+    hair_back_svg = ""
+    hair_front_svg = ""
+    if hair in ("long-blonde", "long", "wavy"):
+        hair_back_svg = (
+            f'<path d="M-19,-72 C-24,-55 -23,-34 -16,-24 L-9,-32 L9,-32 L16,-24 C23,-34 24,-55 19,-72 Z" '
+            f'fill="{hair_color}" stroke="{iron}" stroke-width="1.6"/>'
+        )
+        hair_front_svg = (
+            f'<path d="M-16,-70 C-14,-86 14,-86 16,-70 C10,-77 3,-75 -2,-73 C-8,-75 -13,-75 -16,-70 Z" '
+            f'fill="{hair_color}" stroke="{iron}" stroke-width="1.3"/>'
+        )
+    elif hair == "scruffy":
+        hair_front_svg = (
+            f'<path d="M-17,-68 L-19,-77 L-13,-75 L-11,-85 L-4,-79 L1,-87 L6,-79 L13,-84 L14,-74 L19,-76 L16,-67 '
+            f'C11,-74 -11,-74 -17,-68 Z" fill="{hair_color}" stroke="{iron}" stroke-width="1.3"/>'
+        )
+    elif hair == "bald":
+        hair_front_svg = '<path d="M-7,-77 Q0,-81 7,-77" stroke="rgba(255,252,240,0.65)" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    else:
+        hair_front_svg = f'<path d="M-15,-72 C-13,-87 13,-87 15,-72 Z" fill="{hair_color}"/>'
+
+    # Eyes (supports clear/blue-grey eyes with crisp pupil + catchlight)
+    if eye_color != iron:
+        eyes_svg = (
+            f'<circle cx="-6" cy="-64" r="2.4" fill="#FAF8F2" stroke="{iron}" stroke-width="0.6"/>'
+            f'<circle cx="6" cy="-64" r="2.4" fill="#FAF8F2" stroke="{iron}" stroke-width="0.6"/>'
+            f'<circle cx="-6" cy="-64" r="1.5" fill="{eye_color}"/>'
+            f'<circle cx="6" cy="-64" r="1.5" fill="{eye_color}"/>'
+            f'<circle cx="-6" cy="-64" r="0.65" fill="{iron}"/>'
+            f'<circle cx="6" cy="-64" r="0.65" fill="{iron}"/>'
+            '<circle cx="-6.6" cy="-64.7" r="0.45" fill="#FFFFFF"/>'
+            '<circle cx="5.4" cy="-64.7" r="0.45" fill="#FFFFFF"/>'
+        )
+    else:
+        eyes_svg = f'<circle cx="-6" cy="-64" r="1.7" fill="{iron}"/><circle cx="6" cy="-64" r="1.7" fill="{iron}"/>'
+
     glasses_svg = (
-        f'<g stroke="{iron}" stroke-width="1.6" fill="rgba(255,253,245,0.42)">'
+        f'<g stroke="{iron}" stroke-width="1.6" fill="rgba(255,253,245,0.34)">'
         '<circle cx="-6.5" cy="-64" r="5"/><circle cx="6.5" cy="-64" r="5"/>'
         '<line x1="-1.5" y1="-64" x2="1.5" y2="-64"/></g>'
         if glasses
         else ""
     )
-    beard_svg = (
-        '<path d="M-11,-57 Q0,-44 11,-57 Q9,-49 0,-47 Q-9,-49 -11,-57 Z" fill="#463728"/>'
-        if beard == "full"
-        else ('<path d="M-8,-54 Q0,-49 8,-54" stroke="#5A4734" stroke-width="1.8" fill="none"/>' if beard == "stubble" else "")
-    )
+    if beard == "full":
+        beard_svg = (
+            f'<path d="M-14,-60 C-15,-45 -7,-41 0,-41 C7,-41 15,-45 14,-60 '
+            f'C10,-54 6,-52 0,-52 C-6,-52 -10,-54 -14,-60 Z" fill="{beard_color}" stroke="{iron}" stroke-width="1.2"/>'
+            f'<path d="M-7,-56 Q0,-59 7,-56" stroke="{beard_color}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        )
+    elif beard in ("light", "stubble"):
+        beard_svg = (
+            f'<path d="M-12,-59 C-12,-48 -6,-44 0,-44 C6,-44 12,-48 12,-59 '
+            f'C9,-54 5,-52 0,-52 C-5,-52 -9,-54 -12,-59 Z" fill="{beard_color}" opacity="0.62"/>'
+            f'<path d="M-6,-56 Q0,-58 6,-56" stroke="{beard_color}" stroke-width="1.6" opacity="0.72" fill="none" stroke-linecap="round"/>'
+        )
+    else:
+        beard_svg = ""
+
     slug = html.escape(_slugify(person.get("name", f"member-{idx}")))
+    # Apply subtle individual height offset (taller people stand higher from the same ground baseline y)
+    eff_sc = sc * height_scale
+    y_adj = y - (height_scale - 1.0) * 46.0 * sc
     return (
-        f'<g class="hort-person" data-slug="{slug}" transform="translate({x:.1f},{y:.1f}) scale({sc:.2f})">'
+        f'<g class="hort-person" data-slug="{slug}" transform="translate({x:.1f},{y_adj:.1f}) scale({eff_sc:.2f})">'
         '<ellipse cx="0" cy="48" rx="25" ry="5.5" fill="rgba(22,22,20,0.16)"/>'
-        f"{body_svg}{scarf_svg}{cactus_pin_svg}"
+        f"{body_svg}{scarf_svg}{cactus_pin_svg}{hair_back_svg}"
         f'<ellipse cx="0" cy="-64" rx="16" ry="19.5" fill="{skin}" stroke="{iron}" stroke-width="1.9"/>'
-        '<path d="M-15,-72 C-13,-87 13,-87 15,-72" fill="#2A221B"/>'
-        f'<circle cx="-6" cy="-64" r="1.7" fill="{iron}"/><circle cx="6" cy="-64" r="1.7" fill="{iron}"/>'
-        f'<path d="M-4,-55 Q0,-52.5 4,-55" stroke="{iron}" stroke-width="1.4" fill="none"/>'
+        f"{hair_front_svg}{eyes_svg}"
+        f'<path d="M-4,-54.5 Q0,-52 4,-54.5" stroke="{iron}" stroke-width="1.35" fill="none"/>'
         f"{beard_svg}{glasses_svg}{hat_svg}"
         "</g>"
     )
