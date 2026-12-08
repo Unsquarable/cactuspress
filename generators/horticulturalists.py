@@ -279,9 +279,12 @@ def _draw_person_svg(person: dict[str, Any], x: float, y: float, sc: float, idx:
     hair_back_svg = ""
     hair_front_svg = ""
     if hair in ("long-blonde", "long", "wavy"):
+        # Two separate flowing side locks framing the face & resting on shoulders (center neck stays completely clear!)
         hair_back_svg = (
-            f'<path d="M-19,-72 C-24,-55 -23,-34 -16,-24 L-9,-32 L9,-32 L16,-24 C23,-34 24,-55 19,-72 Z" '
-            f'fill="{hair_color}" stroke="{iron}" stroke-width="1.6"/>'
+            f'<path d="M-15,-74 C-23,-66 -25,-46 -20,-30 C-17,-24 -12,-27 -13,-34 C-15,-44 -14,-58 -12,-68 Z" '
+            f'fill="{hair_color}" stroke="{iron}" stroke-width="1.5"/>'
+            f'<path d="M15,-74 C23,-66 25,-46 20,-30 C17,-24 12,-27 13,-34 C15,-44 14,-58 12,-68 Z" '
+            f'fill="{hair_color}" stroke="{iron}" stroke-width="1.5"/>'
         )
         hair_front_svg = (
             f'<path d="M-16,-70 C-14,-86 14,-86 16,-70 C10,-77 3,-75 -2,-73 C-8,-75 -13,-75 -16,-70 Z" '
