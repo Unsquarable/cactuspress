@@ -5466,8 +5466,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         f"{base_url}/",
         f"{base_url}/manifesto/",
         f"{base_url}/greenhouse/",
+        f"{base_url}/cactopedia/",
         f"{base_url}/horticulturalists/",
         f"{base_url}/horticulturalists.jsonld",
+        f"{base_url}/privacy/",
         f"{base_url}/license/",
         f"{base_url}/contribute/",
         f"{base_url}/llms.txt",
@@ -5478,6 +5480,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         sitemap_urls.append(f"{base_url}/oai/collection/{c_slug}/")
     for slug in works:
         sitemap_urls.append(f"{base_url}/oai/work/{slug}/")
+        sitemap_urls.append(f"{base_url}/oai/work/{slug}/read.html")
         sitemap_urls.append(f"{base_url}/oai/work/{slug}/raw.md")
     sitemap_entries = "\n".join(
         f"  <url><loc>{html.escape(u)}</loc><lastmod>{today_iso}</lastmod></url>"
@@ -7602,30 +7605,65 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         });
       });
 
+      const MODAL_HASH_NAMES = new Set([
+        'gazette', 'horticulturalists', 'botanical-lab', 'privacy', 'cactopedia',
+        'map', 'find', 'tips', 'receipt', 'cultivars', 'guide'
+      ]);
+      function setModalHash(name) {
+        if (!window.history || !window.history.replaceState) return;
+        const target = name ? ('#' + name) : window.location.pathname + window.location.search;
+        try { window.history.replaceState(null, '', target); } catch (_e) {}
+      }
+      function openPortalModal(kind, newsPage, syncHash) {
+        allModals.forEach(m => { if (m.open) m.close(); });
+        let hashKey = '';
+        if (kind === 'botanical-lab' && modalBotanicalLab) { modalBotanicalLab.showModal(); hashKey = 'botanical-lab'; }
+        else if (kind === 'privacy' && modalPrivacy) { modalPrivacy.showModal(); hashKey = 'privacy'; }
+        else if (kind === 'cactopedia' && modalCactopedia) { modalCactopedia.showModal(); hashKey = 'cactopedia'; }
+        else if (kind === 'newspaper') {
+          const pg = Number.isFinite(newsPage) ? newsPage : 0;
+          openNewspaper(pg);
+          hashKey = (pg === 3) ? 'horticulturalists' : 'gazette';
+        }
+        else if (kind === 'map' && modalMarketMap) {
+          modalMarketMap.showModal();
+          hashKey = 'map';
+          const curActive = document.querySelector('#modal-market-map .map-stall-tile.active') || allMapPlots[0];
+          if (curActive) requestAnimationFrame(() => focusMapPlot(curActive));
+        }
+        else if (kind === 'catalogue' && modalCatalogue) {
+          modalCatalogue.showModal();
+          hashKey = 'find';
+          renderCatalogue();
+        }
+        else if (kind === 'tips') { modalTips.showModal(); hashKey = 'tips'; }
+        else if (kind === 'receipt') { modalReceipt.showModal(); hashKey = 'receipt'; }
+        else if (kind === 'memorial' && modalMemorial) { modalMemorial.showModal(); hashKey = 'cultivars'; }
+        else if (kind === 'guide' && modalGuide) { modalGuide.showModal(); hashKey = 'guide'; }
+        if (syncHash !== false && hashKey) setModalHash(hashKey);
+      }
+
+      allModals.forEach(m => {
+        m.addEventListener('close', () => {
+          const curHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+          if (MODAL_HASH_NAMES.has(curHash)) setModalHash('');
+        });
+      });
+
       document.querySelectorAll('[data-open-modal]').forEach(el => {
         el.addEventListener('click', (e) => {
           e.preventDefault();
-          const kind = el.dataset.openModal;
-          allModals.forEach(m => { if (m.open) m.close(); });
-          if (kind === 'botanical-lab' && modalBotanicalLab) modalBotanicalLab.showModal();
-          else if (kind === 'privacy' && modalPrivacy) modalPrivacy.showModal();
-          else if (kind === 'cactopedia' && modalCactopedia) modalCactopedia.showModal();
-          else if (kind === 'newspaper') openNewspaper(parseInt(el.dataset.newsPage || '0', 10));
-          else if (kind === 'map' && modalMarketMap) {
-            modalMarketMap.showModal();
-            const curActive = document.querySelector('#modal-market-map .map-stall-tile.active') || allMapPlots[0];
-            if (curActive) requestAnimationFrame(() => focusMapPlot(curActive));
-          }
-          else if (kind === 'catalogue' && modalCatalogue) {
-            modalCatalogue.showModal();
-            renderCatalogue();
-          }
-          else if (kind === 'tips') modalTips.showModal();
-          else if (kind === 'receipt') modalReceipt.showModal();
-          else if (kind === 'memorial' && modalMemorial) modalMemorial.showModal();
-          else if (kind === 'guide' && modalGuide) modalGuide.showModal();
+          openPortalModal(el.dataset.openModal, parseInt(el.dataset.newsPage || '0', 10), true);
         });
       });
+
+      // Support shareable modal deep links like https://cactuspress.eu/#horticulturalists
+      const initModalHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (initModalHash === 'horticulturalists') openPortalModal('newspaper', 3, false);
+      else if (initModalHash === 'gazette') openPortalModal('newspaper', 0, false);
+      else if (initModalHash === 'find') openPortalModal('catalogue', 0, false);
+      else if (initModalHash === 'cultivars') openPortalModal('memorial', 0, false);
+      else if (MODAL_HASH_NAMES.has(initModalHash)) openPortalModal(initModalHash, 0, false);
 
       if (basketGiftFlag) basketGiftFlag.addEventListener('change', renderBasket);
       if (basketGiftFrom) basketGiftFrom.addEventListener('input', renderBasket);
