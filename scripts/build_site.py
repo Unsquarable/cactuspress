@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
-from generators.horticulturalists import HORTICULTURALISTS_CSS, render_horticulturalists_widget
+from generators.horticulturalists import HORTICULTURALISTS_CSS, render_horticulturalists_svg, render_horticulturalists_widget
 from generators.vines import (
     VINE_SPECIES,
     generate_hanging_cultivar_group,
@@ -7037,13 +7037,27 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
         <article class="newspaper-page newspaper-page-hort" data-news-page="3">
           <h3>Page 4 · The Horticulturalists (Editorial Board)</h3>
-          {render_horticulturalists_widget(
-              hort_members,
-              widget_id="gaz-hort",
-              standalone_href="horticulturalists/index.html",
-              two_column=True,
-              intro_html='<p style="font-size:0.84rem;line-height:1.5;margin:0 0 0.65rem;">Photographed outside <strong>The Cactus Botanical Lab</strong> &mdash; the academics and researchers backing Cactus Press. Move the magnifying glass across the postcard (or drag it on mobile) to inspect who&rsquo;s who.</p>',
-          )}
+          <div class="hort-two-col" style="align-items:start;">
+            <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.55rem 0.55rem 0.6rem;">
+              <a href="horticulturalists/index.html" title="Open the full Editorial Board page to inspect who's who" style="display:block;border:2px solid #161614;overflow:hidden;">
+                {render_horticulturalists_svg(hort_members)[0]}
+              </a>
+              <figcaption class="mono" style="font-size:0.68rem;color:#3D3A34;margin-top:0.42rem;line-height:1.35;">
+                Group photograph outside <strong>The Cactus Botanical Lab</strong> &middot; {len(hort_members)} Horticulturalist{"s" if len(hort_members) != 1 else ""}.
+              </figcaption>
+            </figure>
+            <div>
+              <p style="font-size:0.88rem;line-height:1.56;margin:0 0 0.7rem;">
+                Photographed outside <strong>The Cactus Botanical Lab</strong> in early-twentieth-century expedition style, <strong>The Horticulturalists</strong> are the academics and researchers backing Cactus Press&rsquo;s editorial taxonomy and wild-species verification.
+              </p>
+              <p style="font-size:0.84rem;line-height:1.52;margin:0 0 0.85rem;color:#3D3A34;">
+                <strong>Pictured:</strong> {", ".join(html.escape(str(m.get("name", ""))) for m in hort_members if m.get("name")) or "Editorial Board"}.
+              </p>
+              <p style="margin:0;">
+                <a class="paper-btn" href="horticulturalists/index.html" style="display:inline-block;font-weight:800;">Open Editorial Board Page &amp; Magnifier &nearr;</a>
+              </p>
+            </div>
+          </div>
         </article>
         </div>
 
