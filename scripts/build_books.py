@@ -23,10 +23,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cactus_gen import generate_cactus_group, thorn_level_from_work
+from build_cache import is_fresh, mark_built
 from cactus_paths import CONTENT_ROOT as ROOT, engine_path
-from generators.cuttings import render_cutting_svg
-from generators.vines import generate_trellis_vine_group
+from species import get_species
 
 CONFIG_PATH = ROOT / "cactus.config.json"
 TOKENS_PATH = engine_path("design", "brand-tokens.json")
@@ -494,46 +493,6 @@ def find_work_stalls(slug: str, oai: str) -> list[tuple[str, str]]:
     return stalls
 
 
-def render_vine_trail_xhtml(work: dict) -> str:
-    """Render a clean XHTML Trail of Cuttings section for Wild Vine editions (EPUB 3 & A5 PDF)."""
-    if str(work.get("cactus:speciesType") or "cactus").strip().lower() != "vine":
-        return ""
-    trail = work.get("cactus:vineTrail")
-    if not isinstance(trail, list) or not trail:
-        return ""
-    items: list[str] = []
-    for idx, cut in enumerate(trail, start=1):
-        if not isinstance(cut, dict):
-            continue
-        c_title = html.escape(str(cut.get("title") or f"Cutting #{idx}"))
-        c_year = html.escape(str(cut.get("year") or ""))
-        c_venue = html.escape(str(cut.get("venue") or ""))
-        c_kind = html.escape(str(cut.get("kind") or "paper"))
-        c_url = str(cut.get("url") or "").strip()
-        c_doi = str(cut.get("doi") or "").strip()
-        href = c_url or (f"https://doi.org/{c_doi}" if c_doi else "")
-        t_el = f'<a href="{html.escape(href)}"><strong>{c_title}</strong></a>' if href else f"<strong>{c_title}</strong>"
-        pruned = html.escape(str(cut.get("whatWasPruned") or "").strip())
-        meta = " &middot; ".join(x for x in (c_kind.upper(), c_year, c_venue) if x)
-        cut_svg = render_cutting_svg(cut, width=68, height=68)
-        items.append(
-            f'<li style="list-style:none;display:flex;gap:0.75em;align-items:flex-start;margin-bottom:0.8em;">'
-            f'<div style="flex:0 0 68px;">{cut_svg}</div>'
-            f'<div><p style="margin:0 0 0.25em;">{t_el} <span class="cutting-meta">({meta})</span></p>'
-            + (f'<p style="margin:0;"><em>What was pruned / hidden:</em> {pruned}</p>' if pruned else "")
-            + "</div></li>"
-        )
-    if not items:
-        return ""
-    return (
-        '<section id="sec-vine-trail" class="abstract vine-trail-box">'
-        "<h2>Trail of Cuttings (Connected Works)</h2>"
-        "<p><em>The previously scattered papers, chapters, talks, and interventions across which this core argument was stretched. The text that follows is the <strong>original, unpublished Introduction</strong> this trail never had:</em></p>"
-        f'<ol class="refs-list" style="padding-left:0;">{"".join(items)}</ol>'
-        "</section>"
-    )
-
-
 def build_epub(
     slug: str,
     work: dict,
@@ -650,7 +609,7 @@ table.data-table th { background: #F5F1E6; }
     else:
         abstract_xhtml = ""
 
-    vine_trail_xhtml = render_vine_trail_xhtml(work)
+    evidence_xhtml = get_species(work).render_evidence_xhtml(work)
 
     content_xhtml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -662,7 +621,7 @@ table.data-table th { background: #F5F1E6; }
 <body>
   <article>
     {abstract_xhtml}
-    {vine_trail_xhtml}
+    {evidence_xhtml}
     {body_xhtml}
   </article>
   <footer class="colophon">
@@ -739,43 +698,26 @@ def build_print_edition(
             if af.is_file() and not af.name.startswith("."):
                 shutil.copy2(af, assets_dst / af.name)
 
-    # Procedural botanical emblem (Wild Cactus or Wild Vine trellis — razor-sharp inline vector for WeasyPrint)
-    species_type = str(work.get("cactus:speciesType") or "cactus").strip().lower()
-    is_vine = species_type == "vine"
-    vine_trail_list = work.get("cactus:vineTrail") if isinstance(work.get("cactus:vineTrail"), list) else []
-    vine_trail_xhtml = render_vine_trail_xhtml(work)
+    # Procedural botanical emblem via declarative Species Registry (razor-sharp inline vector for WeasyPrint)
+    sp = get_species(work)
+    evidence_xhtml = sp.render_evidence_xhtml(work)
     edg = work.get("cactus:edginess", {})
     dom = edg.get("dominantLevel", "scratched")
     caution = html.escape(tokens.get("edginessBadges", {}).get(dom, "HANDLE WITH CAUTION"))
     bleed_score = html.escape(str(edg.get("score", "2.0")))
     bleed_label = html.escape(str(edg.get("label", "Prickly")))
-    t_level = thorn_level_from_work(work)
-    if is_vine:
-        cactus_grp, species_name = generate_trellis_vine_group(
-            oai,
-            trail_count=max(3, len(vine_trail_list)),
-            cx=250.0,
-            cy=172.0,
-            scale=0.62,
-            thorn_level=t_level,
-        )
-        cover_edition_sub = "WILD VINE · ORIGINAL UNPUBLISHED INTRODUCTION"
-        cover_scale_name = "Tangle"
-    else:
-        cactus_grp, species_name = generate_cactus_group(
-            oai,
-            thorn_level=t_level,
-            colors=tokens["colors"],
-            cx=250,
-            cy=175,
-            scale=0.62,
-            base="book",
-            show_flower=True,
-            show_bleed=True,
-            show_bandaid=True,
-        )
-        cover_edition_sub = "WILD NON-DISCIPLINARY EDITION"
-        cover_scale_name = "Bleed"
+    cactus_grp, species_name = sp.render_specimen_svg(
+        work,
+        cx=250.0,
+        cy=175.0,
+        scale=0.62,
+        base="book",
+        colors=tokens["colors"],
+        show_bleed=True,
+        show_bandaid=True,
+    )
+    cover_edition_sub = sp.cover_edition_subtitle
+    cover_scale_name = sp.scale_noun
 
     stalls = find_work_stalls(slug, oai)
     stall_links = ", ".join(
@@ -811,8 +753,9 @@ def build_print_edition(
     toc_rows: list[str] = []
     if raw_abstract:
         toc_rows.append('<li class="toc-l2"><a href="#sec-abstract">Abstract</a></li>')
-    if vine_trail_xhtml:
-        toc_rows.append('<li class="toc-l2"><a href="#sec-vine-trail">Trail of Cuttings</a></li>')
+    ev_toc = sp.evidence_toc_entry(work)
+    if ev_toc:
+        toc_rows.append(f'<li class="toc-l2"><a href="#{html.escape(ev_toc[0])}">{html.escape(ev_toc[1])}</a></li>')
     for lvl, anc, txt in toc_items:
         cls = "toc-l2" if lvl <= 2 else "toc-l3"
         toc_rows.append(f'<li class="{cls}"><a href="#{html.escape(anc)}">{html.escape(txt)}</a></li>')
@@ -1581,7 +1524,7 @@ def build_print_edition(
   <!-- PAGE 2: SPECIMEN DOSSIER, ABSTRACT & CLICKABLE TOC -->
   <section class="frontmatter-page" aria-label="Frontmatter and Table of Contents">
     {abstract_html}
-    {vine_trail_xhtml}
+    {evidence_xhtml}
     <div class="meta-panel">
       <div class="meta-row"><span class="meta-label">Author(s)</span> {author_rich}</div>
       <div class="meta-row"><span class="meta-label">Stall</span> {stall_links}</div>
@@ -1631,39 +1574,52 @@ def build_print_edition(
     return html_path
 
 
-def build_books_for_work(slug: str) -> None:
+def build_books_for_work(slug: str, *, force: bool = False) -> bool:
     config = load_json(CONFIG_PATH)
     tokens = load_json(TOKENS_PATH)
     work_dir = WORKS_DIR / slug
+    out_dir = DIST_BOOKS_DIR / slug
+    has_weasy = bool(shutil.which("weasyprint"))
+    outputs = [out_dir / f"{slug}.epub", out_dir / f"{slug}-print.html"]
+    if has_weasy:
+        outputs.append(out_dir / f"{slug}-print.pdf")
+    extra = [CONFIG_PATH, TOKENS_PATH, DIST_COVERS_DIR / slug / "cover-web.svg"]
+    salt = f"weasy={int(has_weasy)}"
+    if is_fresh("books", slug, work_dir, outputs, extra_files=extra, extra_salt=salt, force=force):
+        print(f"Cached books for '{slug}' (unchanged)")
+        return False
+
     work = load_json(work_dir / "work.jsonld")
     md_text = (work_dir / "manuscript.md").read_text(encoding="utf-8")
     body_xhtml, toc_items, _, _ = parse_manuscript_xhtml(md_text)
 
-    out_dir = DIST_BOOKS_DIR / slug
     out_dir.mkdir(parents=True, exist_ok=True)
 
     epub_path = build_epub(slug, work, body_xhtml, toc_items, work_dir, out_dir, config)
     print_path = build_print_edition(slug, work, body_xhtml, toc_items, work_dir, out_dir, config, tokens)
     pdf_path = out_dir / f"{slug}-print.pdf"
+    mark_built("books", slug, work_dir, extra_files=extra, extra_salt=salt)
     built = [epub_path.name, print_path.name] + ([pdf_path.name] if pdf_path.exists() else [])
     print(f"Built books for '{slug}' -> {', '.join(built)}")
+    return True
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Cactus EPUB 3 & Single-Column Linked Print/PDF Builder")
     parser.add_argument("slug", nargs="?", help="Work slug")
     parser.add_argument("--all", action="store_true", help="Build books for all works")
+    parser.add_argument("--force", action="store_true", help="Rebuild even if content hash is unchanged")
     args = parser.parse_args()
 
     if args.all:
         for p in sorted(WORKS_DIR.iterdir()):
             if p.is_dir() and not p.name.startswith("."):
-                build_books_for_work(p.name)
+                build_books_for_work(p.name, force=args.force)
         return 0
 
     if not args.slug:
         parser.error("Provide a work slug or --all")
-    build_books_for_work(args.slug)
+    build_books_for_work(args.slug, force=args.force)
     return 0
 
 

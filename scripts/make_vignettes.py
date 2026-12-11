@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from build_cache import is_fresh, mark_built
 from cactus_gen import generate_cactus_group, thorn_level_from_work
 from generators.vignettes import compose_vignette_scene
 
@@ -253,7 +254,7 @@ Read it here: {entry_url}
 """
 
 
-def build_vignettes_for_work(slug: str) -> int:
+def build_vignettes_for_work(slug: str, *, force: bool = False) -> int:
     config = load_json(CONFIG_PATH)
     tokens = load_json(TOKENS_PATH)
     work_dir = WORKS_DIR / slug
@@ -269,6 +270,16 @@ def build_vignettes_for_work(slug: str) -> int:
 
     base_url = config["publisher"]["baseUrl"].rstrip("/")
     out_dir = DIST_VIGNETTES_DIR / slug
+    expected_outputs = [
+        out_dir / f"{vig['id']}{ext}"
+        for vig in vignettes
+        for ext in (".svg", "-share.md")
+    ]
+    extra = [CONFIG_PATH, TOKENS_PATH]
+    if is_fresh("vignettes", slug, work_dir, expected_outputs, extra_files=extra, force=force):
+        print(f"Cached {len(vignettes)} vignette(s) for '{slug}' (unchanged)")
+        return 0
+
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for vig in vignettes:
@@ -284,6 +295,7 @@ def build_vignettes_for_work(slug: str) -> int:
         (out_dir / svg_name).write_text(svg_content, encoding="utf-8")
         (out_dir / f"{vid}-share.md").write_text(share_md, encoding="utf-8")
 
+    mark_built("vignettes", slug, work_dir, extra_files=extra)
     print(f"Generated {len(vignettes)} square vignette(s) + share pack(s) for '{slug}' -> {out_dir}")
     return len(vignettes)
 
@@ -292,18 +304,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Cactus Square Adv Vignette Generator")
     parser.add_argument("slug", nargs="?", help="Work slug under content/works/")
     parser.add_argument("--all", action="store_true", help="Generate vignettes for all works")
+    parser.add_argument("--force", action="store_true", help="Rebuild even if content hash is unchanged")
     args = parser.parse_args()
 
     if args.all:
         for p in sorted(WORKS_DIR.iterdir()):
             if p.is_dir() and not p.name.startswith("."):
-                build_vignettes_for_work(p.name)
+                build_vignettes_for_work(p.name, force=args.force)
         return 0
 
     if not args.slug:
         parser.error("Provide a work slug or pass --all")
 
-    build_vignettes_for_work(args.slug)
+    build_vignettes_for_work(args.slug, force=args.force)
     return 0
 
 

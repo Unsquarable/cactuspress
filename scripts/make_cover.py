@@ -24,9 +24,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cactus_gen import generate_cactus_group, thorn_level_from_work
+from build_cache import is_fresh, mark_built
 from cactus_paths import CONTENT_ROOT as ROOT, engine_path
-from generators.vines import generate_trellis_vine_group
+from species import get_species
 
 TOKENS_PATH = engine_path("design", "brand-tokens.json")
 WORKS_DIR = ROOT / "content" / "works"
@@ -70,30 +70,17 @@ def thorn_border_svg(x: int, y: int, w: int, h: int, color: str, step: int = 80)
 
 
 def procedural_cactus_emblem(work: dict, colors: dict, box: dict) -> str:
-    """Multi-species procedural botanical emblem (Wild Cactus or Wild Vine) seeded by OAI."""
+    """Multi-species procedural botanical emblem seeded by OAI via the Species Registry."""
     cx = box["x"] + box["width"] / 2
     cy = box["y"] + box["height"] / 2 + 20
     scale = min(box["width"], box["height"]) / 640.0
-    if str(work.get("cactus:speciesType") or "cactus").strip().lower() == "vine":
-        trail = work.get("cactus:vineTrail") if isinstance(work.get("cactus:vineTrail"), list) else []
-        group, _ = generate_trellis_vine_group(
-            work["@id"],
-            trail_count=max(3, len(trail)),
-            cx=cx,
-            cy=cy,
-            scale=scale,
-            thorn_level=thorn_level_from_work(work),
-        )
-        return group
-    group, _ = generate_cactus_group(
-        work["@id"],
-        thorn_level=thorn_level_from_work(work),
-        colors=colors,
+    group, _ = get_species(work).render_specimen_svg(
+        work,
         cx=cx,
         cy=cy,
         scale=scale,
         base="book",
-        show_flower=True,
+        colors=colors,
         show_bleed=True,
         show_bandaid=True,
     )
@@ -306,17 +293,24 @@ def render_print_wrap(work: dict, tokens: dict, pages: int) -> str:
 """
 
 
-def build_cover(slug: str, pages: int) -> None:
+def build_cover(slug: str, pages: int, *, force: bool = False) -> bool:
     tokens = load_json(TOKENS_PATH)
     work_dir = WORKS_DIR / slug
     work_path = work_dir / "work.jsonld"
     if not work_path.exists():
         raise FileNotFoundError(f"Work not found: {work_path}")
 
+    out_dir = DIST_COVERS_DIR / slug
+    outputs = [out_dir / "cover-web.svg", out_dir / "cover-print-wrap.svg"]
+    extra = [TOKENS_PATH]
+    salt = f"pages={pages}"
+    if is_fresh("cover", slug, work_dir, outputs, extra_files=extra, extra_salt=salt, force=force):
+        print(f"Cached covers for '{slug}' (unchanged)")
+        return False
+
     work = load_json(work_path)
     raw_cover = find_raw_cover(work_dir)
 
-    out_dir = DIST_COVERS_DIR / slug
     out_dir.mkdir(parents=True, exist_ok=True)
 
     web_svg = render_web_cover(work, tokens, raw_cover)
@@ -324,9 +318,11 @@ def build_cover(slug: str, pages: int) -> None:
 
     (out_dir / "cover-web.svg").write_text(web_svg, encoding="utf-8")
     (out_dir / "cover-print-wrap.svg").write_text(wrap_svg, encoding="utf-8")
+    mark_built("cover", slug, work_dir, extra_files=extra, extra_salt=salt)
 
     source_mode = f"AI sketch ({raw_cover.name})" if raw_cover else "procedural OAI emblem"
     print(f"Generated covers for '{slug}' using {source_mode} -> {out_dir}")
+    return True
 
 
 def main() -> int:
@@ -334,18 +330,19 @@ def main() -> int:
     parser.add_argument("slug", nargs="?", help="Work slug under content/works/")
     parser.add_argument("--all", action="store_true", help="Generate covers for all works")
     parser.add_argument("--pages", type=int, default=80, help="Page count for print spine calculation")
+    parser.add_argument("--force", action="store_true", help="Rebuild even if content hash is unchanged")
     args = parser.parse_args()
 
     if args.all:
         for p in sorted(WORKS_DIR.iterdir()):
             if p.is_dir() and not p.name.startswith("."):
-                build_cover(p.name, args.pages)
+                build_cover(p.name, args.pages, force=args.force)
         return 0
 
     if not args.slug:
         parser.error("Provide a work slug or pass --all")
 
-    build_cover(args.slug, args.pages)
+    build_cover(args.slug, args.pages, force=args.force)
     return 0
 
 

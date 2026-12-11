@@ -18,12 +18,14 @@ import html
 import sys
 from pathlib import Path
 
-SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = ROOT_DIR / "scripts"
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from cactus_gen import generate_cactus_group  # noqa: E402
-from generators.vines import generate_trellis_vine_group  # noqa: E402
+from species import get_species  # noqa: E402
 
 BACKDROPS = ("paper", "desert_sun", "greenhouse_grid", "nursery_shelf", "night_stars")
 BASES = ("book", "pot", "nursery_box", "gravel_verge", "envelope")
@@ -354,30 +356,26 @@ def compose_vignette_scene(
     cy = box["y"] + box["height"] / 2 + 10
     scale = min(box["width"], box["height"]) / 565.0
 
-    # Built-in cactus_gen bases ('book' / 'pot') vs custom Vignette bases
-    if str(sc.get("speciesType") or "cactus").strip().lower() == "vine":
-        cactus_group, _ = generate_trellis_vine_group(
-            oai,
-            trail_count=max(3, int(sc.get("trailCount") or 3)),
-            cx=cx,
-            cy=cy,
-            scale=scale,
-            thorn_level=thorn_level,
-        )
-    else:
-        cactus_base = base if base in ("book", "pot") else "none"
-        cactus_group, _ = generate_cactus_group(
-            oai,
-            thorn_level=thorn_level,
-            colors=colors,
-            cx=cx,
-            cy=cy,
-            scale=scale,
-            base=cactus_base,
-            show_flower=True,
-            show_bleed=True,
-            show_bandaid=(accessory == "none"),
-        )
+    # Delegate specimen rendering to the declarative Species Registry
+    cactus_base = base if base in ("book", "pot") else "none"
+    sp = get_species(sc.get("speciesType"))
+    level_by_thorn = {1: "tickled", 2: "scratched", 3: "bled", 4: "impaled"}
+    synthetic_work = {
+        "@id": oai,
+        "cactus:speciesType": sp.key,
+        "cactus:edginess": {"dominantLevel": level_by_thorn.get(thorn_level, "scratched")},
+        "cactus:vineTrail": [{} for _ in range(max(3, int(sc.get("trailCount") or 3)))],
+    }
+    cactus_group, _ = sp.render_specimen_svg(
+        synthetic_work,
+        cx=cx,
+        cy=cy,
+        scale=scale,
+        base=cactus_base,
+        colors=colors,
+        show_bleed=True,
+        show_bandaid=(accessory == "none"),
+    )
 
     parts = [
         _render_backdrop(backdrop, box, colors),

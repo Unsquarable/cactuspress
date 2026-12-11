@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_cache
 from generators import (
     generate_character_pair,
     load_characters,
@@ -18,6 +20,8 @@ from generators import (
     load_landscape_props,
     word_count_scale,
 )
+from portal.css import build_css
+from species import SPECIES_REGISTRY, SpeciesDefinition, all_species, get_species, register_species
 import validate as cactus_validate
 
 
@@ -47,6 +51,99 @@ class TestCactusArchitecture(unittest.TestCase):
         self.assertIn("copywriting", m)
         self.assertIn("illustrations", m)
         self.assertTrue(m["marketMapRules"]["roadNetworkMustBeConnected"])
+
+    def test_species_registry_polymorphism(self) -> None:
+        keys = {sp.key for sp in all_species()}
+        self.assertIn("cactus", keys)
+        self.assertIn("vine", keys)
+
+        cactus_work = {"@id": "oai:cactuspress.eu:work/test-cactus", "cactus:speciesType": "cactus"}
+        vine_work = {
+            "@id": "oai:cactuspress.eu:work/test-vine",
+            "cactus:speciesType": "vine",
+            "cactus:vineTrail": [
+                {"title": "Cutting 1", "year": 2023, "venue": "Venue A", "whatWasPruned": "Thesis A"},
+                {"title": "Cutting 2", "year": 2024, "venue": "Venue B", "whatWasPruned": "Thesis B"},
+                {"title": "Cutting 3", "year": 2025, "venue": "Venue C", "whatWasPruned": "Thesis C"},
+            ],
+        }
+
+        sp_c = get_species(cactus_work)
+        sp_v = get_species(vine_work)
+        self.assertEqual(sp_c.key, "cactus")
+        self.assertEqual(sp_v.key, "vine")
+
+        svg_c, name_c = sp_c.render_specimen_svg(cactus_work)
+        svg_v, name_v = sp_v.render_specimen_svg(vine_work)
+        self.assertIn("<g", svg_c)
+        self.assertIn("<g", svg_v)
+        self.assertTrue(bool(name_c) and bool(name_v))
+
+        self.assertEqual(sp_c.render_evidence_html(cactus_work), "")
+        self.assertIn("Trail of Cuttings", sp_v.render_evidence_html(vine_work))
+        self.assertIn("Trail of Cuttings", sp_v.render_evidence_xhtml(vine_work))
+        self.assertIsNotNone(sp_v.evidence_toc_entry(vine_work))
+        self.assertIn("Species-Type%3A%20vine", sp_v.mail_template("test@example.org"))
+        self.assertEqual(sp_v.search_metadata(vine_work)["trailCount"], 3)
+
+    def test_custom_species_registration(self) -> None:
+        class LichenSpecies(SpeciesDefinition):
+            def render_specimen_svg(self, work: dict, **kwargs) -> tuple[str, str]:
+                return ("<g id='lichen'/>", "Lichenus testus")
+
+            def mail_template(self, contact: str, oai_prefix: str = "oai:cactuspress.eu") -> str:
+                return f"mailto:{contact}?subject=LICHEN"
+
+        lichen = LichenSpecies(
+            key="lichen_test",
+            label="Wild Lichen",
+            plural="Wild Lichens",
+            scale_key="bleedScale",
+            scale_noun="Crust",
+            badge_label="Wild Lichen · Symbiotic Note",
+            sheet_kicker="Wild Lichen Sheet",
+            reading_kicker="Wild Lichen Reading Room",
+            cover_edition_subtitle="WILD LICHEN EDITION",
+            report_heading="File a Crust Report",
+            report_prompt="Tap to report.",
+            handling_heading="How to Handle This Lichen",
+            cultivar_stamp="LICHEN CULTIVAR",
+            cultivar_verb="Scraped by",
+            touch_prefixes={1: "Crusty!"},
+        )
+        register_species(lichen)
+        try:
+            resolved = get_species({"@id": "oai:cactuspress.eu:work/l1", "cactus:speciesType": "lichen_test"})
+            self.assertEqual(resolved.key, "lichen_test")
+            self.assertEqual(resolved.render_specimen_svg({"@id": "oai:cactuspress.eu:work/l1"})[0], "<g id='lichen'/>")
+        finally:
+            SPECIES_REGISTRY.pop("lichen_test", None)
+
+    def test_incremental_build_cache(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work-1"
+            work_dir.mkdir()
+            (work_dir / "work.jsonld").write_text('{"@id":"oai:cactuspress.eu:work/w1"}\n', encoding="utf-8")
+            (work_dir / "manuscript.md").write_text("# Hello\n\nBody text.\n", encoding="utf-8")
+            out_file = tmp_path / "out.svg"
+            out_file.write_text("<svg/>", encoding="utf-8")
+            cache_dir = tmp_path / ".cache"
+
+            self.assertFalse(build_cache.is_fresh("cover", "w1", work_dir, [out_file], cache_dir=cache_dir))
+            build_cache.mark_built("cover", "w1", work_dir, cache_dir=cache_dir)
+            self.assertTrue(build_cache.is_fresh("cover", "w1", work_dir, [out_file], cache_dir=cache_dir))
+            self.assertFalse(build_cache.is_fresh("cover", "w1", work_dir, [out_file], force=True, cache_dir=cache_dir))
+
+            # Modifying manuscript invalidates the cache
+            (work_dir / "manuscript.md").write_text("# Hello\n\nUpdated body text.\n", encoding="utf-8")
+            self.assertFalse(build_cache.is_fresh("cover", "w1", work_dir, [out_file], cache_dir=cache_dir))
+
+    def test_portal_css_module(self) -> None:
+        tokens = json.loads((ROOT / "design" / "brand-tokens.json").read_text(encoding="utf-8"))
+        css = build_css(tokens)
+        self.assertIn("--cream:", css)
+        self.assertIn(".shop-specimen", css)
 
 
 if __name__ == "__main__":

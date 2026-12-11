@@ -10,7 +10,9 @@ from pathlib import Path
 
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_paths import CONTENT_ROOT as ROOT
+from species import SPECIES_REGISTRY, all_species, get_species
 CONFIG_PATH = ROOT / "cactus.config.json"
 WORKS_DIR = ROOT / "content" / "works"
 COLLECTIONS_DIR = ROOT / "content" / "collections"
@@ -121,8 +123,10 @@ def validate() -> list[str]:
                 if field not in ai_ready:
                     errors.append(f"{jsonld_path}: cactus:aiReadiness missing {field!r}")
 
-        valid_species = set((config.get("speciesRegistry") or {"cactus": {}, "vine": {}}).keys())
-        valid_tangle_codes = {t["code"] for t in config.get("tangleScale", [])}
+        valid_species = set((config.get("speciesRegistry") or {}).keys()) | set(SPECIES_REGISTRY.keys())
+        valid_scale_codes = set(valid_bleed_codes)
+        for sp_def in all_species():
+            valid_scale_codes.update(entry["code"] for entry in sp_def.scale_entries(config))
         species_type = str(work.get("cactus:speciesType") or "cactus").strip().lower()
         if species_type not in valid_species:
             errors.append(f"{jsonld_path}: unknown cactus:speciesType {species_type!r} (expected one of {sorted(valid_species)})")
@@ -130,55 +134,10 @@ def validate() -> list[str]:
         edginess = work.get("cactus:edginess")
         if edginess:
             dom = edginess.get("dominantLevel")
-            if dom not in (valid_bleed_codes | valid_tangle_codes):
+            if dom not in valid_scale_codes:
                 errors.append(f"{jsonld_path}: invalid edginess dominantLevel {dom!r}")
 
-        if species_type == "vine":
-            trail = work.get("cactus:vineTrail")
-            pub_status = str(work.get("cactus:publicationStatus") or "published").strip().lower()
-            valid_tools = {"shears", "red_pen", "topiary_box", "caliper", "rubber_stamp"}
-            valid_vessels = {"journal_jar", "handbook_press", "podium_clip", "footnote_box", "lab_notebook"}
-            valid_states = {"fresh_snip", "softened_bud", "hidden_root", "bleeding_sap"}
-            if not isinstance(trail, list):
-                errors.append(f"{jsonld_path}: Vine work must include a 'cactus:vineTrail' list of cuttings")
-            else:
-                venues: set[str] = set()
-                years: set[str] = set()
-                for c_idx, cut in enumerate(trail):
-                    if not isinstance(cut, dict):
-                        errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}] must be an object")
-                        continue
-                    for req_k in ("title", "year", "venue", "whatWasPruned"):
-                        if not str(cut.get(req_k) or "").strip():
-                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}] missing required field {req_k!r}")
-                    if cut.get("venue"):
-                        venues.add(str(cut["venue"]).strip().lower())
-                    if cut.get("year"):
-                        years.add(str(cut["year"]).strip())
-                    ill = cut.get("illustration")
-                    if isinstance(ill, dict):
-                        if ill.get("tool") and str(ill["tool"]).strip().lower() not in valid_tools:
-                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.tool invalid {ill['tool']!r}")
-                        if ill.get("vessel") and str(ill["vessel"]).strip().lower() not in valid_vessels:
-                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.vessel invalid {ill['vessel']!r}")
-                        if ill.get("state") and str(ill["state"]).strip().lower() not in valid_states:
-                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.state invalid {ill['state']!r}")
-                if pub_status == "published":
-                    if len(trail) < 3:
-                        errors.append(
-                            f"{jsonld_path}: published Vine requires at least 3 cuttings in 'cactus:vineTrail' (found {len(trail)})"
-                        )
-                    if len(venues) < 2 and len(years) < 2:
-                        errors.append(
-                            f"{jsonld_path}: published Vine trail must span at least 2 distinct venues or years"
-                        )
-                    if not work.get("cactus:domesticated") and manuscript_path.exists():
-                        ms_body = re.sub(r"^---\n.*?\n---\n", "", manuscript_path.read_text(encoding="utf-8"), flags=re.S)
-                        ms_words = len(re.findall(r"\b\w+\b", ms_body))
-                        if ms_words < 20:
-                            errors.append(
-                                f"{jsonld_path}: published Vine must include an original unpublished Introduction in manuscript.md (found only {ms_words} words)"
-                            )
+        errors.extend(get_species(work).validate(work, manuscript_path, config, jsonld_path))
 
         for idx, spread in enumerate(work.get("cactus:spread", [])):
             stage = spread.get("growthStage")
