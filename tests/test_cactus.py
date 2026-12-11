@@ -145,6 +145,24 @@ class TestCactusArchitecture(unittest.TestCase):
         self.assertIn("--cream:", css)
         self.assertIn(".shop-specimen", css)
 
+    def test_portal_markdown_and_fair_js_asset(self) -> None:
+        import shutil
+        import subprocess
+        from portal.markdown import extract_toc, md_to_html, parse_csl_yaml_references
+
+        md = "## Section One {#sec-1}\n\nHello **world** [@k1].\n\n---\nreferences:\n  - id: k1\n    author:\n      - family: Doe\n        given: Jane\n    issued:\n      year: 2026\n    title: Test Ref\n---\n"
+        toc = extract_toc(md)
+        self.assertEqual(toc[0][1], "sec-1")
+        html_out = md_to_html(md)
+        self.assertIn("Doe, 2026", html_out)
+        self.assertEqual(len(parse_csl_yaml_references("references:\n  - id: k1\n    title: T\n")), 1)
+
+        fair_js = ROOT / "portal" / "assets" / "fair.js"
+        self.assertTrue(fair_js.is_file())
+        if shutil.which("node"):
+            chk = subprocess.run(["node", "--check", str(fair_js)], capture_output=True, text=True)
+            self.assertEqual(chk.returncode, 0, f"node --check failed on fair.js:\n{chk.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()

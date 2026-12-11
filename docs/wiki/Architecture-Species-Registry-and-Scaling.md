@@ -13,9 +13,17 @@ Instead of scattering `if species == ...` branches across builders, every wild s
 
 All 8 pipeline scripts (`validate.py`, `cactus_cli.py`, `make_cover.py`, `generators/vignettes.py`, `build_books.py`, `mail_templates.py`, `build_site.py`) resolve behavior polymorphically through `get_species(work)`. See `.agents/skills/add-wild-species/SKILL.md` for the full runbook to add a third species.
 
-## 2. Modular Portal CSS & Lazy Catalogue Search
+## 2. Modular Portal Package (`portal/`) & Lazy Catalogue Search
 
-- **`portal/css.py`**: Houses the ~2,672-line Books-Cactus & Fair stylesheet (`build_css(tokens)`), keeping CSS cleanly separated from HTML assembly in `scripts/build_site.py` (named `portal/` to avoid shadowing Python's stdlib `site` module).
+`scripts/build_site.py` is now a thin **146-line orchestrator** delegating to focused modules inside `portal/` (named `portal/` to avoid shadowing Python's stdlib `site` module):
+
+- `portal/css.py` — Books-Cactus & Fair stylesheet (`build_css(tokens)`).
+- `portal/markdown.py` — Shared Markdown, CSL-YAML references, and Pandoc citation renderer (reused by both the portal and `scripts/build_books.py`).
+- `portal/common.py` — `PortalContext`, `page_shell`, share-card SVG, and Atom/JSON feed builders.
+- `portal/standalone.py` — Manifesto, License, Privacy, Cactopedia, Style Guide, 404, and Gift Box pages.
+- `portal/work_pages.py` — Per-work Botanical Specimen Sheet, Reading Room, `oai_dc.xml`, `share.json`, and asset bundling.
+- `portal/harvesting.py` — Collections, Atom/JSON/OPML feeds, Horticulturalists board, AI manifests, OAI-PMH 2.0 XML, and ResourceSync Z39.99.
+- `portal/fair.py` + `portal/assets/fair.js` — Exhibition Fair (`index.html`), modals, Cultivars album, and standalone JS verified directly with `node --check`.
 - **Lazy `search-index.json`**: `index.html` no longer inlines the full search catalog JSON. Opening the `FIND` modal triggers `ensureSearchIndexLoaded()`, fetching and caching `search-index.json` on demand so initial page weight stays constant as the archive grows.
 
 ## 3. Content-Hash Incremental Build Cache (`scripts/build_cache.py`)

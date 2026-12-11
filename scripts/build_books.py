@@ -25,6 +25,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from build_cache import is_fresh, mark_built
 from cactus_paths import CONTENT_ROOT as ROOT, engine_path
+from portal.markdown import (
+    _unquote_yaml,
+    format_csl_short_label,
+    parse_csl_yaml_references,
+    strip_frontmatter,
+)
 from species import get_species
 
 CONFIG_PATH = ROOT / "cactus.config.json"
@@ -38,114 +44,6 @@ DIST_BOOKS_DIR = ROOT / "dist" / "books"
 def load_json(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def strip_frontmatter(md_text: str) -> str:
-    if md_text.startswith("---\n"):
-        end = md_text.find("\n---\n", 4)
-        if end != -1:
-            return md_text[end + 5 :].lstrip()
-    return md_text
-
-
-def _unquote_yaml(val: str) -> str:
-    s = val.strip()
-    if len(s) >= 2 and ((s[0] == '"' and s[-1] == '"') or (s[0] == "'" and s[-1] == "'")):
-        return s[1:-1]
-    return s
-
-
-def parse_csl_yaml_references(yaml_block: str) -> list[dict]:
-    """Zero-dependency parser for Pandoc/Zettlr CSL-YAML `references:` blocks."""
-    refs: list[dict] = []
-    cur: dict | None = None
-    in_author = False
-    in_issued = False
-    cur_author: dict | None = None
-
-    for raw in yaml_block.splitlines():
-        s = raw.strip()
-        if not s or s.startswith("#") or s == "references:":
-            continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        m_id = re.match(r"^-\s+id:\s*(.+)$", s)
-        if m_id and indent <= 2:
-            if cur_author and cur is not None:
-                cur.setdefault("author", []).append(cur_author)
-                cur_author = None
-            if cur is not None:
-                refs.append(cur)
-            cur = {"id": _unquote_yaml(m_id.group(1)), "author": []}
-            in_author = False
-            in_issued = False
-            continue
-        if cur is None:
-            continue
-        if re.match(r"^author:\s*$", s):
-            in_author = True
-            in_issued = False
-            continue
-        if re.match(r"^(issued|accessed):\s*$", s):
-            if cur_author:
-                cur["author"].append(cur_author)
-                cur_author = None
-            in_author = False
-            in_issued = s.startswith("issued")
-            continue
-        if in_author:
-            m_a_item = re.match(r"^-\s+(family|given|literal):\s*(.+)$", s)
-            if m_a_item:
-                if cur_author:
-                    cur["author"].append(cur_author)
-                cur_author = {m_a_item.group(1): _unquote_yaml(m_a_item.group(2))}
-                continue
-            m_a_kv = re.match(r"^(family|given|literal):\s*(.+)$", s)
-            if m_a_kv and cur_author is not None:
-                cur_author[m_a_kv.group(1)] = _unquote_yaml(m_a_kv.group(2))
-                continue
-            if cur_author:
-                cur["author"].append(cur_author)
-                cur_author = None
-            in_author = False
-        if in_issued:
-            m_yr = re.match(r"^year:\s*([0-9]{4})", s)
-            if m_yr:
-                cur["year"] = m_yr.group(1)
-                continue
-            if re.match(r"^(month|day):\s*", s):
-                continue
-            in_issued = False
-        m_kv = re.match(r"^([A-Za-z0-9_-]+):\s*(.+)$", s)
-        if m_kv:
-            k, v = m_kv.group(1), _unquote_yaml(m_kv.group(2))
-            cur[k] = v
-
-    if cur_author and cur is not None:
-        cur.setdefault("author", []).append(cur_author)
-    if cur is not None:
-        refs.append(cur)
-    return refs
-
-
-def format_csl_short_label(ref: dict) -> str:
-    authors = ref.get("author") or []
-    names = []
-    for a in authors:
-        if a.get("family"):
-            names.append(a["family"])
-        elif a.get("literal"):
-            lit = a["literal"]
-            names.append(lit if len(lit) <= 28 else lit.split()[0] + " et al.")
-    if not names:
-        who = ref.get("id", "Ref")
-    elif len(names) == 1:
-        who = names[0]
-    elif len(names) == 2:
-        who = f"{names[0]} &amp; {names[1]}"
-    else:
-        who = f"{names[0]} et al."
-    yr = ref.get("year") or ""
-    return f"{html.escape(who) if '&amp;' not in who else who}{', ' + html.escape(yr) if yr else ''}"
 
 
 def format_csl_entry_xhtml(ref: dict, has_backlink: bool = False) -> str:
