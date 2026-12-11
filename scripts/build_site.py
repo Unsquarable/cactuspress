@@ -7616,6 +7616,12 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         3: 'Yowch! Properly pricked! This one is about…',
         4: 'IMPALED!! Welding gloves! This one is about…'
       };
+      const VINE_PREFIXES = {
+        1: 'Whoa—a loose tendril grabbed my sleeve! This vine connects…',
+        2: 'Hey, I\'m mildly entangled here! Follow the cuttings…',
+        3: 'Help! Totally root-bound across venues! This vine reveals…',
+        4: 'SWALLOWED BY THE CANOPY!! Bring shears! This vine exposes…'
+      };
 
       const walker = document.getElementById('market-walker');
       const walkerAvatar = document.getElementById('walker-avatar');
@@ -7705,7 +7711,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         const thorns = Math.max(1, Math.min(4, parseInt(specimenEl.dataset.thorns || '2', 10)));
         walker.classList.add('hurt-' + thorns);
 
-        const prefix = HURT_PREFIXES[thorns] || HURT_PREFIXES[2];
+        const isVine = specimenEl.dataset.species === 'vine';
+        const prefixMap = isVine ? VINE_PREFIXES : HURT_PREFIXES;
+        const prefix = prefixMap[thorns] || prefixMap[2];
         const desc = specimenEl.dataset.desc || specimenEl.dataset.title;
         say(desc, prefix, specimenEl.dataset.url);
       }
