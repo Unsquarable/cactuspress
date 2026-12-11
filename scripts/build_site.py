@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
 from generators.horticulturalists import HORTICULTURALISTS_CSS, render_horticulturalists_widget
+from generators.vines import generate_hanging_vine_svg, generate_trellis_vine_group
 from generators.wild_encounters import render_wild_encounter_svg
 from generators.vignettes import render_fake_mustache_impostor_svg
 from mail_templates import (
@@ -797,6 +798,168 @@ body.market-page footer.site-footer {{
 }}
 .stall-open-frame::before {{ left: 0; }}
 .stall-open-frame::after {{ right: 0; }}
+
+/* Overhead Braided Vine Rope slung between left & right stall timber poles */
+.stall-vine-rope {{
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin: 0.25rem 0 0.35rem;
+  padding: 0 1.4rem;
+  pointer-events: none;
+}}
+.stall-vine-rope-line {{
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 8px;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #B89563 0 6px,
+    #8C6A3E 6px 11px
+  );
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(22,22,20,0.22);
+}}
+.stall-vine-row {{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px 0.6rem 0.2rem;
+  pointer-events: auto;
+  scrollbar-width: none;
+}}
+.stall-vine-row::-webkit-scrollbar {{ display: none; }}
+.hanging-vine-specimen {{
+  flex: 0 0 156px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  transition: transform 0.22s ease;
+  cursor: grab;
+}}
+.hanging-vine-specimen:hover {{
+  transform: rotate(2.2deg) translateY(2px);
+}}
+.hanging-vine-specimen .vine-hit {{
+  width: 146px;
+  height: 170px;
+  display: block;
+  filter: drop-shadow(3px 4px 0 rgba(22,22,20,0.24));
+}}
+.hanging-vine-specimen .vine-plaque {{
+  margin-top: -12px;
+  width: 148px;
+  background: #FFF9EC;
+  color: var(--ink);
+  border: 2.2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0.24rem 0.38rem;
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.22;
+}}
+.hanging-vine-specimen .vine-plaque:hover {{
+  background: #FFF3B0;
+}}
+.vine-plaque-badge {{
+  display: inline-block;
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #2D6A4F;
+  color: #FAF9F5;
+  padding: 0.04rem 0.28rem;
+  border-radius: 2px;
+  margin-bottom: 0.16rem;
+}}
+/* Trail of Cuttings dossier cards (Specimen Sheet & Reading Room) */
+.vine-trail-list {{
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+}}
+.vine-cutting-card {{
+  border: 2px solid var(--ink);
+  border-left: 5px solid #2D6A4F;
+  background: #FAF8F2;
+  padding: 0.6rem 0.78rem;
+  font-size: 0.84rem;
+  line-height: 1.44;
+}}
+.vine-cutting-head {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  margin-bottom: 0.28rem;
+}}
+.vine-cutting-pill {{
+  background: #D8F3DC;
+  color: #161614;
+  border: 1px solid #161614;
+  padding: 0.04rem 0.32rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}}
+.vine-cutting-pruned {{
+  margin: 0.35rem 0 0;
+  padding-top: 0.32rem;
+  border-top: 1px dashed rgba(22,22,20,0.3);
+  font-size: 0.8rem;
+  color: #3D3A34;
+}}
+/* Gazette Page 2: Wild Species Field Guide comparison */
+.species-compare-grid {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.65rem 0 0.8rem;
+  break-inside: avoid;
+}}
+.species-compare-card {{
+  border: 2px solid #161614;
+  background: #FFFDF7;
+  padding: 0.6rem 0.72rem;
+  box-shadow: 3px 3px 0 #161614;
+  font-size: 0.76rem;
+  line-height: 1.42;
+}}
+.species-compare-card h4 {{
+  margin: 0 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}}
+.species-compare-card ul {{
+  margin: 0.25rem 0 0;
+  padding-left: 1.05rem;
+}}
+.species-compare-card li {{
+  margin-bottom: 0.2rem;
+}}
+@media (max-width: 680px) {{
+  .species-compare-grid {{ grid-template-columns: 1fr; }}
+  .hanging-vine-specimen {{ flex: 0 0 132px; }}
+  .hanging-vine-specimen .vine-hit {{ width: 122px; height: 142px; }}
+  .hanging-vine-specimen .vine-plaque {{ width: 126px; font-size: 0.6rem; }}
+}}
 
 /* Connected Stepped Back Riser Shelf (Perspective 2-Row Display on the Market Table) */
 .upper-shelf-wrap {{
@@ -3588,11 +3751,24 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 work_contact_email = cand_email
                 break
 
+        species_type = str(work.get("cactus:speciesType") or "cactus").strip().lower()
+        is_vine = species_type == "vine"
+        vine_trail = work.get("cactus:vineTrail") if isinstance(work.get("cactus:vineTrail"), list) else []
+        active_scale = config.get("tangleScale", config["bleedScale"]) if is_vine else config["bleedScale"]
+        scale_label_noun = "Tangle" if is_vine else "Bleed"
+        scale_report_heading = "File a Tangle Report (Email to Stall)" if is_vine else "File a Bleeding Report (Email to Stall)"
+        scale_report_prompt = (
+            'Tap a tendril to send a prefilled <code>[BLEED]</code> tangle note to the stall curator.'
+            if is_vine
+            else 'Tap a spine to send a prefilled <code>[BLEED]</code> addendum to the stall curator.'
+        )
+        species_badge_label = "Wild Vine · Stretched Argument" if is_vine else "Wild Cactus · Rejected Exemplar"
+
         bleed_buttons = "".join(
             f'<a class="bleed-btn" href="{html.escape(mailto_bleed(work_contact_email, work["@id"], b["code"], b["label"], work["name"]))}" '
             f'title="Open prefilled [BLEED] email for {html.escape(b["label"])}">'
             f'✉ {b["label"]} ({interaction_count(work, b["interactionType"])})</a>'
-            for b in config["bleedScale"]
+            for b in active_scale
         )
 
         col_links = ", ".join(
@@ -3601,16 +3777,72 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         ) or "Unassigned"
 
         t_level = thorn_level_from_work(work)
-        sketch_grp, species_name = generate_cactus_group(
-            work["@id"],
-            thorn_level=t_level,
-            colors=tokens["colors"],
-            cx=250,
-            cy=225,
-            scale=0.84,
-            base="none",
-            show_flower=True,
-        )
+        if is_vine:
+            sketch_grp, species_name = generate_trellis_vine_group(
+                work["@id"],
+                trail_count=max(3, len(vine_trail)),
+                cx=250.0,
+                cy=225.0,
+                scale=0.88,
+            )
+        else:
+            sketch_grp, species_name = generate_cactus_group(
+                work["@id"],
+                thorn_level=t_level,
+                colors=tokens["colors"],
+                cx=250,
+                cy=225,
+                scale=0.84,
+                base="none",
+                show_flower=True,
+            )
+
+        vine_trail_html = ""
+        if is_vine and vine_trail:
+            cutting_cards = []
+            for c_idx, cut in enumerate(vine_trail, start=1):
+                if not isinstance(cut, dict):
+                    continue
+                c_title = html.escape(str(cut.get("title") or f"Cutting #{c_idx}"))
+                c_year = html.escape(str(cut.get("year") or ""))
+                c_venue = html.escape(str(cut.get("venue") or ""))
+                c_kind = html.escape(str(cut.get("kind") or "paper"))
+                c_access = html.escape(str(cut.get("access") or "external"))
+                c_url = str(cut.get("url") or "").strip()
+                c_doi = str(cut.get("doi") or "").strip()
+                href = c_url or (f"https://doi.org/{c_doi}" if c_doi else "")
+                title_el = (
+                    f'<a href="{html.escape(href)}" target="_blank" rel="noopener noreferrer"><strong>{c_title} &nearr;</strong></a>'
+                    if href
+                    else f"<strong>{c_title}</strong>"
+                )
+                pruned = str(cut.get("whatWasPruned") or "").strip()
+                pruned_el = (
+                    f'<p class="vine-cutting-pruned"><strong>What was pruned / hidden:</strong> {html.escape(pruned)}</p>'
+                    if pruned
+                    else ""
+                )
+                cutting_cards.append(
+                    f'<div class="vine-cutting-card">'
+                    f'<div class="vine-cutting-head">'
+                    f'<span class="vine-cutting-pill">Cutting #{c_idx} &middot; {c_kind}</span>'
+                    f'{f"<span><strong>{c_year}</strong></span>" if c_year else ""}'
+                    f'{f"<span>&middot; {c_venue}</span>" if c_venue else ""}'
+                    f'<span style="color:var(--sage);">&middot; {c_access}</span>'
+                    f'</div>'
+                    f'<div>{title_el}</div>'
+                    f'{pruned_el}'
+                    f'</div>'
+                )
+            vine_trail_html = (
+                '<div class="rr-desk-card" id="vine-trail-dossier">'
+                f'<h3>Trail of Cuttings ({len(cutting_cards)} External Supports)</h3>'
+                '<p class="mono" style="font-size:0.74rem;color:var(--sage);margin:0 0 0.5rem;">'
+                'The scattered papers, chapters, talks, and interventions across which this argument was stretched—and what each venue required the author to prune.'
+                '</p>'
+                f'<div class="vine-trail-list">{"".join(cutting_cards)}</div>'
+                '</div>'
+            )
         raw_authors = work.get("author")
         author_items = raw_authors if isinstance(raw_authors, list) else ([raw_authors] if isinstance(raw_authors, dict) else [])
         author_disp = ", ".join(a.get("name", "") for a in author_items if isinstance(a, dict) and a.get("name"))
@@ -4399,12 +4631,14 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             if h_human or h_ai:
                 handling_blocks_html = (
                     '<div class="back-section" style="margin-bottom:0.35rem;">'
-                    '<h3 style="margin:0;">How to Handle This Cactus</h3></div>'
+                    f'<h3 style="margin:0;">How to Handle This {"Vine" if is_vine else "Cactus"}</h3></div>'
                     + h_human
                     + h_ai
                 )
 
         bleed_label_map = {b["code"]: b["label"] for b in config["bleedScale"]}
+        for tb in config.get("tangleScale", []):
+            bleed_label_map[tb["code"]] = tb["label"]
         bleed_reports = work.get("cactus:bleedingReports", [])
         bleeding_reports_html = ""
         if bleed_reports:
@@ -4750,8 +4984,9 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 <strong>OAI:</strong> <code class="rr-oai-tap" data-oai="{html.escape(work['@id'])}" title="Click twice to copy OAI">{html.escape(work['@id'])}</code>
                 <span class="rr-oai-hint"></span>
               </div>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Class:</strong> {html.escape(species_badge_label)}</div>
               <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Species:</strong> {html.escape(species_name)}</div>
-              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Edginess:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
+              <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>{scale_label_noun}:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
               <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Stall:</strong> {col_links}</div>
               <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
             </div>
@@ -4770,7 +5005,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 <a class="bot-read-cta" href="read.html">&#128214; Open in Cactus Reading Room &rarr;</a>
                 <button type="button" class="rr-btn" data-open-share="1" style="padding:0.45rem 0.75rem;">Share Micropost</button>
                 <button type="button" class="rr-btn" data-open-cite="1" style="padding:0.45rem 0.75rem;">Cite</button>
-                <a class="rr-btn" href="#rr-bleed-desk" style="padding:0.45rem 0.75rem;">Bleed Report</a>
+                <a class="rr-btn" href="#rr-bleed-desk" style="padding:0.45rem 0.75rem;">{scale_label_noun} Report</a>
               </div>
               <div class="rr-card-actions" style="margin-top:0.5rem;">
                 {''.join(book_actions)}
@@ -4779,6 +5014,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
           </section>
 
           <section aria-label="Botanical Description, Handling Notes and Field Reports">
+            {vine_trail_html}
             {f'<div class="rr-desk-card">{encounter_block_html}</div>' if encounter_block_html else ''}
             {f'<div class="rr-desk-card">{handling_blocks_html}</div>' if handling_blocks_html else ''}
             <div class="bot-grid">
@@ -4788,8 +5024,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 <div style="margin-top:0.6rem;">{accident_btn}</div>
               </div>
               <div id="rr-bleed-desk" class="rr-desk-card" style="scroll-margin-top:4.5rem;">
-                <h3>File a Bleeding Report (Email to Stall)</h3>
-                <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">Tap a spine to send a prefilled <code>[BLEED]</code> addendum to the stall curator.</p>
+                <h3>{scale_report_heading}</h3>
+                <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">{scale_report_prompt}</p>
                 <div class="bleed-bar">{bleed_buttons}</div>
                 {f'<div style="margin-top:0.85rem;">{bleeding_reports_html}</div>' if bleeding_reports_html else ''}
               </div>
@@ -4846,8 +5082,9 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
               <strong>OAI:</strong> <code class="rr-oai-tap" data-oai="{html.escape(work['@id'])}" title="Click twice to copy OAI">{html.escape(work['@id'])}</code>
               <span class="rr-oai-hint"></span>
             </div>
+            <div class="rr-meta-line"><strong>Class:</strong> {html.escape(species_badge_label)}</div>
             <div class="rr-meta-line"><strong>Species:</strong> {html.escape(species_name)}</div>
-            <div class="rr-meta-line"><strong>Edginess:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
+            <div class="rr-meta-line"><strong>{scale_label_noun}:</strong> {html.escape(edg.get('label', 'Paper Cut'))} ({edg.get('score', '-')}/4)</div>
             <div class="rr-meta-line"><strong>Stall:</strong> {col_links}</div>
             <div class="rr-meta-line"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
             <div class="rr-card-actions">
@@ -4873,13 +5110,14 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
               </div>
               {kw_html}
               {abstract_html}
+              {vine_trail_html}
               {md_to_html(md_raw)}
             </article>
 
             <section class="rr-desk" aria-label="Bleeding Report and Reader Dispatches">
               <div id="rr-bleed-desk" class="rr-desk-card" style="scroll-margin-top:4.5rem;">
-                <h3>File a Bleeding Report (Email to Stall)</h3>
-                <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">Tap a spine to send a prefilled <code>[BLEED]</code> addendum to the stall curator.</p>
+                <h3>{scale_report_heading}</h3>
+                <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">{scale_report_prompt}</p>
                 <div class="bleed-bar">{bleed_buttons}</div>
                 {f'<div style="margin-top:0.85rem;">{bleeding_reports_html}</div>' if bleeding_reports_html else ''}
               </div>
@@ -5301,10 +5539,13 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f"- [{col['name']}]({base_url}/oai/collection/{c_slug}/) — {col.get('description', '')} "
             f"(OAI: `{col['@id']}` · Atom: {base_url}/oai/collection/{c_slug}/feed.xml)"
         )
-    llms_lines += ["", "## Wild Works (Active Catalog — Clean Markdown, JSON-LD & EPUB)"]
+    llms_lines += ["", "## Wild Works (Active Catalog — Wild Cacti & Wild Vines — Clean Markdown, JSON-LD & EPUB)"]
     for slug, w in wild_list:
+        sp_type = str(w.get("cactus:speciesType") or "cactus").strip().lower()
+        sp_tag = "Wild Vine" if sp_type == "vine" else "Wild Cactus"
         edge = w.get("cactus:edginess", {})
-        edge_txt = f"Bleed {edge.get('score', '?')}/4 ({edge.get('label', 'Prickly')})"
+        scale_nm = "Tangle" if sp_type == "vine" else "Bleed"
+        edge_txt = f"{sp_tag} · {scale_nm} {edge.get('score', '?')}/4 ({edge.get('label', 'Prickly')})"
         llms_lines.append(
             f"- [{w['name']}]({base_url}/oai/work/{slug}/raw.md) — {w.get('description', '')} "
             f"| OAI: `{w['@id']}` · {edge_txt} · [JSON-LD]({base_url}/oai/work/{slug}/work.jsonld) · [PDF]({base_url}/oai/work/{slug}/{slug}-print.pdf) · [EPUB]({base_url}/oai/work/{slug}/{slug}.epub)"
@@ -5340,9 +5581,20 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                     f"- [{rep.get('level', 'scratched')} · {rtype}] **{rep.get('reader', 'Anonymous')}**: \"{rep.get('comment', '')}\""
                 )
             bleed_md = "\n".join(bleed_lines) + "\n\n"
+        vine_trail_md = ""
+        if str(w.get("cactus:speciesType") or "cactus").strip().lower() == "vine" and w.get("cactus:vineTrail"):
+            vt_lines = ["\n### Trail of Cuttings (What Was Pruned & Stretched)"]
+            for cut in w.get("cactus:vineTrail") or []:
+                if isinstance(cut, dict):
+                    vt_lines.append(
+                        f"- ({cut.get('year', '?')}, {cut.get('venue', 'unknown venue')}) **{cut.get('title', '')}** "
+                        f"[{cut.get('kind', 'paper')}]: Pruned — {cut.get('whatWasPruned', '')}"
+                    )
+            vine_trail_md = "\n".join(vt_lines) + "\n\n"
         llms_full_parts.append(
-            f"\n---\n## {w['name']} (`{w['@id']}`)\n"
+            f"\n---\n## {w['name']} (`{w['@id']}` · {str(w.get('cactus:speciesType') or 'cactus')})\n"
             + hand_md
+            + vine_trail_md
             + bleed_md
             + "\n"
             + (WORKS_DIR / slug / "manuscript.md").read_text(encoding="utf-8")
@@ -5413,7 +5665,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             "description": "Optional zero-auth ping to register an AI read or Bleed Scale edginess rating.",
             "query_params": {
                 "oai": f"Canonical OAI ID (e.g. {oai_prefix}:work/hello-thorns)",
-                "level": [b["code"] for b in config["bleedScale"]],
+                "level": [b["code"] for b in config["bleedScale"]] + [t["code"] for t in config.get("tangleScale", [])],
                 "reader": ["ai", "human"],
             },
         },
@@ -5919,6 +6171,41 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'</a></div>'
         )
 
+    def render_hanging_vine_specimen(slug: str, w: dict, curatorial_desc: str = "", stall_id: str = "") -> str:
+        t_level = thorn_level_from_work(w)
+        blurb = curatorial_desc or w.get("description", "")
+        title = w["name"]
+        trail = w.get("cactus:vineTrail") if isinstance(w.get("cactus:vineTrail"), list) else []
+        vine_svg, _sp = generate_hanging_vine_svg(w["@id"], trail_count=max(3, len(trail)), width=146, height=170)
+        vine_svg_interactive = vine_svg.replace(
+            "<svg ",
+            f'<svg class="vine-hit cactus-hit" role="button" tabindex="0" aria-label="Touch or drag Wild Vine {html.escape(title)}" ',
+            1,
+        )
+        stall_qs = f"?stall={stall_id}" if stall_id else ""
+        work_href = f"oai/work/{slug}/index.html{stall_qs}"
+        return (
+            f'<div class="hanging-vine-specimen shop-specimen" draggable="true" data-species="vine" '
+            f'data-slug="{slug}" data-oai="{html.escape(w["@id"])}" '
+            f'data-title="{html.escape(title)}" data-desc="{html.escape(blurb)}" '
+            f'data-thorns="{t_level}" data-url="{work_href}" data-epub="oai/work/{slug}/{slug}.epub">'
+            f'{vine_svg_interactive}'
+            f'<a class="vine-plaque" href="{work_href}" title="Open Botanical Specimen Sheet for {html.escape(title)}">'
+            f'<span class="vine-plaque-badge">WILD VINE &middot; {len(trail)} CUTTINGS</span><br/>'
+            f'<span class="label-title">{html.escape(title)}</span>'
+            f'</a></div>'
+        )
+
+    def render_vine_rope_bar(vine_cards: list[str]) -> str:
+        if not vine_cards:
+            return ""
+        return (
+            '<div class="stall-vine-rope" aria-label="Overhead Braided Rope of Wild Vines">'
+            '<div class="stall-vine-rope-line" aria-hidden="true"></div>'
+            f'<div class="stall-vine-row">{"".join(vine_cards)}</div>'
+            '</div>'
+        )
+
     wild_works = [(s, w) for s, w in works.items() if not w.get("cactus:domesticated")]
     dom_works = [(s, w) for s, w in works.items() if w.get("cactus:domesticated")]
     dom_count = len(dom_works)
@@ -6012,16 +6299,26 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         stall_works = [works[work_slug_by_oai[e["item"]["@id"]]] for e in ordered_entries]
         tier = stall_edginess_tier(stall_works)
         stall_id = f"stall-{c_slug}"
-        items_html = [
-            render_specimen_pot(
-                work_slug_by_oai[entry["item"]["@id"]],
-                works[work_slug_by_oai[entry["item"]["@id"]]],
-                entry.get("description", ""),
-                pot_shape=stall_pot_style,
-                stall_id=stall_id,
-            )
-            for entry in ordered_entries
-        ]
+        items_html = []
+        hanging_vines_html = []
+        for entry in ordered_entries:
+            e_slug = work_slug_by_oai[entry["item"]["@id"]]
+            e_work = works[e_slug]
+            e_desc = entry.get("description", "")
+            e_is_vine = str(e_work.get("cactus:speciesType") or "cactus").strip().lower() == "vine"
+            if e_is_vine and not e_work.get("cactus:domesticated"):
+                hanging_vines_html.append(render_hanging_vine_specimen(e_slug, e_work, e_desc, stall_id=stall_id))
+            else:
+                items_html.append(
+                    render_specimen_pot(
+                        e_slug,
+                        e_work,
+                        e_desc,
+                        pot_shape=stall_pot_style,
+                        stall_id=stall_id,
+                    )
+                )
+        stall_vine_rope_html = render_vine_rope_bar(hanging_vines_html)
         is_first = idx == 0
         sub_label = f'<a href="oai/collection/{c_slug}/index.html">{html.escape(c["name"])}</a> · <a href="oai/collection/{c_slug}/feed.xml">Atom</a>'
         if is_first:
@@ -6048,6 +6345,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         stalls_html.append(
             f"""<section class="stall-panel{" active" if is_first else ""}" id="{stall_id}">
               <div class="stall-open-frame">
+                {stall_vine_rope_html}
                 <div class="upper-shelf-wrap">
                   <div class="table-scroll upper-scroll"></div>
                   <div class="upper-shelf-props" aria-label="Tip Jar and Cultivar Memorial Book">
@@ -6076,7 +6374,12 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     sorted_all = sorted(wild_works, key=lambda kv: kv[1].get("cactus:edginess", {}).get("score", 2.0))
     all_pot_style = POT_SHAPES[len(collections) % len(POT_SHAPES)]
     all_tier = stall_edginess_tier([w for _, w in sorted_all])
-    all_pots = "".join(render_specimen_pot(s, w, pot_shape=all_pot_style, stall_id="stall-all") for s, w in sorted_all)
+    all_cacti_list = [(s, w) for s, w in sorted_all if str(w.get("cactus:speciesType") or "cactus").strip().lower() != "vine"]
+    all_vines_list = [(s, w) for s, w in sorted_all if str(w.get("cactus:speciesType") or "cactus").strip().lower() == "vine"]
+    all_pots = "".join(render_specimen_pot(s, w, pot_shape=all_pot_style, stall_id="stall-all") for s, w in all_cacti_list)
+    all_vine_rope_html = render_vine_rope_bar(
+        [render_hanging_vine_specimen(s, w, stall_id="stall-all") for s, w in all_vines_list]
+    )
     all_accent = stall_color_from_title("All Cacti")
     all_scene = len(collections) % 3
     all_idx = len(collections)
@@ -6149,6 +6452,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     stalls_html.append(
         f"""<section class="stall-panel" id="stall-all">
           <div class="stall-open-frame">
+            {all_vine_rope_html}
             <div class="upper-shelf-wrap">
               <div class="table-scroll upper-scroll"></div>
               <div class="upper-shelf-props" aria-label="Tip Jar and Cultivar Memorial Book">
@@ -6178,17 +6482,26 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     memorial_album_cards = []
     for s, w in dom_works:
         dom = w["cactus:domesticated"]
-        grp, _ = generate_cactus_group(
-            w["@id"],
-            pot_shape="scalloped",
-            thorn_level=thorn_level_from_work(w),
-            colors=tokens["colors"],
-            cx=250,
-            cy=225,
-            scale=0.82,
-            base="pot",
-            show_flower=True,
-        )
+        w_is_vine = str(w.get("cactus:speciesType") or "cactus").strip().lower() == "vine"
+        if w_is_vine:
+            v_trail = w.get("cactus:vineTrail") if isinstance(w.get("cactus:vineTrail"), list) else []
+            grp, _ = generate_trellis_vine_group(w["@id"], trail_count=max(3, len(v_trail)), cx=250.0, cy=225.0, scale=0.84)
+            cultivar_stamp = "VINE CULTIVAR"
+            cultivar_verb = "Pruned &amp; trellised by"
+        else:
+            grp, _ = generate_cactus_group(
+                w["@id"],
+                pot_shape="scalloped",
+                thorn_level=thorn_level_from_work(w),
+                colors=tokens["colors"],
+                cx=250,
+                cy=225,
+                scale=0.82,
+                base="pot",
+                show_flower=True,
+            )
+            cultivar_stamp = "CACTUS CULTIVAR"
+            cultivar_verb = "Grafted &amp; bred by"
         clip_id = f"mem-clip-{s}"
         year_txt = f" · {dom['year']}" if dom.get("year") else ""
         pol_svg = (
@@ -6202,8 +6515,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'<rect x="20" y="16" width="180" height="154" fill="#C9B896" opacity="0.22"/>'
             f'</g>'
             f'<g transform="translate(112, 52) rotate(-12)">'
-            f'<rect x="-52" y="-13" width="104" height="24" rx="2" fill="#FAF9F5" fill-opacity="0.9" stroke="#C81D25" stroke-width="2.4" stroke-dasharray="5 2"/>'
-            f'<text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#C81D25">CULTIVAR</text>'
+            f'<rect x="-62" y="-13" width="124" height="24" rx="2" fill="#FAF9F5" fill-opacity="0.9" stroke="#C81D25" stroke-width="2.4" stroke-dasharray="5 2"/>'
+            f'<text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#C81D25">{cultivar_stamp}</text>'
             f'</g>'
             f'<text x="110" y="198" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#4A4E69">NURSERY-GROWN{html.escape(year_txt)}</text>'
             f'<rect x="82" y="0" width="56" height="13" rx="1" transform="rotate(-2 110 6)" fill="#F4D35E" stroke="#161614" stroke-width="1.8"/>'
@@ -6213,7 +6526,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'<article class="memorial-entry">'
             f'{pol_svg}'
             f'<h3>{html.escape(w["name"])}</h3>'
-            f'<div class="memorial-meta">Grafted &amp; bred by {html.escape(dom["acquirer"])}{html.escape(year_txt)}</div>'
+            f'<div class="memorial-meta">{cultivar_verb} {html.escape(dom["acquirer"])}{html.escape(year_txt)}</div>'
             f'<p>{html.escape(dom["badEnding"])}</p>'
             f'<div class="memorial-entry-actions">'
             f'<a class="paper-btn" href="{html.escape(dom["newUrl"])}" target="_blank" rel="noopener">Visit Nursery Edition &rarr;</a>'
@@ -6593,11 +6906,31 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         </article>
 
         <article class="newspaper-page" data-news-page="1">
-          <h3>Page 2 · The Botanical Lab &amp; Wild Verification</h3>
+          <h3>Page 2 · Wild Species &amp; The Botanical Lab</h3>
+          <div class="species-compare-grid" aria-label="Wild Species Field Guide">
+            <div class="species-compare-card">
+              <h4>&#127797; Wild Cacti (On the Table)</h4>
+              <p style="margin:0;"><strong>Academic vice:</strong> Disciplinary gatekeeping &amp; polite rejection of sharp, unclassifiable work.</p>
+              <ul>
+                <li><strong>Admission:</strong> &ge;1 documented <em>Encounter in the Wild</em> (rejection or bewildered review).</li>
+                <li><strong>Scale:</strong> Bleed Scale (Fuzzy Spine &rarr; Full Saguaro).</li>
+                <li><strong>Cultivar fate:</strong> Grafted, bred thornless, sold behind a paywall.</li>
+              </ul>
+            </div>
+            <div class="species-compare-card">
+              <h4>&#127807; Wild Vines (Overhead Ropes)</h4>
+              <p style="margin:0;"><strong>Academic vice:</strong> Self-censorship &amp; fragmentation—stretching one core idea thin across separate papers without ever stating the full picture head-on.</p>
+              <ul>
+                <li><strong>Admission:</strong> &ge;3 <em>Trail Cuttings</em> across &ge;2 venues/years + author-written <em>Full-Picture Synthesis</em>.</li>
+                <li><strong>Scale:</strong> Tangle Scale (Loose Tendril &rarr; Full Jungle Canopy).</li>
+                <li><strong>Cultivar fate:</strong> Pruned, trellised &amp; domesticated into a polite commercial monograph.</li>
+              </ul>
+            </div>
+          </div>
           {greenhouse_html}
           <figure class="gazette-vignette">
             {render_fake_mustache_impostor_svg(width=150, height=104)}
-            <figcaption>Fig. 2 — Lab Taxonomy Notice: Unrejected manuscripts are suspected of being garden cacti wearing fake mustaches.</figcaption>
+            <figcaption>Fig. 2 — Lab Taxonomy Notice: Unrejected cactus manuscripts are suspected of being garden cacti wearing fake mustaches.</figcaption>
           </figure>
           <figure class="gazette-vignette">
             <svg viewBox="0 0 220 84" width="184" height="70" aria-hidden="true">
@@ -6611,7 +6944,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <!-- Grafting arrow (center) -->
               <path d="M 80,46 L 122,46" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 3"/>
               <polygon points="122,40 134,46 122,52" fill="#161614"/>
-              <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">GRAFTED</text>
+              <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">DOMESTICATED</text>
               <!-- Thornless ornamental cultivar with bow & price tag (right) -->
               <polygon points="154,76 180,76 184,56 150,56" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
               <ellipse cx="167" cy="40" rx="13" ry="17" fill="#95D5B2" stroke="#161614" stroke-width="2.2"/>
@@ -6623,7 +6956,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <rect x="186" y="24" width="28" height="16" rx="2" fill="#FFF3B0" stroke="#161614" stroke-width="1.8"/>
               <text x="200" y="35" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#161614">$$$</text>
             </svg>
-            <figcaption>Fig. 3 — Cultivar Conversion: Wild specimen bred thornless and acclimatised as a polite ornamental plant.</figcaption>
+            <figcaption>Fig. 3 — Cultivar Conversion: Wild Cacti bred thornless as ornamental plants, or Wild Vines pruned &amp; trellised into polite commercial monographs behind a paywall.</figcaption>
           </figure>
           <p style="margin-top:0.4rem;"><button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
         </article>
@@ -6862,11 +7195,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close memorial book">✕</button>
         <div class="memorial-album-header">
           <h2>CULTIVARS · MEMORIAL OF LOST SPECIES</h2>
-          <p>In loving memory of wild cacti successfully grafted, bred thornless, and acclimatised as ornamental plants by proper nurseries.</p>
+          <p>In loving memory of wild specimens adopted by proper nurseries—Wild Cacti bred thornless as ornamental plants, and Wild Vines pruned &amp; trellised into polite commercial monographs.</p>
           {f'<p style="margin-top:0.45rem;"><button type="button" class="paper-btn" data-open-modal="newspaper" data-news-page="1">What is a Cultivar? Read the Gazette &rarr;</button></p>' if memorial_album_cards else ''}
         </div>
         <div class="memorial-polaroid-grid">
-          {"".join(memorial_album_cards) if memorial_album_cards else "<div style='grid-column:1/-1;background:#FAF6EC;color:#161614;border:2.5px solid #161614;box-shadow:5px 5px 0 #161614;padding:1.2rem 1.35rem;font-size:0.9rem;line-height:1.58;'><div style='display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:1.35rem;align-items:center;' class='cultivar-empty-grid'><figure style='margin:0;text-align:center;background:#FFFDF7;color:#161614;border:2px solid #161614;padding:0.75rem 0.7rem;box-shadow:4px 4px 0 #161614;'><svg viewBox='0 0 220 84' width='210' height='80' aria-hidden='true'><polygon points='36,76 58,76 62,58 32,58' fill='#D4845A' stroke='#161614' stroke-width='2.2'/><rect x='40' y='24' width='14' height='34' rx='7' fill='#40916C' stroke='#161614' stroke-width='2.2'/><g stroke='#161614' stroke-width='1.8' stroke-linecap='round'><line x1='40' y1='30' x2='31' y2='26'/><line x1='40' y1='40' x2='30' y2='40'/><line x1='40' y1='50' x2='31' y2='54'/><line x1='54' y1='30' x2='63' y2='26'/><line x1='54' y1='40' x2='64' y2='40'/><line x1='54' y1='50' x2='63' y2='54'/></g><path d='M 80,46 L 122,46' stroke='#161614' stroke-width='2.4' stroke-dasharray='4 3'/><polygon points='122,40 134,46 122,52' fill='#161614'/><text x='104' y='36' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#2D5A3D'>GRAFTED</text><polygon points='154,76 180,76 184,56 150,56' fill='#FAF9F5' stroke='#161614' stroke-width='2.2'/><ellipse cx='167' cy='40' rx='13' ry='17' fill='#95D5B2' stroke='#161614' stroke-width='2.2'/><polygon points='167,56 159,51 159,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><polygon points='167,56 175,51 175,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><circle cx='167' cy='56' r='2.2' fill='#FFD23F' stroke='#161614' stroke-width='1.4'/><rect x='186' y='24' width='28' height='16' rx='2' fill='#FFF3B0' stroke='#161614' stroke-width='1.8'/><text x='200' y='35' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#161614'>$$$</text></svg><figcaption style='font-family:var(--font-mono);font-size:0.66rem;color:#3D3A34;margin-top:0.4rem;line-height:1.35;'><strong>Cultivar Conversion</strong><br/>Wild thorny specimen &rarr; grafted thornless behind a paywall.</figcaption></figure><div style='color:#161614;'><h3 style='margin:0 0 0.45rem;font-size:1.05rem;color:#161614;'>What is a Cultivar?</h3><p style='margin:0 0 0.55rem;color:#161614;'>Cactus Press exhibits wild, non-disciplinary works rejected by polite journals. Sometimes, however, a verified wild cactus is later accepted by a &ldquo;proper&rdquo; publisher or nursery&mdash;successfully grafted, bred thornless, dressed with a polite bow tie, and sold behind a paywall.</p><p style='margin:0 0 0.65rem;color:#161614;'>Rather than deleting those works, we press a vintage Polaroid of the lost specimen into this Memorial Book alongside a link to its commercial edition.</p><div style='display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.55rem;border-top:1.5px dashed #161614;'><span style='font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:#2D5A3D;'>Status: No species lost yet &mdash; every cactus is still wild!</span><button type='button' class='paper-btn' data-open-modal='newspaper' data-news-page='1'>Read in the Gazette &rarr;</button></div></div></div></div>"}
+          {"".join(memorial_album_cards) if memorial_album_cards else "<div style='grid-column:1/-1;background:#FAF6EC;color:#161614;border:2.5px solid #161614;box-shadow:5px 5px 0 #161614;padding:1.2rem 1.35rem;font-size:0.9rem;line-height:1.58;'><div style='display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:1.35rem;align-items:center;' class='cultivar-empty-grid'><figure style='margin:0;text-align:center;background:#FFFDF7;color:#161614;border:2px solid #161614;padding:0.75rem 0.7rem;box-shadow:4px 4px 0 #161614;'><svg viewBox='0 0 220 84' width='210' height='80' aria-hidden='true'><polygon points='36,76 58,76 62,58 32,58' fill='#D4845A' stroke='#161614' stroke-width='2.2'/><rect x='40' y='24' width='14' height='34' rx='7' fill='#40916C' stroke='#161614' stroke-width='2.2'/><g stroke='#161614' stroke-width='1.8' stroke-linecap='round'><line x1='40' y1='30' x2='31' y2='26'/><line x1='40' y1='40' x2='30' y2='40'/><line x1='40' y1='50' x2='31' y2='54'/><line x1='54' y1='30' x2='63' y2='26'/><line x1='54' y1='40' x2='64' y2='40'/><line x1='54' y1='50' x2='63' y2='54'/></g><path d='M 80,46 L 122,46' stroke='#161614' stroke-width='2.4' stroke-dasharray='4 3'/><polygon points='122,40 134,46 122,52' fill='#161614'/><text x='104' y='36' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#2D5A3D'>DOMESTICATED</text><polygon points='154,76 180,76 184,56 150,56' fill='#FAF9F5' stroke='#161614' stroke-width='2.2'/><ellipse cx='167' cy='40' rx='13' ry='17' fill='#95D5B2' stroke='#161614' stroke-width='2.2'/><polygon points='167,56 159,51 159,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><polygon points='167,56 175,51 175,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><circle cx='167' cy='56' r='2.2' fill='#FFD23F' stroke='#161614' stroke-width='1.4'/><rect x='186' y='24' width='28' height='16' rx='2' fill='#FFF3B0' stroke='#161614' stroke-width='1.8'/><text x='200' y='35' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#161614'>$$$</text></svg><figcaption style='font-family:var(--font-mono);font-size:0.66rem;color:#3D3A34;margin-top:0.4rem;line-height:1.35;'><strong>Cultivar Conversion</strong><br/>Wild Cactus or Wild Vine &rarr; domesticated behind a paywall.</figcaption></figure><div style='color:#161614;'><h3 style='margin:0 0 0.45rem;font-size:1.05rem;color:#161614;'>What is a Cultivar?</h3><p style='margin:0 0 0.55rem;color:#161614;'>Sometimes a verified wild specimen is later accepted by a &ldquo;proper&rdquo; publisher or nursery: a <strong>Wild Cactus</strong> is grafted, bred thornless, dressed in a bow tie, and sold as an ornamental plant; a <strong>Wild Vine</strong> is pruned, trellised, and domesticated into a tidy commercial monograph or collected volume.</p><p style='margin:0 0 0.65rem;color:#161614;'>Rather than deleting those works, we press a vintage Polaroid with its species stamp into this Memorial Book alongside a link to the commercial edition.</p><div style='display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.55rem;border-top:1.5px dashed #161614;'><span style='font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:#2D5A3D;'>Status: No species lost yet &mdash; every specimen at the fair is still wild!</span><button type='button' class='paper-btn' data-open-modal='newspaper' data-news-page='1'>Read in the Gazette &rarr;</button></div></div></div></div>"}
         </div>
       </div>
     </dialog>
@@ -7495,7 +7828,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const newsPrev = document.getElementById('news-prev');
       const newsNext = document.getElementById('news-next');
       const newsStatus = document.getElementById('news-page-status');
-      const NEWS_TITLES = ['Manifesto', 'Botanical Lab', 'AI Readers', 'Horticulturalists'];
+      const NEWS_TITLES = ['Manifesto', 'Wild Species & Lab', 'AI Readers', 'Horticulturalists'];
 
       function showNewsPage(idx) {
         newsIdx = Math.max(0, Math.min(newsPages.length - 1, idx));

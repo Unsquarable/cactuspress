@@ -22,6 +22,32 @@
     { "level": 3, "code": "bled", "label": "Properly Pricked", "interactionType": "cactus:BleedBled" },
     { "level": 4, "code": "impaled", "label": "Full Saguaro", "interactionType": "cactus:BleedImpaled" }
   ],
+  "tangleScale": [
+    { "level": 1, "code": "tendril", "label": "Loose Tendril", "interactionType": "cactus:TangleTendril" },
+    { "level": 2, "code": "entangled", "label": "Mildly Entangled", "interactionType": "cactus:TangleEntangled" },
+    { "level": 3, "code": "rootbound", "label": "Root-Bound", "interactionType": "cactus:TangleRootBound" },
+    { "level": 4, "code": "canopy", "label": "Full Jungle Canopy", "interactionType": "cactus:TangleCanopy" }
+  ],
+  "speciesRegistry": {
+    "cactus": {
+      "label": "Wild Cactus",
+      "plural": "Wild Cacti",
+      "pathology": "Disciplinary gatekeeping & polite rejection of sharp, unclassifiable ideas.",
+      "admissionRule": "At least one documented Encounter in the Wild (rejection or bewildered peer review).",
+      "displayMode": "table-pot",
+      "feedbackScale": "bleedScale",
+      "cultivarConversion": "Bred thornless, dressed in a polite bow tie, and sold behind a paywall as an ornamental plant."
+    },
+    "vine": {
+      "label": "Wild Vine",
+      "plural": "Wild Vines",
+      "pathology": "Academic self-censorship & fragmentation — stretching a core argument across many small, trimmed papers without ever stating the full picture head-on.",
+      "admissionRule": "Minimum 3 Trail Cuttings across >=2 venues or years + an author-written Full-Picture Synthesis naming what was pruned or hidden.",
+      "displayMode": "overhead-rope",
+      "feedbackScale": "tangleScale",
+      "cultivarConversion": "Pruned, trellised, and domesticated into a polite commercial monograph or collected volume behind a paywall."
+    }
+  },
   "spreadGrowthStages": [
     { "stage": "seedling", "minAudience": 0, "animation": "sway-soft" },
     { "stage": "pad", "minAudience": 50, "animation": "pad-pulse" },

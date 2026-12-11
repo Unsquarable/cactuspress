@@ -117,7 +117,46 @@ def cmd_new_work(args: argparse.Namespace) -> int:
         "license": config["license"]["url"],
         "cactus:licenseRider": config["license"]["rider"],
         "keywords": tags,
+        "cactus:speciesType": getattr(args, "species", "cactus") or "cactus",
         "cactus:publicationStatus": "draft",
+        **(
+            {
+                "cactus:vineTrail": [
+                    {
+                        "title": "First Scattered Fragment (Replace Me)",
+                        "year": date.today().year - 2,
+                        "venue": "Journal or Conference A",
+                        "kind": "paper",
+                        "url": "",
+                        "access": "paywalled",
+                        "whatWasPruned": "Describe what core claim was trimmed or softened here.",
+                        "localAppendix": "",
+                    },
+                    {
+                        "title": "Second Scattered Fragment (Replace Me)",
+                        "year": date.today().year - 1,
+                        "venue": "Edited Volume or Talk B",
+                        "kind": "chapter",
+                        "url": "",
+                        "access": "open",
+                        "whatWasPruned": "Describe how the argument had to be stretched across venues.",
+                        "localAppendix": "",
+                    },
+                    {
+                        "title": "Third Scattered Fragment (Replace Me)",
+                        "year": date.today().year,
+                        "venue": "Workshop or Intervention C",
+                        "kind": "talk",
+                        "url": "",
+                        "access": "talk",
+                        "whatWasPruned": "Describe what only becomes visible when read alongside the other cuttings.",
+                        "localAppendix": "",
+                    },
+                ]
+            }
+            if (getattr(args, "species", "cactus") == "vine")
+            else {}
+        ),
         "cactus:aiReadiness": {
             "aiWelcome": True,
             "rawMarkdownUrl": f"/oai/work/{slug}/raw.md",
@@ -314,6 +353,7 @@ def main() -> int:
     p_new.add_argument("--tags", default="non-disciplinary")
     p_new.add_argument("--tone", default=None)
     p_new.add_argument("--type", default="Book", choices=("Book", "Article", "CreativeWork", "VisualArtwork"))
+    p_new.add_argument("--species", default="cactus", choices=("cactus", "vine"), help="Wild botanical species (cactus or vine)")
     p_new.add_argument("--lang", default="en")
     p_new.add_argument("--force", action="store_true")
     p_new.set_defaults(func=cmd_new_work)

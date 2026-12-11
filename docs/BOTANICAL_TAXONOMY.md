@@ -1,0 +1,63 @@
+# Cactus Press — Multi-Species Botanical Taxonomy
+
+**Cactus Press** (`https://cactuspress.eu`) is the umbrella brand and exhibition fair for **wild, non-disciplinary academic species** — each species representing a distinct vice or distorting behaviour of conventional academic publishing.
+
+Rather than forcing every pathology of scholarly publishing into a single mould, **The Botanical Lab** maintains an extensible **`speciesRegistry`** in [`cactus.config.json`](../cactus.config.json). New species can be added cleanly as new publishing distortions are identified.
+
+---
+
+## Species 1: Wild Cactus (`cactus:speciesType: "cactus"`)
+
+- **Academic Pathology Addressed:** Disciplinary gatekeeping and polite rejection of sharp, unclassifiable, or uncomfortable ideas that fall between departments.
+- **Botanical Lab Admission Rule:** At least one documented **Encounter in the Wild** (`cactus:wildObservations`) — a desk-rejection, peer-review injury, or bewildered editorial letter proving the work actually pricked someone outside the lab.
+- **Exhibition Fair Display:** Potted deterministic procedural cactus seated on the stall's wooden market table.
+- **Reader Feedback Scale (Bleed Scale):**
+  1. `tickled` — **Fuzzy Spine**
+  2. `scratched` — **Paper Cut**
+  3. `bled` — **Properly Pricked**
+  4. `impaled` — **Full Saguaro**
+- **Cultivar Conversion (Memorial of Lost Species):** When a verified wild cactus is later accepted by a conventional publisher — *grafted, bred thornless, dressed in a bow tie, and sold behind a paywall as a polite ornamental plant*.
+
+---
+
+## Species 2: Wild Vine (`cactus:speciesType: "vine"`)
+
+- **Academic Pathology Addressed:** Academic **self-censorship and fragmentation** — when researchers avoid stating what they truly value head-on, stretching a single core argument thin across multiple papers, book chapters, talks, and interventions. Trimmed into small, polite samplers, the underlying shape becomes hidden and unrecognisable (*"too long and thin; cannot live without external support"*).
+- **Data Model:** A Vine is a **first-class Work** (`content/works/<slug>/`) with its own canonical OAI identifier (`oai:cactuspress.eu:work/<slug>`), Specimen Sheet, Reading Room, EPUB 3, A5 Linked PDF, and CORE ResourceSync record:
+  - `manuscript.md` holds the author's bespoke **Full-Picture Synthesis / Introduction** naming the hidden core argument head-on.
+  - `work.jsonld` carries `"cactus:speciesType": "vine"` and a structured `"cactus:vineTrail"` array of **Cuttings**:
+    ```json
+    "cactus:vineTrail": [
+      {
+        "title": "Fragment Title",
+        "year": 2022,
+        "venue": "Journal / Conference / Book",
+        "kind": "paper",
+        "url": "https://doi.org/10.xxxx/yyyy",
+        "access": "paywalled",
+        "whatWasPruned": "What core claim was toned down, deferred, or cut here to pass review.",
+        "localAppendix": ""
+      }
+    ]
+    ```
+- **Botanical Lab Admission Rule:**
+  1. At least **3 Trail Cuttings** (`cactus:vineTrail`) spanning **at least 2 distinct venues or years**.
+  2. Each cutting includes bibliographic details (`title`, `year`, `venue`) plus an explicit `whatWasPruned` author annotation.
+  3. An author-written **Full-Picture Synthesis** (`manuscript.md`) weaving those scattered interventions into one coherent argument.
+- **Exhibition Fair Display:** Deterministic procedural **Hanging Vine** suspended from **overhead braided ropes** strung between the stall's wooden poles (with a potted climbing **Trellis Vine** illustration on its Specimen Sheet and A5 PDF cover).
+- **Reader Feedback Scale (Tangle Scale):**
+  1. `tendril` — **Loose Tendril**
+  2. `entangled` — **Mildly Entangled**
+  3. `rootbound` — **Root-Bound**
+  4. `canopy` — **Full Jungle Canopy**
+- **Cultivar Conversion (Memorial of Lost Species):** When a wild vine is later invited by a conventional press to be *pruned, trellised, and domesticated into a polite commercial monograph or collected volume behind a paywall* — honoured in the tabletop **Cultivars Memorial Book** with its **Vine Cultivar** badge and link to the commercial edition.
+
+---
+
+## Extensibility for Future Species
+
+To introduce a third wild species (e.g., *Mycelium* for invisible co-labour, or *Epiphyte* for parasitic commentary):
+1. Register its metadata and feedback scale in `cactus.config.json` → `speciesRegistry`.
+2. Add its admission validation rules in `scripts/validate.py`.
+3. Add a deterministic procedural SVG generator in `generators/`.
+4. Expose its dedicated badge & Specimen Sheet section in `scripts/build_site.py` and `scripts/build_books.py`.

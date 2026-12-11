@@ -22,8 +22,10 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import generate_cactus_group, thorn_level_from_work
 from cactus_paths import CONTENT_ROOT as ROOT, engine_path
+from generators.vines import generate_trellis_vine_group
 
 CONFIG_PATH = ROOT / "cactus.config.json"
 TOKENS_PATH = engine_path("design", "brand-tokens.json")
@@ -491,6 +493,43 @@ def find_work_stalls(slug: str, oai: str) -> list[tuple[str, str]]:
     return stalls
 
 
+def render_vine_trail_xhtml(work: dict) -> str:
+    """Render a clean XHTML Trail of Cuttings section for Wild Vine editions (EPUB 3 & A5 PDF)."""
+    if str(work.get("cactus:speciesType") or "cactus").strip().lower() != "vine":
+        return ""
+    trail = work.get("cactus:vineTrail")
+    if not isinstance(trail, list) or not trail:
+        return ""
+    items: list[str] = []
+    for idx, cut in enumerate(trail, start=1):
+        if not isinstance(cut, dict):
+            continue
+        c_title = html.escape(str(cut.get("title") or f"Cutting #{idx}"))
+        c_year = html.escape(str(cut.get("year") or ""))
+        c_venue = html.escape(str(cut.get("venue") or ""))
+        c_kind = html.escape(str(cut.get("kind") or "paper"))
+        c_url = str(cut.get("url") or "").strip()
+        c_doi = str(cut.get("doi") or "").strip()
+        href = c_url or (f"https://doi.org/{c_doi}" if c_doi else "")
+        t_el = f'<a href="{html.escape(href)}"><strong>{c_title}</strong></a>' if href else f"<strong>{c_title}</strong>"
+        pruned = html.escape(str(cut.get("whatWasPruned") or "").strip())
+        meta = " &middot; ".join(x for x in (c_kind.upper(), c_year, c_venue) if x)
+        items.append(
+            f"<li><p>{t_el} <span class=\"cutting-meta\">({meta})</span></p>"
+            + (f"<p><em>What was pruned / hidden:</em> {pruned}</p>" if pruned else "")
+            + "</li>"
+        )
+    if not items:
+        return ""
+    return (
+        '<section id="sec-vine-trail" class="abstract vine-trail-box">'
+        "<h2>Trail of Cuttings (External Supports)</h2>"
+        "<p><em>The scattered papers, chapters, talks, and interventions across which this core argument was stretched:</em></p>"
+        f'<ol class="refs-list">{"".join(items)}</ol>'
+        "</section>"
+    )
+
+
 def build_epub(
     slug: str,
     work: dict,
@@ -607,6 +646,8 @@ table.data-table th { background: #F5F1E6; }
     else:
         abstract_xhtml = ""
 
+    vine_trail_xhtml = render_vine_trail_xhtml(work)
+
     content_xhtml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{lang}">
@@ -617,6 +658,7 @@ table.data-table th { background: #F5F1E6; }
 <body>
   <article>
     {abstract_xhtml}
+    {vine_trail_xhtml}
     {body_xhtml}
   </article>
   <footer class="colophon">
@@ -693,25 +735,42 @@ def build_print_edition(
             if af.is_file() and not af.name.startswith("."):
                 shutil.copy2(af, assets_dst / af.name)
 
-    # Procedural botanical cactus emblem (razor-sharp inline vector for WeasyPrint)
+    # Procedural botanical emblem (Wild Cactus or Wild Vine trellis — razor-sharp inline vector for WeasyPrint)
+    species_type = str(work.get("cactus:speciesType") or "cactus").strip().lower()
+    is_vine = species_type == "vine"
+    vine_trail_list = work.get("cactus:vineTrail") if isinstance(work.get("cactus:vineTrail"), list) else []
+    vine_trail_xhtml = render_vine_trail_xhtml(work)
     edg = work.get("cactus:edginess", {})
     dom = edg.get("dominantLevel", "scratched")
     caution = html.escape(tokens.get("edginessBadges", {}).get(dom, "HANDLE WITH CAUTION"))
     bleed_score = html.escape(str(edg.get("score", "2.0")))
     bleed_label = html.escape(str(edg.get("label", "Prickly")))
     t_level = thorn_level_from_work(work)
-    cactus_grp, species_name = generate_cactus_group(
-        oai,
-        thorn_level=t_level,
-        colors=tokens["colors"],
-        cx=250,
-        cy=175,
-        scale=0.62,
-        base="book",
-        show_flower=True,
-        show_bleed=True,
-        show_bandaid=True,
-    )
+    if is_vine:
+        cactus_grp, species_name = generate_trellis_vine_group(
+            oai,
+            trail_count=max(3, len(vine_trail_list)),
+            cx=250.0,
+            cy=172.0,
+            scale=0.66,
+        )
+        cover_edition_sub = "WILD VINE EDITION"
+        cover_scale_name = "Tangle"
+    else:
+        cactus_grp, species_name = generate_cactus_group(
+            oai,
+            thorn_level=t_level,
+            colors=tokens["colors"],
+            cx=250,
+            cy=175,
+            scale=0.62,
+            base="book",
+            show_flower=True,
+            show_bleed=True,
+            show_bandaid=True,
+        )
+        cover_edition_sub = "WILD NON-DISCIPLINARY EDITION"
+        cover_scale_name = "Bleed"
 
     stalls = find_work_stalls(slug, oai)
     stall_links = ", ".join(
@@ -747,6 +806,8 @@ def build_print_edition(
     toc_rows: list[str] = []
     if raw_abstract:
         toc_rows.append('<li class="toc-l2"><a href="#sec-abstract">Abstract</a></li>')
+    if vine_trail_xhtml:
+        toc_rows.append('<li class="toc-l2"><a href="#sec-vine-trail">Trail of Cuttings</a></li>')
     for lvl, anc, txt in toc_items:
         cls = "toc-l2" if lvl <= 2 else "toc-l3"
         toc_rows.append(f'<li class="{cls}"><a href="#{html.escape(anc)}">{html.escape(txt)}</a></li>')
@@ -1481,7 +1542,7 @@ def build_print_edition(
         <div class="cover-top">
           <div class="cover-brand">
             CACTUS PRESS
-            <span>WILD NON-DISCIPLINARY EDITION</span>
+            <span>{cover_edition_sub}</span>
           </div>
           <div class="cover-stamp">{caution}</div>
         </div>
@@ -1491,7 +1552,7 @@ def build_print_edition(
             {cactus_grp}
           </svg>
           <div class="cover-species">
-            <em>{html.escape(species_name)}</em> &middot; Bleed {bleed_score}/4 ({bleed_label})
+            <em>{html.escape(species_name)}</em> &middot; {cover_scale_name} {bleed_score}/4 ({bleed_label})
           </div>
         </div>
 
@@ -1515,6 +1576,7 @@ def build_print_edition(
   <!-- PAGE 2: SPECIMEN DOSSIER, ABSTRACT & CLICKABLE TOC -->
   <section class="frontmatter-page" aria-label="Frontmatter and Table of Contents">
     {abstract_html}
+    {vine_trail_xhtml}
     <div class="meta-panel">
       <div class="meta-row"><span class="meta-label">Author(s)</span> {author_rich}</div>
       <div class="meta-row"><span class="meta-label">Stall</span> {stall_links}</div>

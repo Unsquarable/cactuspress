@@ -121,11 +121,46 @@ def validate() -> list[str]:
                 if field not in ai_ready:
                     errors.append(f"{jsonld_path}: cactus:aiReadiness missing {field!r}")
 
+        valid_species = set((config.get("speciesRegistry") or {"cactus": {}, "vine": {}}).keys())
+        valid_tangle_codes = {t["code"] for t in config.get("tangleScale", [])}
+        species_type = str(work.get("cactus:speciesType") or "cactus").strip().lower()
+        if species_type not in valid_species:
+            errors.append(f"{jsonld_path}: unknown cactus:speciesType {species_type!r} (expected one of {sorted(valid_species)})")
+
         edginess = work.get("cactus:edginess")
         if edginess:
             dom = edginess.get("dominantLevel")
-            if dom not in valid_bleed_codes:
+            if dom not in (valid_bleed_codes | valid_tangle_codes):
                 errors.append(f"{jsonld_path}: invalid edginess dominantLevel {dom!r}")
+
+        if species_type == "vine":
+            trail = work.get("cactus:vineTrail")
+            pub_status = str(work.get("cactus:publicationStatus") or "published").strip().lower()
+            if not isinstance(trail, list):
+                errors.append(f"{jsonld_path}: Vine work must include a 'cactus:vineTrail' list of cuttings")
+            else:
+                venues: set[str] = set()
+                years: set[str] = set()
+                for c_idx, cut in enumerate(trail):
+                    if not isinstance(cut, dict):
+                        errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}] must be an object")
+                        continue
+                    for req_k in ("title", "year", "venue", "whatWasPruned"):
+                        if not str(cut.get(req_k) or "").strip():
+                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}] missing required field {req_k!r}")
+                    if cut.get("venue"):
+                        venues.add(str(cut["venue"]).strip().lower())
+                    if cut.get("year"):
+                        years.add(str(cut["year"]).strip())
+                if pub_status == "published":
+                    if len(trail) < 3:
+                        errors.append(
+                            f"{jsonld_path}: published Vine requires at least 3 cuttings in 'cactus:vineTrail' (found {len(trail)})"
+                        )
+                    if len(venues) < 2 and len(years) < 2:
+                        errors.append(
+                            f"{jsonld_path}: published Vine trail must span at least 2 distinct venues or years"
+                        )
 
         for idx, spread in enumerate(work.get("cactus:spread", [])):
             stage = spread.get("growthStage")

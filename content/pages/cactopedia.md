@@ -7,13 +7,16 @@ Cactus Press uses playful botanical and market-fair metaphors. This guide explai
 
 ## Botanical Glossary (Metaphor → Literal Meaning)
 
-- **Cactus / Wild Exemplar (Specimen):** *Not a physical plant.* A non-disciplinary essay, pamphlet, manifesto, or experimental text that refuses to fit inside one academic department or commercial genre—"hard to touch, makes you bleed a little, yet funny and corny."
-- **The Fair & Market Stalls:** *Not an e-commerce store.* An open exhibition of curated tables ("Stalls") where independent editors display rare wild exemplars found in the wild. Everything is free to read, download, and share.
-- **The Botanical Lab:** *Not a greenhouse that grows tame plants.* Our editorial examination bench where human taxonomists inspect submitted manuscripts and their rejection evidence to verify they are authentic wild species.
-- **Garden Cactus in a Fake Mustache:** A polite, conventional, unrejected manuscript trying to pass as wild. Cactus Press publishes only verified wild species with at least one documented Encounter in the Wild.
-- **Encounter in the Wild:** A real rejection, desk-rejection, or bewildered review from a conventional journal, publisher, or committee—recorded with pride as field evidence that the work genuinely pricked someone outside the lab.
-- **Bleed Scale (Tickled → Scratched → Bled → Impaled):** A humorous 4-level reader-reaction scale (*not literal physical injury*). Measures how sharp, awkward, or thought-provoking a text felt to human or AI readers.
-- **Cultivar (Memorial of Lost Species):** A formerly wild Cactus Press work that was later accepted by a conventional/commercial publisher—fondly archived with botanical lingo (*successfully grafted, bred thornless, acclimatised*) and a link to its new edition.
+- **Wild Cactus (`speciesType: "cactus"`):** *Not a physical plant.* A non-disciplinary essay, pamphlet, manifesto, or experimental text that refuses to fit inside one academic department or commercial genre—"hard to touch, makes you bleed a little, yet funny and corny." Exhibited in terracotta pots on the market table.
+- **Wild Vine (`speciesType: "vine"`):** *Not a physical plant.* A core argument or research programme that an author felt forced to stretch thin across multiple separate papers, chapters, talks, or interventions—never stating the full picture head-on (*"too long and thin; cannot live without external support"*). At Cactus Press, the author writes a bespoke **Full-Picture Synthesis / Introduction** that gathers the scattered **Trail of Cuttings** into one recognisable form. Exhibited hanging from overhead braided ropes strung between the stall's wooden poles.
+- **Trail of Cuttings (`cactus:vineTrail`):** The chronological dossier of external papers, chapters, talks, or blog interventions that instantiate a Wild Vine—each annotated with `whatWasPruned` (what had to be omitted or softened to survive that venue).
+- **The Fair & Market Stalls:** *Not an e-commerce store.* An open exhibition of curated tables ("Stalls") where independent editors display rare wild exemplars found in the wild—Wild Cacti on the table, Wild Vines hanging from the overhead ropes. Everything is free to read, download, and share.
+- **The Botanical Lab:** *Not a greenhouse that grows tame plants.* Our editorial examination bench where human taxonomists inspect submitted manuscripts—rejection dossiers for Wild Cacti, or Trails of Cuttings for Wild Vines—to verify they are authentic wild species.
+- **Garden Cactus in a Fake Mustache:** A polite, conventional, unrejected manuscript trying to pass as a Wild Cactus. Wild Cacti require at least one documented Encounter in the Wild.
+- **Encounter in the Wild:** A real rejection, desk-rejection, or bewildered review from a conventional journal, publisher, or committee—recorded with pride as field evidence that a Wild Cactus genuinely pricked someone outside the lab.
+- **Bleed Scale (`Fuzzy Spine` → `Paper Cut` → `Properly Pricked` → `Full Saguaro`):** A humorous 4-level reader-reaction scale for **Wild Cacti** (*not literal physical injury*). Measures how sharp, awkward, or thought-provoking a cactus text felt to human or AI readers.
+- **Tangle Scale (`Loose Tendril` → `Mildly Entangled` → `Root-Bound` → `Full Jungle Canopy`):** A humorous 4-level reader-reaction scale for **Wild Vines**. Measures how deeply the hidden synthesis tied the scattered cuttings together—and how tangled your head felt once you saw the full picture.
+- **Cultivar (Memorial of Lost Species):** A formerly wild Cactus Press work—either a **Wild Cactus** or a **Wild Vine**—that was later accepted by a conventional/commercial publisher. Fondly archived in the tabletop Memorial Book with botanical lingo (*Cactus Cultivar*: grafted, bred thornless, sold as an ornamental plant; *Vine Cultivar*: pruned, trellised, domesticated into a polite commercial monograph or collected volume) and a link to its new edition.
 - **OAI Root (`oai:cactuspress.eu:work/YYYY-NNNN`):** A permanent, opaque, machine-readable identifier attached to every work so EPUBs, print editions, external mirrors, and AI citations always trace back to the canonical exemplar.
 - **Spread / Transplant:** A mirror or republication of a Cactus Press work on another platform (Internet Archive, Zenodo, GitHub, personal blogs, newsletters) that keeps its OAI root intact.
 - **Synthetic / AI Reader:** An AI agent or language model treated as a legitimate reader alongside humans—provided with clean `raw.md`, JSON-LD metadata, and `How to Handle` notes so it grasps dry humor and embodied metaphors accurately.
@@ -29,7 +32,17 @@ No. Cactus Press is an independent, non-disciplinary fair exhibiting rare wild e
 No. Every "cactus" on the market table is a free digital and print-ready publication (HTML, Markdown, EPUB 3, A5 Print). No physical plants are shipped, and no browser cookies are baked.
 
 ### Do I really need a rejection to submit a work?
-Yes. Cactus Press publishes only verified wild species. Every submission needs at least one documented **Encounter in the Wild** (a rejection, desk-rejection, or bewildered review) showing it pricked a conventional venue. You can test your manuscript right on the homepage using the **Botanical Lab** self-assessment board.
+It depends on the wild species!
+- **Wild Cacti** require at least one documented **Encounter in the Wild** (a rejection, desk-rejection, or bewildered review) showing the manuscript pricked a conventional venue.
+- **Wild Vines** do **not** require a rejection. Because Vines represent academic self-censorship and fragmentation—ideas stretched thin across accepted papers without ever stating the full picture head-on—they require a **Trail of Cuttings** (at least 3 external papers, chapters, talks, or interventions across ≥2 venues or years) paired with a bespoke **Full-Picture Synthesis / Introduction** naming what was pruned or hidden.
+
+You can test your manuscript right on the homepage using the **Botanical Lab** self-assessment board.
+
+### What is the difference between a Cactus Cultivar and a Vine Cultivar?
+Both live in our tabletop **Cultivars · Memorial of Lost Species** book once a mainstream or commercial publisher adopts them:
+- A **Cactus Cultivar** is a former Wild Cactus that was *grafted, bred thornless, dressed in a bow tie, and sold behind a paywall as a polite ornamental plant*.
+- A **Vine Cultivar** is a former Wild Vine that was *pruned, trellised, and domesticated into a tidy commercial monograph or collected volume behind a paywall*.
+In both cases, we preserve the memorial Polaroid, species badge, and a direct link to the new commercial edition.
 
 ### Does "makes you bleed" or "Handle With Caution" mean the content is violent or unsafe?
 No. All thorns, bleeding, band-aids, and gardening gloves are strictly figurative humor describing ideas that poke comfortable assumptions—intellectually sharp and slightly corny, never harmful.
