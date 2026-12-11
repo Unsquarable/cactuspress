@@ -965,18 +965,24 @@ body.market-page footer.site-footer {{
   flex-direction: column;
   position: relative;
   z-index: 2;
-  margin-bottom: -214px;
+  margin: 0 4px -214px;
+  overflow: hidden;
 }}
 .stall-panel.two-tier .upper-shelf-wrap {{
   display: flex;
 }}
 .upper-shelf-wrap .table-scroll {{
-  padding: 0 max(5.5rem, 10%) 0 max(5.5rem, 10%);
-  gap: 2.2rem;
-  overflow-y: visible;
+  padding: 0 38px;
+  gap: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  pointer-events: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }}
+.upper-shelf-wrap .table-scroll::-webkit-scrollbar {{ display: none; }}
 .stall-panel.two-tier.even-split .upper-shelf-wrap .table-scroll {{
-  padding: 0 max(6.5rem, 18%) 0 max(6.5rem, 18%);
+  padding: 0 38px;
 }}
 .upper-shelf-wrap .shop-specimen {{
   flex: 0 0 144px;
@@ -1044,9 +1050,9 @@ body.market-page footer.site-footer {{
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .table-scroll {{
-  padding: 0.4rem 54px 0 14px;
-  gap: 1.4rem;
-  pointer-events: none;
+  padding: 0.4rem 38px 0 38px;
+  gap: 1.5rem;
+  pointer-events: auto;
 }}
 .stall-panel.two-tier .table-browse-wrap .shop-specimen,
 .stall-panel.two-tier .table-browse-wrap .table-arrow {{
@@ -1072,7 +1078,7 @@ body.market-page footer.site-footer {{
 .table-browse-wrap {{
   position: relative;
   z-index: 4;
-  margin: 0 12px 0 218px;
+  margin: 0 4px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -1084,13 +1090,18 @@ body.market-page footer.site-footer {{
   flex-wrap: nowrap;
   align-items: flex-end;
   justify-content: space-evenly;
-  gap: 1.25rem;
+  gap: 1.35rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.4rem 54px 0 14px;
+  padding: 0.4rem 38px 0 38px;
   scroll-behavior: smooth;
-  scrollbar-width: thin;
-  pointer-events: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  pointer-events: auto;
+}}
+.table-scroll::-webkit-scrollbar {{ display: none; }}
+.table-scroll .shop-specimen {{
+  scroll-snap-align: start;
 }}
 .table-scroll .shop-specimen,
 .table-browse-wrap .table-arrow {{
@@ -1125,7 +1136,35 @@ body.market-page footer.site-footer {{
 .table-arrow.next {{ right: 10px; animation: hintRight 1.8s ease-in-out infinite; }}
 .table-arrow.hidden {{ display: none; }}
 
-/* Illustrated Glass Tip Jar resting flush on the LEFT side of the Market Table */
+/* Lower-Left Floor Dock for Tip Jar & Cultivars Memorial Book (mirrors .basket-dock on lower-right) */
+.left-props-dock {{
+  position: fixed;
+  bottom: 52px;
+  left: 24px;
+  z-index: 35;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}}
+.left-props-dock .tip-jar-link,
+.left-props-dock .table-cultivars-book {{
+  position: static;
+  left: auto;
+  bottom: auto;
+}}
+.left-props-dock .tip-jar-link svg {{
+  width: 58px;
+  height: auto;
+}}
+.left-props-dock .table-cultivars-book svg {{
+  width: 82px;
+  height: auto;
+}}
+@media (max-width: 768px) {{
+  .left-props-dock {{ display: none !important; }}
+}}
+/* Illustrated Glass Tip Jar */
 .tip-jar-link {{
   position: absolute;
   left: 14px;
@@ -6361,8 +6400,6 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                   <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
                 </div>
                 <div class="market-table-body">
-                  {tip_jar_link_html}
-                  {cultivars_book_html}
                   <div class="table-surface" aria-hidden="true"></div>
                   <div class="table-apron" aria-hidden="true"></div>
                   <div class="table-legs" aria-hidden="true"></div>
@@ -6462,8 +6499,6 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <button type="button" class="table-arrow next hidden" aria-label="Scroll table right">More &rarr;</button>
             </div>
             <div class="market-table-body">
-              {tip_jar_link_html}
-              {cultivars_book_html}
               <div class="table-surface" aria-hidden="true"></div>
               <div class="table-apron" aria-hidden="true"></div>
               <div class="table-legs" aria-hidden="true"></div>
@@ -7431,16 +7466,12 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         ];
         allSpecs.forEach(el => mainScroll.appendChild(el));
 
-        // Consistent Harmonic Placement Rule Set (applies uniformly to all stalls):
-        // 1. Measure true free width between left tabletop props (186px), right basket (86px), and poles (72px).
-        // 2. Keep 1 harmonious row (space-evenly) whenever all cacti fit comfortably (<= availW).
-        // 3. Once 3+ cacti would crowd 1 row, split into 2 connected stepped rows:
-        //    backCount = floor(n/2), frontCount = ceil(n/2) -> pyramid (1+2), trapezoid (2+2), or brick stagger (2+3).
+        // Consistent Harmonic Placement Rule Set (full pole-to-pole width now that Tips & Cultivars live in lower-left dock):
         const frameW = panel.clientWidth || window.innerWidth;
-        const availW = Math.max(220, frameW - 72 - 186 - 86);
+        const availW = Math.max(240, frameW - 112);
         const tallEnough = window.innerHeight >= 640;
         const isMobile = window.innerWidth <= 768;
-        const singleRowNeed = allSpecs.length * 212 + Math.max(0, allSpecs.length - 1) * 18;
+        const singleRowNeed = allSpecs.length * 204 + Math.max(0, allSpecs.length - 1) * 20;
         const useTwoTier = !isMobile && tallEnough && allSpecs.length >= 3 && singleRowNeed > availW;
         panel.classList.toggle('two-tier', useTwoTier);
 
@@ -7454,37 +7485,67 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         }
 
         [mainScroll, upperScroll].forEach(sc => {
-          sc.classList.toggle('is-overflowing', sc.scrollWidth > sc.clientWidth + 14);
+          sc.classList.toggle('is-overflowing', sc.scrollWidth > sc.clientWidth + 10);
         });
         updateTableArrows(panel);
       }
 
       function updateTableArrows(panel) {
-        const scroller = panel.querySelector('.main-scroll');
+        const mainScroll = panel.querySelector('.main-scroll');
+        const upperScroll = panel.querySelector('.upper-scroll');
         const prevBtn = panel.querySelector('.table-arrow.prev');
         const nextBtn = panel.querySelector('.table-arrow.next');
-        if (!scroller || !prevBtn || !nextBtn) return;
-        const scRect = scroller.getBoundingClientRect();
-        const maxScroll = scroller.scrollWidth - scroller.clientWidth;
-        if (scRect.width === 0 || maxScroll <= 20) {
+        if (!mainScroll || !prevBtn || !nextBtn) return;
+        const mainMax = Math.max(0, mainScroll.scrollWidth - mainScroll.clientWidth);
+        const upperMax = upperScroll ? Math.max(0, upperScroll.scrollWidth - upperScroll.clientWidth) : 0;
+        const maxScroll = Math.max(mainMax, upperMax);
+        if (mainScroll.clientWidth === 0 || maxScroll <= 14) {
           prevBtn.classList.add('hidden');
           nextBtn.classList.add('hidden');
           return;
         }
-        const hasMoreLeft = scroller.scrollLeft > 12;
-        const hasMoreRight = scroller.scrollLeft < maxScroll - 12;
-        prevBtn.classList.toggle('hidden', !hasMoreLeft);
-        nextBtn.classList.toggle('hidden', !hasMoreRight);
+        const curPos = mainMax >= upperMax ? mainScroll.scrollLeft : (upperScroll ? upperScroll.scrollLeft : 0);
+        prevBtn.classList.toggle('hidden', curPos <= 10);
+        nextBtn.classList.toggle('hidden', curPos >= maxScroll - 10);
       }
 
       panels.forEach(panel => {
-        const scroller = panel.querySelector('.main-scroll');
+        const mainScroll = panel.querySelector('.main-scroll');
+        const upperScroll = panel.querySelector('.upper-scroll');
         const prevBtn = panel.querySelector('.table-arrow.prev');
         const nextBtn = panel.querySelector('.table-arrow.next');
-        if (!scroller) return;
-        scroller.addEventListener('scroll', () => updateTableArrows(panel), { passive: true });
-        if (prevBtn) prevBtn.addEventListener('click', () => scroller.scrollBy({ left: -260, behavior: 'smooth' }));
-        if (nextBtn) nextBtn.addEventListener('click', () => scroller.scrollBy({ left: 260, behavior: 'smooth' }));
+        if (!mainScroll) return;
+
+        let syncing = false;
+        function syncScroll(src, dst) {
+          if (syncing || !dst) return;
+          const srcMax = src.scrollWidth - src.clientWidth;
+          const dstMax = dst.scrollWidth - dst.clientWidth;
+          if (srcMax > 0 && dstMax > 0) {
+            syncing = true;
+            dst.scrollLeft = Math.round((src.scrollLeft / srcMax) * dstMax);
+            requestAnimationFrame(() => { syncing = false; });
+          }
+          updateTableArrows(panel);
+        }
+
+        mainScroll.addEventListener('scroll', () => syncScroll(mainScroll, upperScroll), { passive: true });
+        if (upperScroll) {
+          upperScroll.addEventListener('scroll', () => syncScroll(upperScroll, mainScroll), { passive: true });
+        }
+
+        function stepBoth(dir) {
+          const spec = mainScroll.querySelector('.shop-specimen');
+          const step = spec ? (spec.getBoundingClientRect().width + 24) : 206;
+          mainScroll.scrollBy({ left: dir * step, behavior: 'smooth' });
+          if (upperScroll && upperScroll.scrollWidth > upperScroll.clientWidth + 10) {
+            const uSpec = upperScroll.querySelector('.shop-specimen');
+            const uStep = uSpec ? (uSpec.getBoundingClientRect().width + 24) : 184;
+            upperScroll.scrollBy({ left: dir * uStep, behavior: 'smooth' });
+          }
+        }
+        if (prevBtn) prevBtn.addEventListener('click', () => stepBoth(-1));
+        if (nextBtn) nextBtn.addEventListener('click', () => stepBoth(1));
         layoutStallShelves(panel);
       });
       window.addEventListener('resize', () => panels.forEach(layoutStallShelves));
@@ -8555,6 +8616,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       <div id="walker-bubble" class="walker-bubble"></div>
       <div id="walker-avatar" class="walker-avatar" role="button" tabindex="0"></div>
     </div>
+
+    <aside class="left-props-dock" aria-label="Tip Jar and Cultivars Memorial Book">
+      {tip_jar_link_html}
+      {cultivars_book_html}
+    </aside>
 
     <aside class="basket-dock" aria-label="Reading basket">
       <div id="basket-drawer" class="basket-drawer">
