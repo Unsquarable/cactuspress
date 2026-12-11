@@ -805,19 +805,25 @@ body.market-page footer.site-footer {{
 .stall-open-frame::before {{ left: 0; }}
 .stall-open-frame::after {{ right: 0; }}
 
-/* Micro-badge on market-table plant plaques for Wild Vines */
+/* Micro-badge perched cleanly on the top rim of market-table plant plaques for Wild Vines */
 .vine-label-pill {{
-  display: inline-block;
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   background: #2D6A4F;
   color: #FAF9F5;
-  padding: 0.04rem 0.3rem;
+  border: 1.5px solid var(--ink);
+  padding: 0.06rem 0.36rem;
   border-radius: 2px;
-  margin-bottom: 0.14rem;
+  line-height: 1.1;
+  z-index: 4;
 }}
 /* Trail of Cuttings dossier cards (Specimen Sheet & Reading Room) */
 .vine-trail-list {{
@@ -6130,8 +6136,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 w["@id"],
                 trail_count=max(3, len(vine_trail)),
                 cx=250.0,
-                cy=258.0,
-                scale=0.84,
+                cy=248.0,
+                scale=1.08,
                 pot_shape=pot_shape,
             )
         else:
@@ -6204,7 +6210,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 f'aria-label="Touch or drag {html.escape(title)}">{grp}</svg>'
             )
         vine_badge = (
-            f'<span class="vine-label-pill">WILD VINE &middot; {len(vine_trail)} CUTTINGS</span><br/>'
+            f'<span class="vine-label-pill">WILD VINE &middot; {len(vine_trail)} CUTTINGS</span>'
             if (is_vine and not dom)
             else ""
         )
@@ -7411,15 +7417,14 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         const nextBtn = panel.querySelector('.table-arrow.next');
         if (!scroller || !prevBtn || !nextBtn) return;
         const scRect = scroller.getBoundingClientRect();
-        if (scRect.width === 0 || scroller.scrollWidth <= scroller.clientWidth + 24) {
+        const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+        if (scRect.width === 0 || maxScroll <= 20) {
           prevBtn.classList.add('hidden');
           nextBtn.classList.add('hidden');
           return;
         }
-        // Only show "More" when a cactus label is genuinely offscreen beyond the scroll viewport
-        const labels = Array.from(scroller.querySelectorAll('.plant-label'));
-        const hasMoreLeft = labels.some(el => el.getBoundingClientRect().left < scRect.left - 28);
-        const hasMoreRight = labels.some(el => el.getBoundingClientRect().right > scRect.right + 28);
+        const hasMoreLeft = scroller.scrollLeft > 12;
+        const hasMoreRight = scroller.scrollLeft < maxScroll - 12;
         prevBtn.classList.toggle('hidden', !hasMoreLeft);
         nextBtn.classList.toggle('hidden', !hasMoreRight);
       }
