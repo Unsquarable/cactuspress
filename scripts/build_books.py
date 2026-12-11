@@ -752,7 +752,8 @@ def build_print_edition(
             trail_count=max(3, len(vine_trail_list)),
             cx=250.0,
             cy=172.0,
-            scale=0.66,
+            scale=0.62,
+            thorn_level=t_level,
         )
         cover_edition_sub = "WILD VINE EDITION"
         cover_scale_name = "Tangle"

@@ -3614,9 +3614,10 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             f"extravaganza-vine-{v_idx}",
             trail_count=4 + (v_idx % 3),
             cx=250.0,
-            cy=255.0,
-            scale=0.82,
+            cy=225.0,
+            scale=0.80,
             species_idx=v_idx,
+            thorn_level=3,
         )
         rare_vine_cards.append(
             f'<div class="cactopedia-species-card">'
@@ -3819,7 +3820,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 trail_count=max(3, len(vine_trail)),
                 cx=250.0,
                 cy=225.0,
-                scale=0.88,
+                scale=0.82,
+                thorn_level=t_level,
             )
         else:
             sketch_grp, species_name = generate_cactus_group(
@@ -6136,9 +6138,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 w["@id"],
                 trail_count=max(3, len(vine_trail)),
                 cx=250.0,
-                cy=248.0,
-                scale=1.08,
+                cy=225.0,
+                scale=0.82,
                 pot_shape=pot_shape,
+                thorn_level=t_level,
             )
         else:
             grp, _ = generate_cactus_group(

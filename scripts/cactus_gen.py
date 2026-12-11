@@ -53,6 +53,10 @@ EDGINESS_TO_THORN_LEVEL = {
     "scratched": 2,
     "bled": 3,
     "impaled": 4,
+    "tendril": 1,
+    "entangled": 2,
+    "rootbound": 3,
+    "canopy": 4,
 }
 
 # Playful, vibrant non-realistic cactus color pairs: (base_fill, highlight_shade)
