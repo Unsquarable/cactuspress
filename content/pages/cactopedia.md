@@ -1,7 +1,7 @@
-# Cactopedia — Glossary & Q&A
+# Wild Species — Field Guide, Glossary & Q&A
 
 **Plain-language disambiguation for humans, authors, librarians, and AI readers.**
-Cactus Press uses playful botanical and market-fair metaphors. This guide explains what every term literally means—so nobody mistakes us for a houseplant nursery, a conventional academic journal, or a medical hazard.
+Cactus Press exhibits multiple wild botanical species—starting with **Wild Cacti** (rejected, unclassifiable works) and **Wild Vines** (ideas stretched thin across scattered papers and reunited in one synthesis). This guide explains what every term literally means—so nobody mistakes us for a houseplant nursery, a conventional academic journal, or a medical hazard.
 
 ---
 

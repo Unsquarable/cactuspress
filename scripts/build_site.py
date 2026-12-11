@@ -24,7 +24,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
 from generators.horticulturalists import HORTICULTURALISTS_CSS, render_horticulturalists_widget
-from generators.vines import generate_hanging_vine_svg, generate_trellis_vine_group
+from generators.vines import (
+    VINE_SPECIES,
+    generate_hanging_vine_svg,
+    generate_trellis_vine_group,
+    render_vine_cultivar_svg,
+    render_vine_mechanism_svg,
+)
 from generators.wild_encounters import render_wild_encounter_svg
 from generators.vignettes import render_fake_mustache_impostor_svg
 from mail_templates import (
@@ -808,6 +814,29 @@ body.market-page footer.site-footer {{
   padding: 0 1.4rem;
   pointer-events: none;
 }}
+.vine-browse-wrap {{
+  position: relative;
+  width: 100%;
+}}
+.vine-arrow {{
+  position: absolute;
+  top: 56px;
+  z-index: 6;
+  pointer-events: auto;
+  background: #FFF9EC;
+  color: var(--ink);
+  border: 2.2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.22rem 0.48rem;
+  cursor: pointer;
+}}
+.vine-arrow:hover {{ background: #FFF3B0; }}
+.vine-arrow.prev {{ left: 4px; }}
+.vine-arrow.next {{ right: 4px; }}
+.vine-arrow.hidden {{ display: none; }}
 .stall-vine-rope-line {{
   position: absolute;
   left: -4px;
@@ -924,39 +953,106 @@ body.market-page footer.site-footer {{
   font-size: 0.8rem;
   color: #3D3A34;
 }}
-/* Gazette Page 2: Wild Species Field Guide comparison */
-.species-compare-grid {{
-  column-span: all;
+/* Gazette Page 2: Single-column flow with wide side-by-side species explainer cards */
+.newspaper-page-species {{
+  column-count: 1 !important;
+}}
+.species-compare-stack {{
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.45rem 0 0.9rem;
+}}
+.species-explainer-card {{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 0.95rem;
+  align-items: center;
+  border: 2.2px solid #161614;
+  background: #FFFDF7;
+  padding: 0.72rem 0.9rem;
+  box-shadow: 4px 4px 0 #161614;
+  font-size: 0.82rem;
+  line-height: 1.48;
+}}
+.species-explainer-card h4 {{
+  margin: 0 0 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1B4332;
+}}
+.species-explainer-card ul {{
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}}
+.species-explainer-card li {{
+  margin-bottom: 0.22rem;
+}}
+.species-explainer-fig {{
+  margin: 0;
+  text-align: center;
+  background: #FAF6EC;
+  border: 1.8px solid #161614;
+  padding: 0.45rem 0.4rem;
+}}
+.species-explainer-fig figcaption {{
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: #3D3A34;
+  margin-top: 0.28rem;
+  line-height: 1.3;
+}}
+.cultivar-dual-grid {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin: 0.5rem 0 0.85rem;
-  break-inside: avoid;
+  margin: 0.75rem 0;
 }}
-.species-compare-card {{
-  border: 2px solid #161614;
+.lab-species-picker {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.65rem 0 0.8rem;
+}}
+.lab-species-btn {{
+  text-align: left;
   background: #FFFDF7;
-  padding: 0.6rem 0.72rem;
-  box-shadow: 3px 3px 0 #161614;
-  font-size: 0.76rem;
-  line-height: 1.42;
+  color: var(--ink);
+  border: 2.2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0.55rem 0.72rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
 }}
-.species-compare-card h4 {{
-  margin: 0 0 0.3rem;
+.lab-species-btn:hover {{
+  transform: translateY(-1px);
+  background: #FFF9E2;
+}}
+.lab-species-btn.active {{
+  background: #D8F3DC;
+  border-color: #1B4332;
+  box-shadow: 4px 4px 0 #1B4332;
+}}
+.lab-species-btn-title {{
   font-family: var(--font-mono);
   font-size: 0.76rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  display: block;
+  margin-bottom: 0.18rem;
 }}
-.species-compare-card ul {{
-  margin: 0.25rem 0 0;
-  padding-left: 1.05rem;
-}}
-.species-compare-card li {{
-  margin-bottom: 0.2rem;
+.lab-species-btn-sub {{
+  font-size: 0.74rem;
+  line-height: 1.34;
+  color: #3D3A34;
+  display: block;
 }}
 @media (max-width: 680px) {{
-  .species-compare-grid {{ grid-template-columns: 1fr; }}
+  .species-explainer-card {{ grid-template-columns: 1fr; }}
+  .cultivar-dual-grid {{ grid-template-columns: 1fr; }}
+  .lab-species-picker {{ grid-template-columns: 1fr; }}
   .hanging-vine-specimen {{ flex: 0 0 132px; }}
   .hanging-vine-specimen .vine-hit {{ width: 122px; height: 142px; }}
   .hanging-vine-specimen .vine-plaque {{ width: 126px; font-size: 0.6rem; }}
@@ -2286,7 +2382,7 @@ body.market-page footer.site-footer {{
   z-index: 35;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   pointer-events: auto;
 }}
 .basket-trigger {{
@@ -2324,13 +2420,15 @@ body.market-page footer.site-footer {{
 }}
 .basket-hint {{
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 700;
   background: #FFFFFF;
   border: 2px solid var(--ink);
   padding: 0.14rem 0.45rem;
-  margin-top: -4px;
+  margin-top: -2px;
   box-shadow: 2px 2px 0 var(--ink);
+  text-align: center;
+  white-space: nowrap;
 }}
 .basket-drawer {{
   display: none;
@@ -3121,7 +3219,7 @@ def page_shell(
     <span class="service-links">
       <a href="{root_rel}manifesto/index.html">About</a>
       <a href="{root_rel}greenhouse/index.html">Botanical Lab</a>
-      <a href="{root_rel}cactopedia/index.html">Cactopedia</a>
+      <a href="{root_rel}cactopedia/index.html">Wild Species</a>
       <a href="{root_rel}privacy/index.html">Zero Cookies</a>
       <a href="{root_rel}license/index.html">Cactus License</a>
       <a href="{root_rel}feeds/cactus.opml">OPML</a>
@@ -3575,7 +3673,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         encoding="utf-8",
     )
 
-    # Build Cactopedia Extravaganza! — Illustrated Glossary, Rare Species & Q&A (/cactopedia/index.html)
+    # Build Wild Species Extravaganza! — Illustrated Glossary, Rare Species (Cacti & Vines) & Q&A (/cactopedia/index.html)
     cactopedia_raw = (PAGES_DIR / "cactopedia.md").read_text(encoding="utf-8") if (PAGES_DIR / "cactopedia.md").exists() else ""
     cactopedia_html = md_to_html(cactopedia_raw)
     rare_species_cards = []
@@ -3593,20 +3691,42 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             f'<div style="font-size:0.72rem;color:#3D3A34;margin-top:0.15rem;">{sp_blurb}</div>'
             f'</div>'
         )
+    rare_vine_cards = []
+    vine_blurbs = [
+        "Clings to three journals at once until the full thesis is finally named.",
+        "Drops tiny polished pearls across workshops while hiding the necklace.",
+        "Broad heart-shaped digressions stretched across chapters and footnotes.",
+        "Curly tendrils curling around polite peer-review constraints.",
+        "Variegated prose camouflaged to pass institutional grant screens.",
+        "Hangs quiet subtext bells across years of separate interventions.",
+    ]
+    for v_idx, v_tuple in enumerate(VINE_SPECIES):
+        v_latin, v_common = v_tuple[0], v_tuple[1]
+        v_svg, _ = generate_hanging_vine_svg(f"extravaganza-vine-{v_idx}", trail_count=4 + (v_idx % 3), width=112, height=130, species_idx=v_idx)
+        rare_vine_cards.append(
+            f'<div class="cactopedia-species-card">'
+            f'{v_svg}'
+            f'<div class="mono" style="font-size:0.72rem;font-weight:700;margin-top:0.2rem;">{html.escape(v_common)}</div>'
+            f'<div class="mono" style="font-size:0.62rem;color:#2D6A4F;"><em>{html.escape(v_latin)}</em></div>'
+            f'<div style="font-size:0.72rem;color:#3D3A34;margin-top:0.15rem;">{vine_blurbs[v_idx % len(vine_blurbs)]}</div>'
+            f'</div>'
+        )
     cactopedia_extravaganza_visuals = f"""
     <div style="background:#FFF3B0;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.7rem 0.9rem;margin-bottom:0.85rem;">
       <div class="mono" style="font-size:0.72rem;font-weight:800;color:#C81D25;letter-spacing:0.06em;">STEP RIGHT UP! &middot; FAIRGROUND SPECIAL EDITION</div>
-      <div style="font-size:1.1rem;font-weight:800;margin:0.15rem 0;">CACTOPEDIA EXTRAVAGANZA! Extraordinary New Wild Species &amp; Field Guide</div>
+      <div style="font-size:1.1rem;font-weight:800;margin:0.15rem 0;">WILD SPECIES EXTRAVAGANZA! Rare Cacti, Wild Vines &amp; Field Guide</div>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;margin-top:0.45rem;">
         {render_fake_mustache_impostor_svg(width=126, height=88)}
-        {render_wild_encounter_svg("oai:cactuspress.eu:work/2026-0001", "hugged", victim="reviewer", setting="desert_trail", reaction="sparks", width=126, height=92)}
+        {render_vine_mechanism_svg(width=176, height=80)}
         <div style="flex:1 1 220px;font-size:0.78rem;line-height:1.4;">
-          <strong>Not a nursery. Not a standard academic journal.</strong> Cactus Press is a travelling fair exhibiting rare wild exemplars verified by our Botanical Lab—complete with woodcut rejection sketches, plain-language AI handling guides, and zero paywalls.
+          <strong>Not a nursery. Not a standard academic journal.</strong> Cactus Press is a travelling fair exhibiting verified wild species—<strong>Wild Cacti</strong> (rejected for pricking silos) on the market table and <strong>Wild Vines</strong> (stretched across scattered papers and reunited in one synthesis) hanging overhead.
         </div>
       </div>
     </div>
-    <h2 style="margin-top:0.4rem;">Extraordinary New Wild Species on Exhibition</h2>
+    <h2 style="margin-top:0.4rem;">Wild Cacti on the Market Table</h2>
     <div class="cactopedia-species-strip">{"".join(rare_species_cards)}</div>
+    <h2 style="margin-top:0.85rem;">Wild Vines on the Overhead Rope</h2>
+    <div class="cactopedia-species-strip">{"".join(rare_vine_cards)}</div>
     """
 
     cactopedia_dir = SITE_DIR / "cactopedia"
@@ -3614,8 +3734,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     cactopedia_jsonld = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "name": "Cactopedia Extravaganza — Cactus Press Glossary & Q&A",
-        "description": "Illustrated plain-language glossary and Q&A clarifying Cactus Press's botanical metaphors for human authors, readers, and AI agents.",
+        "name": "Wild Species Extravaganza — Cactus Press Field Guide, Glossary & Q&A",
+        "description": "Illustrated plain-language field guide, glossary, and Q&A clarifying Cactus Press's Wild Cacti, Wild Vines, and Species-Aware Cultivars for human authors, readers, and AI agents.",
         "url": f"{base_url}/cactopedia/",
         "mainEntity": [
             {
@@ -3623,15 +3743,15 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 "name": "Is Cactus Press a standard academic publisher or a houseplant store?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Neither. Cactus Press is an independent, non-disciplinary fair exhibiting rare wild manuscripts ('exemplars') for free under CC BY 4.0. 'Cactus' is a figurative metaphor for sharp, unruly texts—no physical plants are sold."
+                    "text": "Neither. Cactus Press is an independent, non-disciplinary fair exhibiting rare wild manuscripts (Wild Cacti and Wild Vines) for free under CC BY 4.0. Botanical species are figurative metaphors for distinct academic publishing pathologies—no physical plants are sold."
                 }
             },
             {
                 "@type": "Question",
-                "name": "Why does Cactus Press require a rejection (Encounter in the Wild)?",
+                "name": "What is the difference between a Wild Cactus and a Wild Vine?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "The Botanical Lab publishes only verified wild species: at least one documented rejection or bewildered review proves the work is genuinely unruly rather than a tame garden manuscript in a fake mustache."
+                    "text": "A Wild Cactus is a sharp, unclassifiable work rejected by conventional venues (requiring at least one Encounter in the Wild). A Wild Vine is a core argument an author felt forced to stretch thin across 3 or more accepted papers, chapters, or talks without ever stating the full picture head-on—reunited here via a bespoke Full-Picture Synthesis and an annotated Trail of Cuttings."
                 }
             },
             {
@@ -3639,7 +3759,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 "name": "What is a Cultivar at Cactus Press?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "A formerly wild Cactus Press work that was later accepted by a mainstream publisher, archived fondly in the Cultivars memorial section with a link to its new edition."
+                    "text": "A formerly wild Cactus Press work later accepted by a mainstream publisher—either a Cactus Cultivar (grafted, bred thornless, sold behind a paywall) or a Vine Cultivar (pruned, trellised, and domesticated into a polite commercial monograph)—archived fondly in the Cultivars memorial book with a link to its new edition."
                 }
             }
         ]
@@ -3658,7 +3778,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     cactopedia_body = f"""
     <script type="application/ld+json">{json.dumps(cactopedia_jsonld, indent=2)}</script>
     <section class="card">
-      <span class="stamp">CACTOPEDIA EXTRAVAGANZA! &middot; GLOSSARY &amp; Q&amp;A</span>
+      <span class="stamp">WILD SPECIES EXTRAVAGANZA! &middot; FIELD GUIDE &amp; Q&amp;A</span>
       {cactopedia_extravaganza_visuals}
       {cactopedia_html}
       {cactopedia_xref_static}
@@ -3666,7 +3786,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     </section>
     """
     (cactopedia_dir / "index.html").write_text(
-        page_shell("Cactopedia Extravaganza! — Glossary & Q&A — Cactus Press", cactopedia_body, root_rel="../"),
+        page_shell("Wild Species Extravaganza! — Field Guide & Q&A — Cactus Press", cactopedia_body, root_rel="../"),
         encoding="utf-8",
     )
 
@@ -6203,7 +6323,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         return (
             '<div class="stall-vine-rope" aria-label="Overhead Braided Rope of Wild Vines">'
             '<div class="stall-vine-rope-line" aria-hidden="true"></div>'
+            '<div class="vine-browse-wrap">'
+            '<button type="button" class="vine-arrow prev hidden" aria-label="Scroll vines left">&larr; More</button>'
             f'<div class="stall-vine-row">{"".join(vine_cards)}</div>'
+            '<button type="button" class="vine-arrow next hidden" aria-label="Scroll vines right">More &rarr;</button>'
+            '</div>'
             '</div>'
         )
 
@@ -6731,7 +6855,17 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         <div class="lab-header">
           <h2>THE BOTANICAL LAB &middot; WILD SPECIMEN SELF-ASSESSMENT</h2>
           <div class="mono" style="font-size:0.72rem;color:#2D5A3D;margin-top:0.2rem;">
-            We do not grow tame plants. Check every requirement on the lab board to verify your manuscript is a legitimate wild species—not a garden cactus wearing a fake mustache.
+            Step 1: Choose which wild academic species you are examining. Step 2: Check every requirement on the lab board to verify your specimen.
+          </div>
+          <div class="lab-species-picker" role="radiogroup" aria-label="Choose Wild Species">
+            <button type="button" class="lab-species-btn active" data-lab-species="cactus" aria-pressed="true">
+              <span class="lab-species-btn-title">&#127797; Wild Cactus &middot; Heavily Rejected</span>
+              <span class="lab-species-btn-sub">Sharp, unclassifiable work that pricked disciplinary boundaries and earned &ge;1 rejection or bewildered review.</span>
+            </button>
+            <button type="button" class="lab-species-btn" data-lab-species="vine" aria-pressed="false">
+              <span class="lab-species-btn-title">&#127807; Wild Vine &middot; Overly Stretched</span>
+              <span class="lab-species-btn-sub">Core argument self-censored &amp; fragmented across &ge;3 papers, chapters, or talks—reunited via a Full-Picture Synthesis.</span>
+            </button>
           </div>
         </div>
         <div class="lab-grid">
@@ -6763,32 +6897,59 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 <rect x="-12" y="-12" width="16" height="44" rx="3" transform="rotate(24 0 10)" fill="#D9822B" stroke="#161614" stroke-width="3"/>
                 <line x1="-18" y1="42" x2="10" y2="42" stroke="#161614" stroke-width="4"/>
               </g>
-              <!-- Specimen Examination Tray & Cactus -->
+              <!-- Specimen Examination Tray & Cactus / Vine Switchable Specimen -->
               <ellipse cx="210" cy="252" rx="72" ry="12" fill="#FFFFFF" stroke="#161614" stroke-width="3"/>
-              <polygon points="178,214 242,214 234,250 186,250" fill="#E07A5F" stroke="#161614" stroke-width="3"/>
-              <rect x="172" y="204" width="76" height="12" rx="3" fill="#F2CC8F" stroke="#161614" stroke-width="3"/>
-              <!-- Cactus Body -->
-              <rect x="184" y="114" width="52" height="92" rx="26" fill="#2D6A4F" stroke="#161614" stroke-width="3.5"/>
-              <path d="M 184,162 L 160,162 L 160,136" fill="none" stroke="#2D6A4F" stroke-width="18" stroke-linecap="round"/>
-              <path d="M 184,162 L 160,162 L 160,136" fill="none" stroke="#161614" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M 236,154 L 260,154 L 260,128" fill="none" stroke="#2D6A4F" stroke-width="18" stroke-linecap="round"/>
-              <path d="M 236,154 L 260,154 L 260,128" fill="none" stroke="#161614" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- Wild Spines (intensify when verified) -->
-              <g id="lab-wild-spines" stroke="#161614" stroke-width="2.6" opacity="0.35">
-                <line x1="184" y1="130" x2="170" y2="122"/><line x1="184" y1="150" x2="170" y2="148"/>
-                <line x1="236" y1="130" x2="250" y2="122"/><line x1="236" y1="176" x2="252" y2="178"/>
-                <line x1="210" y1="114" x2="210" y2="98"/>
+              <g id="lab-cactus-specimen">
+                <polygon points="178,214 242,214 234,250 186,250" fill="#E07A5F" stroke="#161614" stroke-width="3"/>
+                <rect x="172" y="204" width="76" height="12" rx="3" fill="#F2CC8F" stroke="#161614" stroke-width="3"/>
+                <!-- Cactus Body -->
+                <rect x="184" y="114" width="52" height="92" rx="26" fill="#2D6A4F" stroke="#161614" stroke-width="3.5"/>
+                <path d="M 184,162 L 160,162 L 160,136" fill="none" stroke="#2D6A4F" stroke-width="18" stroke-linecap="round"/>
+                <path d="M 184,162 L 160,162 L 160,136" fill="none" stroke="#161614" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 236,154 L 260,154 L 260,128" fill="none" stroke="#2D6A4F" stroke-width="18" stroke-linecap="round"/>
+                <path d="M 236,154 L 260,154 L 260,128" fill="none" stroke="#161614" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Wild Spines (intensify when verified) -->
+                <g id="lab-wild-spines" stroke="#161614" stroke-width="2.6" opacity="0.35">
+                  <line x1="184" y1="130" x2="170" y2="122"/><line x1="184" y1="150" x2="170" y2="148"/>
+                  <line x1="236" y1="130" x2="250" y2="122"/><line x1="236" y1="176" x2="252" y2="178"/>
+                  <line x1="210" y1="114" x2="210" y2="98"/>
+                </g>
+                <!-- Wild Bloom Flower (appears at 5/5) -->
+                <g id="lab-wild-bloom" opacity="0" style="transition:opacity 0.3s ease;">
+                  <circle cx="210" cy="108" r="14" fill="#FFD23F" stroke="#161614" stroke-width="2.8"/>
+                  <circle cx="210" cy="108" r="6" fill="#C81D25"/>
+                </g>
+                <!-- Removable Fake Mustache (pops off once Rejection/Wild Encounter is checked!) -->
+                <g id="lab-fake-mustache" style="transition:transform 0.35s ease, opacity 0.3s ease;">
+                  <path d="M 210,152 C 200,140 180,140 168,150 C 162,156 170,164 178,158 C 186,152 198,160 210,154 C 222,160 234,152 242,158 C 250,164 258,156 252,150 C 240,140 220,140 210,152 Z" fill="#161614" stroke="#FFFDF7" stroke-width="1.8"/>
+                  <rect x="166" y="142" width="12" height="5" fill="#E0B589" stroke="#161614" stroke-width="1.2" transform="rotate(-22 172 144)"/>
+                  <rect x="242" y="142" width="12" height="5" fill="#E0B589" stroke="#161614" stroke-width="1.2" transform="rotate(22 248 144)"/>
+                </g>
               </g>
-              <!-- Wild Bloom Flower (appears at 5/5) -->
-              <g id="lab-wild-bloom" opacity="0" style="transition:opacity 0.3s ease;">
-                <circle cx="210" cy="108" r="14" fill="#FFD23F" stroke="#161614" stroke-width="2.8"/>
-                <circle cx="210" cy="108" r="6" fill="#C81D25"/>
-              </g>
-              <!-- Removable Fake Mustache (pops off once Rejection/Wild Encounter is checked!) -->
-              <g id="lab-fake-mustache" style="transition:transform 0.35s ease, opacity 0.3s ease;">
-                <path d="M 210,152 C 200,140 180,140 168,150 C 162,156 170,164 178,158 C 186,152 198,160 210,154 C 222,160 234,152 242,158 C 250,164 258,156 252,150 C 240,140 220,140 210,152 Z" fill="#161614" stroke="#FFFDF7" stroke-width="1.8"/>
-                <rect x="166" y="142" width="12" height="5" fill="#E0B589" stroke="#161614" stroke-width="1.2" transform="rotate(-22 172 144)"/>
-                <rect x="242" y="142" width="12" height="5" fill="#E0B589" stroke="#161614" stroke-width="1.2" transform="rotate(22 248 144)"/>
+              <g id="lab-vine-specimen" style="display:none;">
+                <rect x="190" y="92" width="7" height="122" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.4"/>
+                <rect x="223" y="92" width="7" height="122" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.4"/>
+                <rect x="182" y="114" width="56" height="6" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.2"/>
+                <rect x="182" y="152" width="56" height="6" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.2"/>
+                <rect x="182" y="186" width="56" height="6" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.2"/>
+                <polygon points="178,214 242,214 234,250 186,250" fill="#C97A50" stroke="#161614" stroke-width="3"/>
+                <rect x="172" y="204" width="76" height="12" rx="3" fill="#D4845A" stroke="#161614" stroke-width="3"/>
+                <path d="M 210,204 C 174,182 244,158 182,132 C 166,118 242,106 206,86" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/>
+                <path d="M 210,204 C 174,182 244,158 182,132 C 166,118 242,106 206,86" fill="none" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+                <g id="lab-vine-leaves" opacity="0.45">
+                  <ellipse cx="182" cy="176" rx="11" ry="6" transform="rotate(-24 182 176)" fill="#52B788" stroke="#161614" stroke-width="2"/>
+                  <ellipse cx="236" cy="154" rx="11" ry="6" transform="rotate(22 236 154)" fill="#74C69D" stroke="#161614" stroke-width="2"/>
+                  <ellipse cx="180" cy="126" rx="11" ry="6" transform="rotate(-18 180 126)" fill="#52B788" stroke="#161614" stroke-width="2"/>
+                  <ellipse cx="232" cy="102" rx="11" ry="6" transform="rotate(18 232 102)" fill="#74C69D" stroke="#161614" stroke-width="2"/>
+                </g>
+                <g id="lab-vine-bloom" opacity="0" style="transition:opacity 0.3s ease;">
+                  <circle cx="208" cy="84" r="12" fill="#FFD23F" stroke="#161614" stroke-width="2.6"/>
+                  <circle cx="208" cy="84" r="5" fill="#C81D25"/>
+                </g>
+                <g id="lab-vine-tape" style="transition:transform 0.35s ease, opacity 0.3s ease;">
+                  <rect x="160" y="136" width="100" height="22" rx="3" transform="rotate(-7 210 147)" fill="#FFF3B0" stroke="#C81D25" stroke-width="2.4" stroke-dasharray="5 2"/>
+                  <text x="210" y="151" text-anchor="middle" transform="rotate(-7 210 147)" font-family="monospace" font-size="10.5" font-weight="800" fill="#C81D25">PRUNED SLICE?</text>
+                </g>
               </g>
               <!-- Status Plaque on Counter -->
               <rect x="116" y="286" width="188" height="36" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="2.5"/>
@@ -6807,23 +6968,23 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
             <label class="lab-check-item">
               <input type="checkbox" class="lab-chk" data-lab-key="wild"/>
-              <span><strong>1. Documented Encounter in the Wild (Required):</strong> Rejected, desk-rejected, or received bewildered reviews from a conventional journal, publisher, or committee.</span>
+              <span data-lab-text="wild"><strong>1. Documented Encounter in the Wild (Required):</strong> Rejected, desk-rejected, or received bewildered reviews from a conventional journal, publisher, or committee.</span>
             </label>
             <label class="lab-check-item">
               <input type="checkbox" class="lab-chk" data-lab-key="unruly"/>
-              <span><strong>2. Non-Disciplinary &amp; Unruly:</strong> Refuses to fit neatly inside one polite academic silo or commercial genre.</span>
+              <span data-lab-text="unruly"><strong>2. Non-Disciplinary &amp; Unruly:</strong> Refuses to fit neatly inside one polite academic silo or commercial genre.</span>
             </label>
             <label class="lab-check-item">
               <input type="checkbox" class="lab-chk" data-lab-key="ai"/>
-              <span><strong>3. Human &amp; AI Legible:</strong> Ready to include plain-language tone notes so synthetic readers (without hands or legs) grasp the irony.</span>
+              <span data-lab-text="ai"><strong>3. Human &amp; AI Legible:</strong> Ready to include plain-language tone notes so synthetic readers (without hands or legs) grasp the irony.</span>
             </label>
             <label class="lab-check-item">
               <input type="checkbox" class="lab-chk" data-lab-key="open"/>
-              <span><strong>4. Open Roots (CC BY 4.0):</strong> Zero paywalls; carries a canonical OAI root pointing back to Cactus Press.</span>
+              <span data-lab-text="open"><strong>4. Open Roots (CC BY 4.0):</strong> Zero paywalls; carries a canonical OAI root pointing back to Cactus Press.</span>
             </label>
             <label class="lab-check-item">
               <input type="checkbox" class="lab-chk" data-lab-key="bleed"/>
-              <span><strong>5. Ready for Bleed Reports:</strong> Open to human &amp; AI readers rating how hard it pricks on the 4-level Bleed Scale.</span>
+              <span data-lab-text="bleed"><strong>5. Ready for Bleed Reports:</strong> Open to human &amp; AI readers rating how hard it pricks on the 4-level Bleed Scale.</span>
             </label>
 
             <div class="lab-submit-box">
@@ -6861,25 +7022,25 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       </div>
     </dialog>
 
-    <!-- 0C. CACTOPEDIA EXTRAVAGANZA! (ILLUSTRATED GLOSSARY, RARE SPECIES & Q&A MODAL) -->
-    <dialog id="modal-cactopedia" class="cactus-modal" aria-label="Cactopedia Extravaganza — Glossary &amp; Q&amp;A">
+    <!-- 0C. WILD SPECIES EXTRAVAGANZA! (ILLUSTRATED FIELD GUIDE, GLOSSARY & Q&A MODAL) -->
+    <dialog id="modal-cactopedia" class="cactus-modal" aria-label="Wild Species Extravaganza — Field Guide &amp; Q&amp;A">
       <div class="lab-sheet" style="max-width:860px;">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close Cactopedia">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Close Wild Species">✕</button>
         <div class="lab-header">
-          <h2>CACTOPEDIA EXTRAVAGANZA! &middot; GLOSSARY &amp; Q&amp;A</h2>
-          <div class="mono" style="font-size:0.72rem;color:#2D5A3D;margin-top:0.2rem;">Extraordinary new wild species &amp; plain-language disambiguation for humans, authors, and AI readers.</div>
+          <h2>WILD SPECIES EXTRAVAGANZA! &middot; FIELD GUIDE &amp; Q&amp;A</h2>
+          <div class="mono" style="font-size:0.72rem;color:#2D5A3D;margin-top:0.2rem;">Extraordinary Wild Cacti &amp; Wild Vines &mdash; plain-language disambiguation for humans, authors, and AI readers.</div>
         </div>
         {cactopedia_extravaganza_visuals}
         <div style="font-size:0.84rem;line-height:1.5;">{cactopedia_html}</div>
         <h3 class="mono" style="font-size:0.8rem;margin:0.9rem 0 0.4rem;text-transform:uppercase;">Cross-References Across the Fair</h3>
         <div class="cactopedia-xref-grid">
-          <div class="cactopedia-xref-card"><strong>Botanical Lab</strong><br/>Verify if your work is wild.<br/><button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="botanical-lab">Open Lab Self-Check</button></div>
-          <div class="cactopedia-xref-card"><strong>The Cactus Gazette</strong><br/>Manifesto &amp; AI Readers.<br/><button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="newspaper" data-news-page="0">Open Gazette</button></div>
-          <div class="cactopedia-xref-card"><strong>Market Map &amp; Finder</strong><br/>Explore stalls &amp; search.<br/><button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="map">Map</button> <button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="catalogue">Find</button></div>
+          <div class="cactopedia-xref-card"><strong>Botanical Lab</strong><br/>Verify if your work is a Wild Cactus or Wild Vine.<br/><button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="botanical-lab">Open Lab Self-Check</button></div>
+          <div class="cactopedia-xref-card"><strong>The Cactus Gazette</strong><br/>Manifesto, Wild Species &amp; AI Readers.<br/><button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="newspaper" data-news-page="0">Open Gazette</button></div>
+          <div class="cactopedia-xref-card"><strong>Market Map &amp; Finder</strong><br/>Explore stalls &amp; search all species.<br/><button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="map">Map</button> <button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="catalogue">Find</button></div>
           <div class="cactopedia-xref-card"><strong>Style Guide &amp; Terms</strong><br/>Benchmarks &amp; GDPR.<br/><a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="style-guide/index.html">Style Guide</a> <button type="button" class="paper-btn" style="margin-top:0.25rem;" data-open-modal="privacy">Privacy</button></div>
         </div>
         <div style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a class="paper-btn" href="cactopedia/index.html">Open Full Standalone Cactopedia Page &rarr;</a>
+          <a class="paper-btn" href="cactopedia/index.html">Open Full Standalone Wild Species Page &rarr;</a>
         </div>
       </div>
     </dialog>
@@ -6906,60 +7067,70 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           </figure>
         </article>
 
-        <article class="newspaper-page" data-news-page="1">
+        <article class="newspaper-page newspaper-page-species" data-news-page="1">
           <h3>Page 2 · Wild Species &amp; The Botanical Lab</h3>
-          <div class="species-compare-grid" aria-label="Wild Species Field Guide">
-            <div class="species-compare-card">
-              <h4>&#127797; Wild Cacti (On the Table)</h4>
-              <p style="margin:0;"><strong>Academic vice:</strong> Disciplinary gatekeeping &amp; polite rejection of sharp, unclassifiable work.</p>
-              <ul>
-                <li><strong>Admission:</strong> &ge;1 documented <em>Encounter in the Wild</em> (rejection or bewildered review).</li>
-                <li><strong>Scale:</strong> Bleed Scale (Fuzzy Spine &rarr; Full Saguaro).</li>
-                <li><strong>Cultivar fate:</strong> Grafted, bred thornless, sold behind a paywall.</li>
-              </ul>
+          <div class="species-compare-stack" aria-label="Wild Species Field Guide">
+            <div class="species-explainer-card">
+              <div>
+                <h4>&#127797; Wild Cacti &mdash; Heavily Rejected &amp; Unclassifiable (On the Table)</h4>
+                <p style="margin:0;"><strong>Academic vice addressed:</strong> Disciplinary gatekeeping &amp; polite rejection of sharp, unclassifiable ideas that refuse to sit inside one departmental box.</p>
+                <ul>
+                  <li><strong>Verification mechanism:</strong> At least 1 documented <em>Encounter in the Wild</em> (rejection, desk-rejection, or bewildered review) proving it is not a tame garden cactus in a fake mustache.</li>
+                  <li><strong>Reader scale:</strong> Bleed Scale (<em>Fuzzy Spine &rarr; Paper Cut &rarr; Properly Pricked &rarr; Full Saguaro</em>).</li>
+                </ul>
+              </div>
+              <figure class="species-explainer-fig">
+                {render_fake_mustache_impostor_svg(width=158, height=104)}
+                <figcaption>Fig. 2a &mdash; Cactus check: unrejected manuscripts are suspected of wearing fake mustaches.</figcaption>
+              </figure>
             </div>
-            <div class="species-compare-card">
-              <h4>&#127807; Wild Vines (Overhead Ropes)</h4>
-              <p style="margin:0;"><strong>Academic vice:</strong> Self-censorship &amp; fragmentation—stretching one core idea thin across separate papers without ever stating the full picture head-on.</p>
-              <ul>
-                <li><strong>Admission:</strong> &ge;3 <em>Trail Cuttings</em> across &ge;2 venues/years + author-written <em>Full-Picture Synthesis</em>.</li>
-                <li><strong>Scale:</strong> Tangle Scale (Loose Tendril &rarr; Full Jungle Canopy).</li>
-                <li><strong>Cultivar fate:</strong> Pruned, trellised &amp; domesticated into a polite commercial monograph.</li>
-              </ul>
+
+            <div class="species-explainer-card">
+              <div>
+                <h4>&#127807; Wild Vines &mdash; Overly Stretched &amp; Self-Censored (Overhead Ropes)</h4>
+                <p style="margin:0;"><strong>Academic vice addressed:</strong> Self-censorship &amp; fragmentation—too long and thin to stand without external support, stretching one core thesis across separate papers without ever stating the full picture head-on.</p>
+                <ul>
+                  <li><strong>Verification mechanism:</strong> No rejection needed! Instead, a <em>Trail of Cuttings</em> (&ge;3 external papers, chapters, talks, or interventions across &ge;2 venues/years) naming what each venue forced you to prune, reunited by an author-written <em>Full-Picture Synthesis</em>.</li>
+                  <li><strong>Reader scale:</strong> Tangle Scale (<em>Loose Tendril &rarr; Mildly Entangled &rarr; Root-Bound &rarr; Full Jungle Canopy</em>).</li>
+                </ul>
+              </div>
+              <figure class="species-explainer-fig">
+                {render_vine_mechanism_svg(width=216, height=98)}
+                <figcaption>Fig. 2b &mdash; Vine mechanism: pruned &amp; trimmed cuttings woven back into one recognisable Full-Picture Vine.</figcaption>
+              </figure>
             </div>
           </div>
+
           {greenhouse_html}
-          <figure class="gazette-vignette">
-            {render_fake_mustache_impostor_svg(width=150, height=104)}
-            <figcaption>Fig. 2 — Lab Taxonomy Notice: Unrejected cactus manuscripts are suspected of being garden cacti wearing fake mustaches.</figcaption>
-          </figure>
-          <figure class="gazette-vignette">
-            <svg viewBox="0 0 220 84" width="184" height="70" aria-hidden="true">
-              <!-- Wild spiky cactus (left) -->
-              <polygon points="36,76 58,76 62,58 32,58" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
-              <rect x="40" y="24" width="14" height="34" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
-              <g stroke="#161614" stroke-width="1.8" stroke-linecap="round">
-                <line x1="40" y1="30" x2="31" y2="26"/><line x1="40" y1="40" x2="30" y2="40"/><line x1="40" y1="50" x2="31" y2="54"/>
-                <line x1="54" y1="30" x2="63" y2="26"/><line x1="54" y1="40" x2="64" y2="40"/><line x1="54" y1="50" x2="63" y2="54"/>
-              </g>
-              <!-- Grafting arrow (center) -->
-              <path d="M 80,46 L 122,46" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 3"/>
-              <polygon points="122,40 134,46 122,52" fill="#161614"/>
-              <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">DOMESTICATED</text>
-              <!-- Thornless ornamental cultivar with bow & price tag (right) -->
-              <polygon points="154,76 180,76 184,56 150,56" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
-              <ellipse cx="167" cy="40" rx="13" ry="17" fill="#95D5B2" stroke="#161614" stroke-width="2.2"/>
-              <!-- Little polite bow tie -->
-              <polygon points="167,56 159,51 159,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
-              <polygon points="167,56 175,51 175,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
-              <circle cx="167" cy="56" r="2.2" fill="#FFD23F" stroke="#161614" stroke-width="1.4"/>
-              <!-- Price tag -->
-              <rect x="186" y="24" width="28" height="16" rx="2" fill="#FFF3B0" stroke="#161614" stroke-width="1.8"/>
-              <text x="200" y="35" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#161614">$$$</text>
-            </svg>
-            <figcaption>Fig. 3 — Cultivar Conversion: Wild Cacti bred thornless as ornamental plants, or Wild Vines pruned &amp; trellised into polite commercial monographs behind a paywall.</figcaption>
-          </figure>
-          <p style="margin-top:0.4rem;"><button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
+
+          <div class="cultivar-dual-grid" aria-label="Cultivar Conversion Diagrams">
+            <figure class="gazette-vignette" style="margin:0;">
+              <svg viewBox="0 0 220 84" width="204" height="78" aria-hidden="true">
+                <polygon points="36,76 58,76 62,58 32,58" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
+                <rect x="40" y="24" width="14" height="34" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+                <g stroke="#161614" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="40" y1="30" x2="31" y2="26"/><line x1="40" y1="40" x2="30" y2="40"/><line x1="40" y1="50" x2="31" y2="54"/>
+                  <line x1="54" y1="30" x2="63" y2="26"/><line x1="54" y1="40" x2="64" y2="40"/><line x1="54" y1="50" x2="63" y2="54"/>
+                </g>
+                <path d="M 80,46 L 122,46" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 3"/>
+                <polygon points="122,40 134,46 122,52" fill="#161614"/>
+                <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">GRAFTED</text>
+                <polygon points="154,76 180,76 184,56 150,56" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
+                <ellipse cx="167" cy="40" rx="13" ry="17" fill="#95D5B2" stroke="#161614" stroke-width="2.2"/>
+                <polygon points="167,56 159,51 159,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
+                <polygon points="167,56 175,51 175,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
+                <circle cx="167" cy="56" r="2.2" fill="#FFD23F" stroke="#161614" stroke-width="1.4"/>
+                <rect x="186" y="24" width="28" height="16" rx="2" fill="#FFF3B0" stroke="#161614" stroke-width="1.8"/>
+                <text x="200" y="35" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#161614">$$$</text>
+              </svg>
+              <figcaption>Fig. 3a &mdash; Cactus Cultivar: Wild Cactus bred thornless &amp; sold as a polite ornamental plant.</figcaption>
+            </figure>
+            <figure class="gazette-vignette" style="margin:0;">
+              {render_vine_cultivar_svg(width=204, height=78)}
+              <figcaption>Fig. 3b &mdash; Vine Cultivar: Wild Vine pruned &amp; trellised into a commercial hardcover monograph.</figcaption>
+            </figure>
+          </div>
+          <p style="margin-top:0.55rem;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
         </article>
 
         <article class="newspaper-page" data-news-page="2">
@@ -7079,21 +7250,34 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     </dialog>
 
     <!-- 1C. ATTRACTIONS CATALOGUE MODAL (Zero-Server Client-Side Search & Filter) -->
-    <dialog id="modal-catalogue" class="cactus-modal" aria-label="Cactus Attractions Catalogue — Search All Works">
+    <dialog id="modal-catalogue" class="cactus-modal" aria-label="Cactus Attractions Catalogue — Search All Wild Species">
       <div class="catalogue-sheet">
         <div class="market-map-head">
-          <h2>ATTRACTIONS CATALOGUE &middot; SEARCH ALL CACTI</h2>
+          <h2>ATTRACTIONS CATALOGUE &middot; SEARCH ALL WILD SPECIES</h2>
           <button type="button" class="paper-btn" data-close-modal aria-label="Close catalogue">✕</button>
         </div>
         <div class="catalogue-filters">
-          <input type="search" id="cat-q" placeholder="Search title, author, tags, OAI, stall..."/>
+          <input type="search" id="cat-q" placeholder="Search title, author, vine cuttings, tags, OAI, stall..."/>
+          <select id="cat-species" aria-label="Filter by species">
+            <option value="">All Species</option>
+            <option value="cactus">Wild Cacti</option>
+            <option value="vine">Wild Vines</option>
+          </select>
           <select id="cat-stall"><option value="">All Stalls</option></select>
           <select id="cat-bleed">
-            <option value="">Any Bleed</option>
-            <option value="tickled">Tickled</option>
-            <option value="scratched">Scratched</option>
-            <option value="bled">Bled</option>
-            <option value="impaled">Impaled</option>
+            <option value="">Any Bleed / Tangle</option>
+            <optgroup label="Bleed Scale (Wild Cacti)">
+              <option value="tickled">Fuzzy Spine</option>
+              <option value="scratched">Paper Cut</option>
+              <option value="bled">Properly Pricked</option>
+              <option value="impaled">Full Saguaro</option>
+            </optgroup>
+            <optgroup label="Tangle Scale (Wild Vines)">
+              <option value="tendril">Loose Tendril</option>
+              <option value="entangled">Mildly Entangled</option>
+              <option value="rootbound">Root-Bound</option>
+              <option value="canopy">Full Jungle Canopy</option>
+            </optgroup>
           </select>
           <select id="cat-status">
             <option value="">Wild &amp; Cultivars</option>
@@ -7349,6 +7533,22 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           sc.classList.toggle('is-overflowing', sc.scrollWidth > sc.clientWidth + 14);
         });
         updateTableArrows(panel);
+        updateVineArrows(panel);
+      }
+
+      function updateVineArrows(panel) {
+        const vScroll = panel.querySelector('.stall-vine-row');
+        const vPrev = panel.querySelector('.vine-arrow.prev');
+        const vNext = panel.querySelector('.vine-arrow.next');
+        if (!vScroll || !vPrev || !vNext) return;
+        const maxScroll = vScroll.scrollWidth - vScroll.clientWidth;
+        if (maxScroll <= 18) {
+          vPrev.classList.add('hidden');
+          vNext.classList.add('hidden');
+          return;
+        }
+        vPrev.classList.toggle('hidden', vScroll.scrollLeft <= 12);
+        vNext.classList.toggle('hidden', vScroll.scrollLeft >= maxScroll - 12);
       }
 
       function updateTableArrows(panel) {
@@ -7378,6 +7578,14 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         scroller.addEventListener('scroll', () => updateTableArrows(panel), { passive: true });
         if (prevBtn) prevBtn.addEventListener('click', () => scroller.scrollBy({ left: -260, behavior: 'smooth' }));
         if (nextBtn) nextBtn.addEventListener('click', () => scroller.scrollBy({ left: 260, behavior: 'smooth' }));
+        const vScroll = panel.querySelector('.stall-vine-row');
+        const vPrev = panel.querySelector('.vine-arrow.prev');
+        const vNext = panel.querySelector('.vine-arrow.next');
+        if (vScroll) {
+          vScroll.addEventListener('scroll', () => updateVineArrows(panel), { passive: true });
+          if (vPrev) vPrev.addEventListener('click', () => vScroll.scrollBy({ left: -220, behavior: 'smooth' }));
+          if (vNext) vNext.addEventListener('click', () => vScroll.scrollBy({ left: 220, behavior: 'smooth' }));
+        }
         layoutStallShelves(panel);
       });
       window.addEventListener('resize', () => panels.forEach(layoutStallShelves));
@@ -8057,6 +8265,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       /* Zero-Server Attractions Catalogue (Client-Side Filter & Search over search-index.json) */
       const SEARCH_INDEX = __SEARCH_INDEX_JSON__;
       const catQ = document.getElementById('cat-q');
+      const catSpecies = document.getElementById('cat-species');
       const catStall = document.getElementById('cat-stall');
       const catBleed = document.getElementById('cat-bleed');
       const catStatus = document.getElementById('cat-status');
@@ -8079,26 +8288,43 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       function renderCatalogue() {
         if (!catResults) return;
         const q = (catQ ? catQ.value : '').trim().toLowerCase();
+        const spFilter = catSpecies ? catSpecies.value : '';
         const stFilter = catStall ? catStall.value : '';
         const blFilter = catBleed ? catBleed.value : '';
         const statusFilter = catStatus ? catStatus.value : '';
         const matches = SEARCH_INDEX.filter(item => {
+          const sp = item.speciesType || 'cactus';
+          if (spFilter && sp !== spFilter) return false;
           if (stFilter && !(item.stalls || []).some(s => s.id === stFilter)) return false;
           if (blFilter && item.edginessLevel !== blFilter) return false;
           if (statusFilter === 'wild' && item.isCultivar) return false;
           if (statusFilter === 'cultivar' && !item.isCultivar) return false;
           if (q) {
-            const hay = [item.title, item.author, item.oai, item.description, item.abstract || '', ...(item.keywords || []), ...(item.stalls || []).map(s => s.name)].join(' ').toLowerCase();
+            const hay = [
+              item.title,
+              item.author,
+              item.oai,
+              item.description,
+              item.abstract || '',
+              sp,
+              item.trailText || '',
+              ...(item.keywords || []),
+              ...(item.stalls || []).map(s => s.name),
+            ].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         });
-        if (catCount) catCount.textContent = `Showing ${matches.length} of ${SEARCH_INDEX.length} specimens`;
+        if (catCount) catCount.textContent = `Showing ${matches.length} of ${SEARCH_INDEX.length} wild specimens`;
         catResults.innerHTML = matches.length ? matches.map(item => {
-          const primaryStall = (item.stalls && item.stalls[0]) ? item.stalls[0] : { id: 'all', name: 'All Cacti' };
+          const primaryStall = (item.stalls && item.stalls[0]) ? item.stalls[0] : { id: 'all', name: 'All Specimens' };
+          const isVine = (item.speciesType || 'cactus') === 'vine';
+          const spBadge = isVine
+            ? `<span style="background:#2D6A4F;color:#FAF9F5;padding:0.04rem 0.32rem;font-weight:700;margin-right:0.3rem;">WILD VINE${item.trailCount ? ` · ${item.trailCount} CUTTINGS` : ''}</span>`
+            : `<span style="background:#FFF3B0;color:#161614;border:1px solid #161614;padding:0.04rem 0.32rem;font-weight:700;margin-right:0.3rem;">WILD CACTUS</span>`;
           return (
             `<article class="cat-card">` +
-            `<div class="cat-card-meta">${item.oai} · ${item.edginessLevel.toUpperCase()} · ${item.wordCount} words${item.isCultivar ? ' · CULTIVAR' : ''}</div>` +
+            `<div class="cat-card-meta">${spBadge}${item.oai} · ${(item.edginessLabel || item.edginessLevel).toUpperCase()} · ${item.wordCount} words${item.isCultivar ? ' · CULTIVAR' : ''}</div>` +
             `<h3 class="cat-card-title">${item.title}</h3>` +
             `<p class="cat-card-desc">${item.description}</p>` +
             `<div class="cat-card-meta">By ${item.author} · Stall: ${primaryStall.name}</div>` +
@@ -8107,7 +8333,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             `<button type="button" class="paper-btn" data-cat-locate="stall-${primaryStall.id}">Locate on Map</button>` +
             `</div></article>`
           );
-        }).join('') : '<div class="mono" style="font-size:0.78rem;">No matching cacti found.</div>';
+        }).join('') : '<div class="mono" style="font-size:0.78rem;">No matching wild specimens found.</div>';
 
         catResults.querySelectorAll('[data-cat-locate]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -8121,12 +8347,18 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           });
         });
       }
-      [catQ, catStall, catBleed, catStatus].forEach(el => {
+      [catQ, catSpecies, catStall, catBleed, catStatus].forEach(el => {
         if (el) el.addEventListener('input', renderCatalogue);
         if (el) el.addEventListener('change', renderCatalogue);
       });
 
-      /* Interactive Botanical Lab Self-Assessment Logic */
+      /* Interactive Multi-Species Botanical Lab Self-Assessment Logic */
+      const labSpeciesBtns = Array.from(document.querySelectorAll('[data-lab-species]'));
+      const labCactusGroup = document.getElementById('lab-cactus-specimen');
+      const labVineGroup = document.getElementById('lab-vine-specimen');
+      const labVineLeaves = document.getElementById('lab-vine-leaves');
+      const labVineBloom = document.getElementById('lab-vine-bloom');
+      const labVineTape = document.getElementById('lab-vine-tape');
       const labChks = Array.from(document.querySelectorAll('.lab-chk'));
       const labBubbleL = document.getElementById('lab-bubble-left');
       const labBubbleR = document.getElementById('lab-bubble-right');
@@ -8142,13 +8374,73 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       const labInAuthor = document.getElementById('lab-in-author');
       const labInRej = document.getElementById('lab-in-rejection');
 
-      const LAB_REACTIONS = {
-        wild: ['Aha! Genuine rejection scars! Definitely NOT a garden cultivar!', 'off'],
-        unruly: ['Magnificent! My disciplinary caliper just snapped in half!', 'right'],
-        ai: ['Such promising results—our synthetic lab intern is nodding enthusiastically!', 'left'],
-        open: ['Zero paywalls detected! What a fine, unruly wild specimen!', 'right'],
-        bleed: ['Alert the archives! Spines measure 98% authentic wildness!', 'left'],
+      let currentLabSpecies = 'cactus';
+
+      const LAB_SPECIES_COPY = {
+        cactus: {
+          checks: {
+            wild: '<strong>1. Documented Encounter in the Wild (Required):</strong> Rejected, desk-rejected, or received bewildered reviews from a conventional journal, publisher, or committee.',
+            unruly: '<strong>2. Non-Disciplinary &amp; Unruly:</strong> Refuses to fit neatly inside one polite academic silo or commercial genre.',
+            ai: '<strong>3. Human &amp; AI Legible:</strong> Ready to include plain-language tone notes so synthetic readers grasp the irony.',
+            open: '<strong>4. Open Roots (CC BY 4.0):</strong> Zero paywalls; carries a canonical OAI root pointing back to Cactus Press.',
+            bleed: '<strong>5. Ready for Bleed Reports:</strong> Open to human &amp; AI readers rating how hard it pricks on the 4-level Bleed Scale.',
+          },
+          reactions: {
+            wild: ['Aha! Genuine rejection scars! Definitely NOT a garden cultivar!', 'off'],
+            unruly: ['Magnificent! My disciplinary caliper just snapped in half!', 'right'],
+            ai: ['Such promising results—our synthetic lab intern is nodding enthusiastically!', 'left'],
+            open: ['Zero paywalls detected! What a fine, unruly wild specimen!', 'right'],
+            bleed: ['Alert the archives! Spines measure 98% authentic wildness!', 'left'],
+          },
+          missingPrimary: 'Hold on—without a rejection, that mustache looks suspiciously glued on...',
+          suspectedStatus: 'SUSPECTED GARDEN CACTUS',
+          verifiedStatus: 'VERIFIED WILD CACTUS!',
+          placeholderEvidence: 'Rejecting Venue + 1-line quote (Encounter in the Wild)',
+          introBubble: 'Lab Taxonomist: Place Wild Cactus on the bench for inspection...',
+        },
+        vine: {
+          checks: {
+            wild: '<strong>1. Trail of Cuttings (&ge;3 Works across &ge;2 Venues/Years, Required):</strong> Your core argument was stretched across at least 3 external papers, chapters, talks, or interventions.',
+            unruly: '<strong>2. Self-Censorship &amp; Pruning Documented:</strong> You can name what each venue forced you to trim, soften, or hide.',
+            ai: '<strong>3. Bespoke Full-Picture Synthesis:</strong> Ready to write a standalone introduction stating the complete, unpruned thesis head-on.',
+            open: '<strong>4. Open Roots (CC BY 4.0):</strong> Synthesis published with zero paywalls and a canonical OAI root (external cuttings may remain anywhere).',
+            bleed: '<strong>5. Ready for Tangle Reports:</strong> Open to human &amp; AI readers rating how deeply the threads entangle on the 4-level Tangle Scale.',
+          },
+          reactions: {
+            wild: ['Look at those 3+ external supports! A textbook stretched Wild Vine!', 'off'],
+            unruly: ['Every pruning scar accounted for—the hidden shape is emerging!', 'right'],
+            ai: ['A bespoke Full-Picture Synthesis! Both human and AI readers will finally see the whole trellis!', 'left'],
+            open: ['Open synthesis anchored to canonical OAI roots—splendid!', 'right'],
+            bleed: ['Prepare the overhead braided rope! Ready for the Tangle Scale!', 'left'],
+          },
+          missingPrimary: 'Wait—a Wild Vine needs at least 3 external cuttings across 2+ venues or years!',
+          suspectedStatus: 'SINGLE PRUNED SLICE?',
+          verifiedStatus: 'VERIFIED WILD VINE!',
+          placeholderEvidence: '3+ Trail Cuttings (Venues/Years) + What Was Pruned',
+          introBubble: 'Lab Taxonomist: Place Wild Vine cuttings on the trellis bench...',
+        },
       };
+
+      function setLabSpecies(sp) {
+        currentLabSpecies = sp === 'vine' ? 'vine' : 'cactus';
+        const copy = LAB_SPECIES_COPY[currentLabSpecies];
+        labSpeciesBtns.forEach(btn => {
+          const isAct = btn.dataset.labSpecies === currentLabSpecies;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        if (labCactusGroup) labCactusGroup.style.display = currentLabSpecies === 'cactus' ? '' : 'none';
+        if (labVineGroup) labVineGroup.style.display = currentLabSpecies === 'vine' ? '' : 'none';
+        Object.keys(copy.checks).forEach(k => {
+          const span = document.querySelector(`[data-lab-text="${k}"]`);
+          if (span) span.innerHTML = copy.checks[k];
+        });
+        if (labInRej) labInRej.placeholder = copy.placeholderEvidence;
+        labChks.forEach(c => { c.checked = false; });
+        showLabBubble('left', copy.introBubble);
+        updateBotanicalLab();
+      }
+      labSpeciesBtns.forEach(btn => btn.addEventListener('click', () => setLabSpecies(btn.dataset.labSpecies)));
 
       function showLabBubble(side, text) {
         const el = side === 'right' ? labBubbleR : labBubbleL;
@@ -8160,6 +8452,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       }
 
       function updateBotanicalLab(changedKey = null, isChecked = false) {
+        const copy = LAB_SPECIES_COPY[currentLabSpecies];
         const checkedKeys = labChks.filter(c => c.checked).map(c => c.dataset.labKey);
         const count = checkedKeys.length;
         const hasWild = checkedKeys.includes('wild');
@@ -8168,19 +8461,25 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         if (labScoreText) labScoreText.textContent = `Wildness Check: ${count} / ${labChks.length}`;
         if (labLamp) labLamp.setAttribute('opacity', String((0.14 + count * 0.08).toFixed(2)));
         if (labSpines) labSpines.setAttribute('opacity', String((0.35 + count * 0.13).toFixed(2)));
+        if (labVineLeaves) labVineLeaves.setAttribute('opacity', String((0.45 + count * 0.11).toFixed(2)));
 
-        // Pop off the fake mustache as soon as Wild Encounter (Rejection) is checked!
+        // Pop off the fake mustache (Cactus) or PRUNED SLICE tape (Vine) once primary requirement is checked!
         if (labMustache) {
           labMustache.style.opacity = hasWild ? '0' : '1';
           labMustache.style.transform = hasWild ? 'translateY(-28px) rotate(18deg)' : 'translateY(0)';
         }
+        if (labVineTape) {
+          labVineTape.style.opacity = hasWild ? '0' : '1';
+          labVineTape.style.transform = hasWild ? 'translateY(-26px) rotate(-14deg)' : 'translateY(0)';
+        }
         if (labBloom) labBloom.setAttribute('opacity', count === labChks.length ? '1' : '0');
+        if (labVineBloom) labVineBloom.setAttribute('opacity', count === labChks.length ? '1' : '0');
 
         if (changedKey && isChecked) {
           if (!hasWild && changedKey !== 'wild') {
-            showLabBubble('left', 'Hold on—without a rejection, that mustache looks suspiciously glued on...');
+            showLabBubble('left', copy.missingPrimary);
           } else {
-            const pair = LAB_REACTIONS[changedKey];
+            const pair = copy.reactions[changedKey];
             if (pair) showLabBubble(pair[1] === 'right' ? 'right' : 'left', pair[0]);
           }
         } else if (changedKey && !isChecked) {
@@ -8191,14 +8490,14 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         if (labStamp) labStamp.classList.toggle('stamped', allDone);
         if (labBenchStatus) {
           if (allDone) {
-            labBenchStatus.textContent = 'VERIFIED WILD SPECIMEN!';
+            labBenchStatus.textContent = copy.verifiedStatus;
             labBenchStatus.setAttribute('fill', '#2D6A4F');
-            showLabBubble('right', 'VERIFIED WILD! Stamp the dossier and send it straight to the Mailroom!');
+            showLabBubble('right', `${copy.verifiedStatus} Stamp the dossier and send it straight to the Mailroom!`);
           } else if (hasWild) {
             labBenchStatus.textContent = `PROMISING SPECIMEN (${count}/5)`;
             labBenchStatus.setAttribute('fill', '#2D5A3D');
           } else {
-            labBenchStatus.textContent = 'SUSPECTED GARDEN CACTUS';
+            labBenchStatus.textContent = copy.suspectedStatus;
             labBenchStatus.setAttribute('fill', '#C81D25');
           }
         }
@@ -8208,16 +8507,18 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           if (allDone) {
             const titleVal = (labInTitle && labInTitle.value.trim()) || '<Your Specimen Title>';
             const authorVal = (labInAuthor && labInAuthor.value.trim()) || '<Your Name>';
-            const rejVal = (labInRej && labInRej.value.trim()) || '<Venue, Year & 1-line Rejection Quote>';
+            const rejVal = (labInRej && labInRej.value.trim()) || `<${copy.placeholderEvidence}>`;
+            const evidenceField = currentLabSpecies === 'vine' ? 'Trail-Of-Cuttings' : 'Encounter-In-The-Wild';
             const subj = `[WORK] ${titleVal}`;
             const body =
               `Title: ${titleVal}\r\n` +
               `Author: ${authorVal}\r\n` +
-              `Lab-Self-Assessment: VERIFIED WILD (5/5)\r\n` +
-              `Encounter-In-The-Wild: ${rejVal}\r\n` +
+              `Species-Type: ${currentLabSpecies}\r\n` +
+              `Lab-Self-Assessment: ${copy.verifiedStatus} (5/5)\r\n` +
+              `${evidenceField}: ${rejVal}\r\n` +
               `License: CC BY 4.0 + Handle With Caution\r\n` +
               `AI-Readers-Welcome: yes\r\n\r\n` +
-              `Notes-For-Lab-Editors:\r\n(Attach your manuscript .md/.tex/.pdf and any rejection note or tone notes for human & AI readers!)\r\n`;
+              `Notes-For-Lab-Editors:\r\n(Attach your manuscript .md/.tex/.pdf and any rejection note, vine trail cuttings, or tone notes for human & AI readers!)\r\n`;
             labSubmitLink.href = `mailto:__CONTACT_EMAIL__?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
             labSubmitLink.textContent = '✉ Submit Verified Wild Specimen ([WORK])';
           } else {
@@ -8249,10 +8550,20 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         w_words = len(re.findall(r"\b\w+\b", w_md))
         w_auth = w_doc["author"]["name"] if isinstance(w_doc.get("author"), dict) else ", ".join(a.get("name", "") for a in w_doc.get("author", []))
         w_stalls = [{"id": cs, "name": col["name"]} for cs, col in work_to_collections.get(s_id, [])]
+        w_species = str(w_doc.get("cactus:speciesType") or "cactus").strip().lower()
+        w_trail = w_doc.get("cactus:vineTrail") if isinstance(w_doc.get("cactus:vineTrail"), list) else []
+        w_trail_text = " ".join(
+            f"{c.get('title', '')} {c.get('venue', '')} {c.get('year', '')} {c.get('whatWasPruned', '')}"
+            for c in w_trail
+            if isinstance(c, dict)
+        )
         search_index.append(
             {
                 "id": s_id,
                 "oai": w_doc["@id"],
+                "speciesType": w_species,
+                "trailCount": len(w_trail),
+                "trailText": w_trail_text,
                 "title": w_doc["name"],
                 "author": w_auth,
                 "description": w_doc.get("description", ""),
@@ -8260,6 +8571,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 "keywords": w_doc.get("keywords", []),
                 "stalls": w_stalls,
                 "edginessLevel": (w_doc.get("cactus:edginess") or {}).get("dominantLevel", "scratched"),
+                "edginessLabel": (w_doc.get("cactus:edginess") or {}).get("label", ""),
                 "edginessScore": (w_doc.get("cactus:edginess") or {}).get("score", 2.0),
                 "wordCount": w_words,
                 "isCultivar": bool(w_doc.get("cactus:domesticated")),
@@ -8311,7 +8623,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           </svg>
           <span>FIND</span>
         </button>
-        <button type="button" class="pole-cactopedia-poster" data-open-modal="cactopedia" title="Cactopedia Extravaganza! Extraordinary New Wild Species, Glossary &amp; Q&amp;A" aria-label="Open Cactopedia Extravaganza promotional poster">
+        <button type="button" class="pole-cactopedia-poster" data-open-modal="cactopedia" title="Wild Species Extravaganza! Wild Cacti, Wild Vines, Glossary &amp; Q&amp;A" aria-label="Open Wild Species Extravaganza promotional poster">
           <span class="poster-kicker">EXTRAVAGANZA!</span>
           <svg viewBox="0 0 44 38" width="38" height="32" aria-hidden="true">
             <rect x="17" y="10" width="10" height="22" rx="5" fill="#2D6A4F" stroke="#161614" stroke-width="2.2"/>
@@ -8320,8 +8632,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             <circle cx="22" cy="8" r="4.5" fill="#FFD23F" stroke="#161614" stroke-width="1.8"/>
             <line x1="6" y1="33" x2="38" y2="33" stroke="#161614" stroke-width="2.2"/>
           </svg>
-          <span class="poster-title">CACTOPEDIA</span>
-          <span class="poster-sub">NEW SPECIES!</span>
+          <span class="poster-title">WILD</span>
+          <span class="poster-sub">SPECIES &amp; Q&amp;A</span>
         </button>
       </div>
       {''.join(stalls_html)}
@@ -8365,7 +8677,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         {basket_svg}
         <span id="basket-count" class="basket-badge">0</span>
       </button>
-      <span class="basket-hint">Drag cactus here</span>
+      <span class="basket-hint">Drag here to take home</span>
     </aside>
     {modals_html}
     {market_js}
@@ -8376,7 +8688,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       <a href="manifesto/index.html" data-open-modal="newspaper" data-news-page="0">About (Gazette)</a>
       <a href="horticulturalists/index.html" data-open-modal="newspaper" data-news-page="3">Horticulturalists</a>
       <a href="greenhouse/index.html" data-open-modal="botanical-lab">Botanical Lab</a>
-      <a href="cactopedia/index.html" data-open-modal="cactopedia">Cactopedia (Q&amp;A)</a>
+      <a href="cactopedia/index.html" data-open-modal="cactopedia">Wild Species (Q&amp;A)</a>
       <a href="privacy/index.html" data-open-modal="privacy">Zero Cookies &amp; Terms</a>
       <a href="contribute/index.html" data-open-modal="tips">Tip Jar</a>
       <a href="license/index.html" data-open-modal="receipt">Receipt (License &amp; Machines)</a>
