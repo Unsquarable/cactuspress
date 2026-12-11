@@ -860,7 +860,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
 
     <!-- 0B. EU NO-COOKIE, EMAIL PRIVACY & TERMS MODAL -->
     <dialog id="modal-privacy" class="cactus-modal" aria-label="Zero Cookies, Privacy &amp; Terms">
-      <div class="lab-sheet" style="max-width:620px;">
+      <div class="lab-sheet" style="max-width:860px;">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close privacy and terms">✕</button>
         <div class="lab-header">
           <h2>ZERO COOKIES, PRIVACY &amp; TERMS</h2>
@@ -883,7 +883,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
 
     <!-- 0C. WILD SPECIES EXTRAVAGANZA! (ILLUSTRATED FIELD GUIDE, GLOSSARY & Q&A MODAL) -->
     <dialog id="modal-cactopedia" class="cactus-modal" aria-label="Wild Species Extravaganza — Field Guide &amp; Q&amp;A">
-      <div class="lab-sheet" style="max-width:860px;">
+      <div class="lab-sheet">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close Wild Species">✕</button>
         <div class="lab-header">
           <h2>WILD SPECIES EXTRAVAGANZA! &middot; FIELD GUIDE &amp; Q&amp;A</h2>

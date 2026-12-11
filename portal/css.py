@@ -885,8 +885,8 @@ body.market-page footer.site-footer {{
 }}
 .memorial-album-card {{
   position: relative;
-  width: min(760px, 94vw);
-  max-height: 86dvh;
+  width: min(1120px, 96vw);
+  max-height: 94dvh;
   overflow-y: auto;
   background: #2C2A35;
   color: #F4F1E8;
@@ -1073,8 +1073,8 @@ body.market-page footer.site-footer {{
 /* Interactive Botanical Lab Overlay */
 .lab-sheet {{
   position: relative;
-  width: min(94vw, 940px);
-  max-height: 90vh;
+  width: min(96vw, 1220px);
+  max-height: 94dvh;
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -1443,8 +1443,8 @@ body.market-page footer.site-footer {{
 .pole-map-btn:hover {{ background: #FFE680; transform: rotate(0deg) scale(1.04); }}
 .market-map-sheet {{
   position: relative;
-  width: min(94vw, 940px);
-  height: min(86vh, 660px);
+  width: min(96vw, 1320px);
+  height: min(92dvh, 880px);
   display: flex;
   flex-direction: column;
   background: #F6ECD1;
@@ -1718,8 +1718,8 @@ body.market-page footer.site-footer {{
 /* Attractions Catalogue (Zero-Server Client-Side Search Overlay) */
 .catalogue-sheet {{
   position: relative;
-  width: min(94vw, 860px);
-  height: min(86vh, 660px);
+  width: min(96vw, 1240px);
+  height: min(92dvh, 860px);
   display: flex;
   flex-direction: column;
   background: #FFFDF7;
@@ -1769,7 +1769,7 @@ body.market-page footer.site-footer {{
 .cat-card-actions {{ display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; padding-top: 0.3rem; }}
 
 @media (max-width: 720px) {{
-  .market-map-sheet {{ width: 96vw; height: 90dvh; padding: 0.6rem; }}
+  .market-map-sheet {{ width: 96vw; height: 93dvh; padding: 0.6rem; }}
   .market-map-world {{ min-width: 520px; }}
   .map-stall-tile {{ width: 176px; flex: 0 0 176px; height: 78px; }}
   .stall-cover-plaque {{ padding: 0.28rem 0.7rem; }}
@@ -1779,7 +1779,7 @@ body.market-page footer.site-footer {{
   .pillar-signs-right {{ right: 6px; top: 8px; }}
   .signpost-greenhouse, .welcome-stall-sign {{ font-size: 0.62rem; padding: 0.24rem 0.42rem; }}
   .pole-map-btn {{ font-size: 0.64rem; padding: 0.28rem 0.36rem; }}
-  .newspaper-sheet {{ width: 96vw; height: 88dvh; padding: 0.85rem; }}
+  .newspaper-sheet {{ width: 96vw; height: auto; max-height: 94dvh; padding: 0.85rem; }}
   .newspaper-page {{ column-count: 1 !important; }}
   .book-topbar {{ padding: 0.35rem 0.6rem; font-size: 0.68rem; }}
   .book-pager {{ padding: 0.35rem 0.6rem; }}
@@ -2114,8 +2114,8 @@ dialog.cactus-modal {{
   padding: 0;
   border: none;
   background: transparent;
-  max-width: min(94vw, 940px);
-  max-height: 90dvh;
+  max-width: min(96vw, 1360px);
+  max-height: 94dvh;
   overflow: visible;
 }}
 dialog.cactus-modal::backdrop {{
@@ -2147,12 +2147,13 @@ dialog.cactus-modal::backdrop {{
 /* 1. THE CACTUS GAZETTE (Folded Newspaper with Page Flipping) */
 .newspaper-sheet {{
   position: relative;
-  width: min(88vw, 760px);
-  height: min(640px, 86dvh);
+  width: min(95vw, 1180px);
+  height: auto;
+  max-height: 94dvh;
   background: #FAF8F2;
   border: 3px solid var(--ink);
   box-shadow: 8px 8px 0 var(--ink);
-  padding: 1.4rem 1.8rem 1.2rem;
+  padding: 1.25rem 1.8rem 1.1rem;
   display: flex;
   flex-direction: column;
 }}
@@ -2178,8 +2179,8 @@ dialog.cactus-modal::backdrop {{
 }}
 .guide-placeholder-card {{
   position: relative;
-  width: min(680px, 92vw);
-  max-height: 84dvh;
+  width: min(920px, 94vw);
+  max-height: 94dvh;
   overflow-y: auto;
   background: #FFFDF7;
   border: 3.5px dashed var(--ink);
@@ -2247,10 +2248,10 @@ dialog.cactus-modal::backdrop {{
 .newspaper-page {{
   display: none;
   column-count: 2;
-  column-gap: 1.6rem;
+  column-gap: 2.1rem;
   column-rule: 1px solid rgba(22, 22, 20, 0.25);
-  font-size: 0.85rem;
-  line-height: 1.46;
+  font-size: 0.88rem;
+  line-height: 1.48;
 }}
 .newspaper-page.active {{ display: block; }}
 @media (max-width: 660px) {{ .newspaper-page {{ column-count: 1; }} }}
@@ -2299,8 +2300,8 @@ dialog.cactus-modal::backdrop {{
 /* 2. CLOSE-UP TIP JAR (Coins, Buttons, Bottle Caps, Notes, Pins) */
 .jar-closeup-card {{
   position: relative;
-  width: min(90vw, 760px);
-  max-height: 85dvh;
+  width: min(94vw, 980px);
+  max-height: 94dvh;
   background: #FFFFFF;
   border: 3px solid var(--ink);
   box-shadow: 8px 8px 0 var(--ink);
@@ -2540,8 +2541,8 @@ body.book-page footer.site-footer {{
 /* 4. LONG SCROLLABLE THERMAL/PAPER NURSERY RECEIPT (Machines, License & Credits) */
 .receipt-wrap {{
   position: relative;
-  width: min(90vw, 410px);
-  max-height: 85dvh;
+  width: min(92vw, 560px);
+  max-height: 94dvh;
   background: #FFFFFF;
   border-left: 2.5px solid var(--ink);
   border-right: 2.5px solid var(--ink);
