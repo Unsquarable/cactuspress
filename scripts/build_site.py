@@ -926,10 +926,11 @@ body.market-page footer.site-footer {{
 }}
 /* Gazette Page 2: Wild Species Field Guide comparison */
 .species-compare-grid {{
+  column-span: all;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin: 0.65rem 0 0.8rem;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.85rem;
   break-inside: avoid;
 }}
 .species-compare-card {{
