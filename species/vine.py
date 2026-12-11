@@ -235,7 +235,7 @@ class VineSpecies(SpeciesDefinition):
             href = c_url or (f"https://doi.org/{c_doi}" if c_doi else "")
             t_el = f'<a href="{html.escape(href)}"><strong>{c_title}</strong></a>' if href else f"<strong>{c_title}</strong>"
             pruned = html.escape(str(cut.get("whatWasPruned") or "").strip())
-            meta = " &middot; ".join(x for x in (c_kind.upper(), c_year, c_venue) if x)
+            meta = " &#183; ".join(x for x in (c_kind.upper(), c_year, c_venue) if x)
             cut_svg = render_cutting_svg(cut, width=68, height=68)
             items.append(
                 f'<li style="list-style:none;display:flex;gap:0.75em;align-items:flex-start;margin-bottom:0.8em;">'
