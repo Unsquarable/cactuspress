@@ -6892,6 +6892,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               <input type="checkbox" class="lab-chk" data-lab-key="bleed"/>
               <span data-lab-text="bleed"><strong>5. Ready for Bleed Reports:</strong> Open to human &amp; AI readers rating how hard it pricks on the 4-level Bleed Scale.</span>
             </label>
+            <label class="lab-check-item" id="lab-extra-row" style="display:none;">
+              <input type="checkbox" class="lab-chk" data-lab-key="extra"/>
+              <span data-lab-text="extra"><strong>6. Ready for Tangle Reports:</strong> Open to human &amp; AI readers rating how deeply the threads entangle on the 4-level Tangle Scale.</span>
+            </label>
 
             <div class="lab-submit-box">
               <div class="mono" style="font-size:0.7rem;font-weight:700;margin-bottom:0.35rem;">PRE-FILL YOUR SUBMISSION EMAIL (OPTIONAL):</div>
@@ -8298,15 +8302,17 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             wild: '<strong>1. Multiple Connected Papers / Interventions (Required):</strong> Your core argument was stretched across multiple external papers, chapters, talks, or interventions.',
             unruly: '<strong>2. Self-Censorship &amp; Pruning Documented:</strong> You can name what each venue forced you to trim, soften, or hide.',
             ai: '<strong>3. Bespoke Full-Picture Synthesis:</strong> Ready to write a standalone introduction stating the complete, unpruned thesis head-on.',
-            open: '<strong>4. Open Roots (CC BY 4.0):</strong> Synthesis published with zero paywalls and a canonical OAI root (external cuttings may remain anywhere).',
-            bleed: '<strong>5. Ready for Tangle Reports:</strong> Open to human &amp; AI readers rating how deeply the threads entangle on the 4-level Tangle Scale.',
+            open: '<strong>4. Human &amp; AI Legible:</strong> Ready to include plain-language tone &amp; handling notes so synthetic readers grasp the full picture and what was pruned.',
+            bleed: '<strong>5. Open Roots (CC BY 4.0):</strong> Synthesis published with zero paywalls and a canonical OAI root (external cuttings may remain anywhere).',
+            extra: '<strong>6. Ready for Tangle Reports:</strong> Open to human &amp; AI readers rating how deeply the threads entangle on the 4-level Tangle Scale.',
           },
           reactions: {
             wild: ['Off come the fake glasses and bowler hat! Genuine stretched Wild Vine across multiple connected works!', 'off'],
             unruly: ['Every pruning scar accounted for—the hidden shape is emerging!', 'right'],
-            ai: ['A bespoke Full-Picture Synthesis! Both human and AI readers will finally see the whole tangle!', 'left'],
-            open: ['Open synthesis anchored to canonical OAI roots—splendid!', 'right'],
-            bleed: ['Prepare a fresh terracotta pot & rustic stake! Ready for the Tangle Scale!', 'left'],
+            ai: ['A bespoke Full-Picture Synthesis! Readers will finally see the whole tangle!', 'left'],
+            open: ['Such promising results—our synthetic lab intern is nodding enthusiastically!', 'right'],
+            bleed: ['Open synthesis anchored to canonical OAI roots—splendid!', 'left'],
+            extra: ['Prepare a fresh terracotta pot & rustic stake! Ready for the Tangle Scale!', 'right'],
           },
           missingPrimary: 'Hold on—without multiple connected papers, those fake glasses and bowler hat look awfully suspicious...',
           suspectedStatus: 'HOUSEPLANT IN DISGUISE',
@@ -8317,6 +8323,10 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       };
 
       const labTestGrid = document.getElementById('lab-test-grid');
+      const labExtraRow = document.getElementById('lab-extra-row');
+      function activeLabChks() {
+        return labChks.filter(c => currentLabSpecies === 'vine' || c.dataset.labKey !== 'extra');
+      }
       function setLabSpecies(sp, shouldScroll = false) {
         currentLabSpecies = sp === 'vine' ? 'vine' : 'cactus';
         const copy = LAB_SPECIES_COPY[currentLabSpecies];
@@ -8327,6 +8337,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         });
         if (labCactusGroup) labCactusGroup.style.display = currentLabSpecies === 'cactus' ? '' : 'none';
         if (labVineGroup) labVineGroup.style.display = currentLabSpecies === 'vine' ? '' : 'none';
+        if (labExtraRow) labExtraRow.style.display = currentLabSpecies === 'vine' ? '' : 'none';
         Object.keys(copy.checks).forEach(k => {
           const span = document.querySelector(`[data-lab-text="${k}"]`);
           if (span) span.innerHTML = copy.checks[k];
@@ -8352,17 +8363,19 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
 
       function updateBotanicalLab(changedKey = null, isChecked = false) {
         const copy = LAB_SPECIES_COPY[currentLabSpecies];
-        const checkedKeys = labChks.filter(c => c.checked).map(c => c.dataset.labKey);
+        const visibleChks = activeLabChks();
+        const total = visibleChks.length;
+        const checkedKeys = visibleChks.filter(c => c.checked).map(c => c.dataset.labKey);
         const count = checkedKeys.length;
         const hasWild = checkedKeys.includes('wild');
 
         labChks.forEach(c => c.closest('.lab-check-item').classList.toggle('checked', c.checked));
-        if (labScoreText) labScoreText.textContent = `Wildness Check: ${count} / ${labChks.length}`;
-        if (labLamp) labLamp.setAttribute('opacity', String((0.14 + count * 0.08).toFixed(2)));
-        if (labSpines) labSpines.setAttribute('opacity', String((0.35 + count * 0.13).toFixed(2)));
-        if (labVineLeaves) labVineLeaves.setAttribute('opacity', String((0.45 + count * 0.11).toFixed(2)));
+        if (labScoreText) labScoreText.textContent = `Wildness Check: ${count} / ${total}`;
+        if (labLamp) labLamp.setAttribute('opacity', String((0.14 + (count / total) * 0.4).toFixed(2)));
+        if (labSpines) labSpines.setAttribute('opacity', String((0.35 + (count / total) * 0.65).toFixed(2)));
+        if (labVineLeaves) labVineLeaves.setAttribute('opacity', String((0.45 + (count / total) * 0.55).toFixed(2)));
 
-        // Pop off the fake mustache (Cactus) or PRUNED SLICE tape (Vine) once primary requirement is checked!
+        // Pop off the fake mustache (Cactus) or bowler hat & fake glasses (Vine) once primary requirement is checked!
         if (labMustache) {
           labMustache.style.opacity = hasWild ? '0' : '1';
           labMustache.style.transform = hasWild ? 'translateY(-28px) rotate(18deg)' : 'translateY(0)';
@@ -8371,8 +8384,8 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           labVineTape.style.opacity = hasWild ? '0' : '1';
           labVineTape.style.transform = hasWild ? 'translateY(-26px) rotate(-14deg)' : 'translateY(0)';
         }
-        if (labBloom) labBloom.setAttribute('opacity', count === labChks.length ? '1' : '0');
-        if (labVineBloom) labVineBloom.setAttribute('opacity', count === labChks.length ? '1' : '0');
+        if (labBloom) labBloom.setAttribute('opacity', count === total ? '1' : '0');
+        if (labVineBloom) labVineBloom.setAttribute('opacity', count === total ? '1' : '0');
 
         if (changedKey && isChecked) {
           if (!hasWild && changedKey !== 'wild') {
@@ -8385,7 +8398,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           showLabBubble('left', 'Hmm... putting the calipers back down. Let us re-examine.');
         }
 
-        const allDone = count === labChks.length;
+        const allDone = count === total;
         if (labStamp) labStamp.classList.toggle('stamped', allDone);
         if (labBenchStatus) {
           if (allDone) {
@@ -8393,7 +8406,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             labBenchStatus.setAttribute('fill', '#2D6A4F');
             showLabBubble('right', `${copy.verifiedStatus} Stamp the dossier and send it straight to the Mailroom!`);
           } else if (hasWild) {
-            labBenchStatus.textContent = `PROMISING SPECIMEN (${count}/5)`;
+            labBenchStatus.textContent = `PROMISING SPECIMEN (${count}/${total})`;
             labBenchStatus.setAttribute('fill', '#2D5A3D');
           } else {
             labBenchStatus.textContent = copy.suspectedStatus;
@@ -8413,7 +8426,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
               `Title: ${titleVal}\r\n` +
               `Author: ${authorVal}\r\n` +
               `Species-Type: ${currentLabSpecies}\r\n` +
-              `Lab-Self-Assessment: ${copy.verifiedStatus} (5/5)\r\n` +
+              `Lab-Self-Assessment: ${copy.verifiedStatus} (${total}/${total})\r\n` +
               `${evidenceField}: ${rejVal}\r\n` +
               `License: CC BY 4.0 + Handle With Caution\r\n` +
               `AI-Readers-Welcome: yes\r\n\r\n` +
@@ -8422,7 +8435,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             labSubmitLink.textContent = '✉ Submit Verified Wild Specimen ([WORK])';
           } else {
             labSubmitLink.href = '#';
-            labSubmitLink.textContent = `Check all 5 requirements to unlock WILD submission (${count}/5)`;
+            labSubmitLink.textContent = `Check all ${total} requirements to unlock WILD submission (${count}/${total})`;
           }
         }
       }
