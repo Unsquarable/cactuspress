@@ -3428,7 +3428,9 @@ def main() -> int:
                 '<p class="mono" style="font-size:0.78rem;">No web forms or accounts—click any button below to open your email client prefilled for '
                 f'<code>{html.escape(contact_email)}</code> (parsed by both humans and the Cactus Mailroom):</p>'
                 '<div class="bleed-bar">'
-                f'<a class="bleed-btn" href="{html.escape(mailto_work(contact_email, oai_prefix))}">✉ Submit a Work ([WORK])</a>'
+                f'<a class="bleed-btn" href="../index.html#botanical-lab">🧪 Botanical Lab Self-Assessment (Choose Species)</a>'
+                f'<a class="bleed-btn" href="{html.escape(mailto_work(contact_email, oai_prefix, species="cactus"))}">✉ Submit Wild Cactus ([WORK])</a>'
+                f'<a class="bleed-btn" href="{html.escape(mailto_work(contact_email, oai_prefix, species="vine"))}">✉ Submit Wild Vine ([WORK])</a>'
                 f'<a class="bleed-btn" href="{html.escape(mailto_collection(contact_email, oai_prefix))}">✉ Curate a Stall ([COLLECTION])</a>'
                 f'<a class="bleed-btn" href="{html.escape(mailto_spread(contact_email, f"{oai_prefix}:work/<slug>"))}">✉ Report a Spread ([SPREAD])</a>'
                 f'<a class="bleed-btn" href="{html.escape(mailto_accident(contact_email, f"{oai_prefix}:work/<slug>"))}">✉ Report Wild Rejection ([ACCIDENT])</a>'
@@ -7291,7 +7293,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           <ul class="jar-items-list">
             <li data-jar-item="note">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="22" height="28" rx="3" transform="rotate(-10 18 18)" fill="#76C893" stroke="#161614" stroke-width="2.4"/><line x1="12" y1="14" x2="24" y2="12" stroke="#161614" stroke-width="2"/><line x1="13" y1="20" x2="25" y2="18" stroke="#161614" stroke-width="2"/></svg>
-              <div><strong>Grow a New Cactus</strong><br/>Email a non-disciplinary manuscript (<code>[WORK]</code>) to the Cactus Mailroom. <a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix))}">✉ Draft Submission</a></div>
+              <div><strong>Submit a Wild Specimen</strong><br/>Not sure which species? <button type="button" class="paper-btn" style="margin:0.15rem 0.2rem 0.15rem 0;display:inline-block;" data-open-modal="botanical-lab">🧪 Botanical Lab Self-Check</button><br/><a class="paper-btn" style="margin-top:0.25rem;margin-right:0.3rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='cactus'))}">✉ Wild Cactus Draft</a><a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='vine'))}">✉ Wild Vine Draft</a></div>
             </li>
             <li data-jar-item="button">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#9B5DE5" stroke="#161614" stroke-width="2.4"/><circle cx="14.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="14.5" cy="21.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="21.5" r="2" fill="#FFFFFF"/></svg>
@@ -7402,7 +7404,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-          <a class="paper-btn" href="{html.escape(mailto_work(contact_email, oai_prefix))}">✉ Quick [WORK] Draft</a>
+          <button type="button" class="paper-btn" data-open-modal="botanical-lab">🧪 Botanical Lab Self-Check</button>
+          <a class="paper-btn" href="{html.escape(mailto_work(contact_email, oai_prefix, species='cactus'))}">✉ Wild Cactus [WORK] Draft</a>
+          <a class="paper-btn" href="{html.escape(mailto_work(contact_email, oai_prefix, species='vine'))}">✉ Wild Vine [WORK] Draft</a>
           <a class="paper-btn" href="{html.escape(mailto_accident(contact_email, f'{oai_prefix}:work/<slug>'))}">✉ Quick [ACCIDENT] Draft</a>
           <a class="paper-btn" href="{html.escape(mailto_note(contact_email))}">✉ Quick [NOTE] Draft</a>
         </div>

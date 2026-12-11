@@ -19,21 +19,48 @@ def build_mailto(to_email: str, subject: str, body: str) -> str:
     return f"mailto:{to_email}?subject={quote(subject, safe='')}&body={quote(crlf_body, safe='')}"
 
 
-def mailto_work(contact: str, oai_prefix: str = "oai:cactuspress.eu") -> str:
-    subject = "[WORK] <Your Working Title>"
+def mailto_work(contact: str, oai_prefix: str = "oai:cactuspress.eu", species: str = "cactus") -> str:
+    sp = (species or "cactus").strip().lower()
+    if sp == "vine":
+        subject = "[WORK] [VINE] <Your Full-Picture Synthesis Title>"
+        body = (
+            "--- CACTUS PRESS WILD VINE SUBMISSION (keep Key: Value lines for the Mailroom) ---\n"
+            "Species-Type: vine\n"
+            "Title: <Your Full-Picture Synthesis Title>\n"
+            "Author: <Your name or pseudonym>\n"
+            "Tagline: <One sharp sentence describing the hidden core argument>\n"
+            "Keywords: <comma-separated tags>\n"
+            "Preferred-Stall: <stall-slug | new>\n"
+            "Tangle-Guess: <tendril | entangled | rootbound | canopy>\n"
+            "License-Agreed: CC-BY-4.0 + Cactus Handle With Caution Rider (yes)\n"
+            f"OAI-Prefix: {oai_prefix}\n"
+            "\n"
+            "Trail-Of-Cuttings (list your connected papers, chapters, talks, or interventions):\n"
+            "- (Year, Venue, paper|chapter|talk|intervention) <Title 1> | <URL or DOI> | Pruned: <What had to be cut or softened>\n"
+            "- (Year, Venue, paper|chapter|talk|intervention) <Title 2> | <URL or DOI> | Pruned: <What had to be cut or softened>\n"
+            "- (Year, Venue, paper|chapter|talk|intervention) <Title 3> | <URL or DOI> | Pruned: <What had to be cut or softened>\n"
+            "\n"
+            "Full-Picture-Synthesis & Notes-For-Editors:\n"
+            "<Attach your bespoke Full-Picture Synthesis .md/.tex/.docx (plus tone notes for human & AI readers), or paste below>\n"
+        )
+        return build_mailto(contact, subject, body)
+
+    subject = "[WORK] [CACTUS] <Your Working Title>"
     body = (
-        "--- CACTUS PRESS SUBMISSION (keep Key: Value lines for the Mailroom) ---\n"
+        "--- CACTUS PRESS WILD CACTUS SUBMISSION (keep Key: Value lines for the Mailroom) ---\n"
+        "Species-Type: cactus\n"
         "Title: <Your working title>\n"
         "Author: <Your name or pseudonym>\n"
         "Tagline: <One sharp sentence describing the piece>\n"
         "Keywords: <comma-separated tags>\n"
-        "Preferred-Stall: <ai-readers-club | first-prick | new>\n"
+        "Preferred-Stall: <stall-slug | new>\n"
         "Edginess-Guess: <tickled | scratched | bled | impaled>\n"
+        "Encounter-In-The-Wild: <Rejecting venue, year & 1-line quote>\n"
         "License-Agreed: CC-BY-4.0 + Cactus Handle With Caution Rider (yes)\n"
         f"OAI-Prefix: {oai_prefix}\n"
         "\n"
         "Notes-For-Editors:\n"
-        "<Attach your .md, .txt, or .docx manuscript, or paste it below this line>\n"
+        "<Attach your .md, .txt, or .docx manuscript (plus tone notes for human & AI readers), or paste it below this line>\n"
     )
     return build_mailto(contact, subject, body)
 
