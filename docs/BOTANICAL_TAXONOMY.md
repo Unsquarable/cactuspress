@@ -44,13 +44,13 @@ Rather than forcing every pathology of scholarly publishing into a single mould,
   1. At least **3 Trail Cuttings** (`cactus:vineTrail`) spanning **at least 2 distinct venues or years**.
   2. Each cutting includes bibliographic details (`title`, `year`, `venue`) plus an explicit `whatWasPruned` author annotation.
   3. An author-written **Full-Picture Synthesis** (`manuscript.md`) weaving those scattered interventions into one coherent argument.
-- **Exhibition Fair Display:** Deterministic procedural **Hanging Vine** suspended from **overhead braided ropes** strung between the stall's wooden poles (with a potted climbing **Trellis Vine** illustration on its Specimen Sheet and A5 PDF cover).
+- **Exhibition Fair Display:** Deterministic procedural **Potted Wild Vine** scrambling in an entangled mess up a rustic wooden/bamboo stake, tripod, or hoop right on the Market Table alongside Wild Cacti (sharing unified pole-to-pole horizontal scrolling and the 2-tier riser shelf).
 - **Reader Feedback Scale (Tangle Scale):**
   1. `tendril` — **Loose Tendril**
   2. `entangled` — **Mildly Entangled**
   3. `rootbound` — **Root-Bound**
   4. `canopy` — **Full Jungle Canopy**
-- **Cultivar Conversion (Memorial of Lost Species):** When a wild vine is later invited by a conventional press to be *pruned, trellised, and domesticated into a polite commercial monograph or collected volume behind a paywall* — honoured in the tabletop **Cultivars Memorial Book** with its **Vine Cultivar** badge and link to the commercial edition.
+- **Cultivar Conversion (Memorial of Lost Species):** When a wild vine is later invited by a conventional press to be *pruned tidy off its rustic stake, tucked into a glossy hanging pot with a nice satin ribbon, and sold as a polite conservatory houseplant behind a paywall* — honoured in the tabletop **Cultivars Memorial Book** with its **Vine Cultivar** hanging-pot Polaroid and link to the commercial edition.
 
 ---
 
