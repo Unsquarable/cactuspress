@@ -805,26 +805,6 @@ body.market-page footer.site-footer {{
 .stall-open-frame::before {{ left: 0; }}
 .stall-open-frame::after {{ right: 0; }}
 
-/* Micro-badge perched cleanly on the top rim of market-table plant plaques for Wild Vines */
-.vine-label-pill {{
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.54rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: #2D6A4F;
-  color: #FAF9F5;
-  border: 1.5px solid var(--ink);
-  padding: 0.06rem 0.36rem;
-  border-radius: 2px;
-  line-height: 1.1;
-  z-index: 4;
-}}
 /* Trail of Cuttings dossier cards (Specimen Sheet & Reading Room) */
 .vine-trail-list {{
   display: flex;
@@ -924,31 +904,44 @@ body.market-page footer.site-footer {{
 .lab-species-picker {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin: 0.65rem 0 0.8rem;
+  gap: 0.75rem;
+  margin: 0.7rem 0 0.85rem;
 }}
 .lab-species-btn {{
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
   text-align: left;
   background: #FFFDF7;
   color: var(--ink);
-  border: 2.2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
-  padding: 0.55rem 0.72rem;
+  border: 2.4px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0.55rem 0.75rem;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition: transform 0.14s ease, background 0.14s ease;
 }}
 .lab-species-btn:hover {{
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   background: #FFF9E2;
 }}
 .lab-species-btn.active {{
   background: #D8F3DC;
   border-color: #1B4332;
-  box-shadow: 4px 4px 0 #1B4332;
+  box-shadow: 5px 5px 0 #1B4332;
+}}
+.lab-species-thumb {{
+  width: 72px;
+  height: 68px;
+  background: #FAF6EC;
+  border: 1.8px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }}
 .lab-species-btn-title {{
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
   display: block;
@@ -956,7 +949,7 @@ body.market-page footer.site-footer {{
 }}
 .lab-species-btn-sub {{
   font-size: 0.74rem;
-  line-height: 1.34;
+  line-height: 1.35;
   color: #3D3A34;
   display: block;
 }}
@@ -1051,7 +1044,7 @@ body.market-page footer.site-footer {{
   pointer-events: none;
 }}
 .stall-panel.two-tier .table-browse-wrap .table-scroll {{
-  padding: 0.4rem 86px 0 186px;
+  padding: 0.4rem 54px 0 14px;
   gap: 1.4rem;
   pointer-events: none;
 }}
@@ -1079,7 +1072,7 @@ body.market-page footer.site-footer {{
 .table-browse-wrap {{
   position: relative;
   z-index: 4;
-  margin: 0 4px;
+  margin: 0 12px 0 218px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -1094,7 +1087,7 @@ body.market-page footer.site-footer {{
   gap: 1.25rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.4rem 86px 0 186px;
+  padding: 0.4rem 54px 0 14px;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   pointer-events: none;
@@ -1772,6 +1765,7 @@ body.market-page footer.site-footer {{
     display: none !important;
   }}
   .table-browse-wrap {{
+    margin: 0 4px;
     pointer-events: auto;
     overflow: visible;
   }}
@@ -6212,11 +6206,6 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 f'<svg class="cactus-hit" viewBox="0 0 500 470" role="button" tabindex="0" '
                 f'aria-label="Touch or drag {html.escape(title)}">{grp}</svg>'
             )
-        vine_badge = (
-            f'<span class="vine-label-pill">WILD VINE &middot; {len(vine_trail)} CUTTINGS</span>'
-            if (is_vine and not dom)
-            else ""
-        )
         return (
             f'<div class="shop-specimen{dom_cls}" draggable="{draggable_attr}" data-species="{"vine" if is_vine else "cactus"}" '
             f'data-slug="{slug}" data-oai="{html.escape(w["@id"])}" '
@@ -6224,7 +6213,7 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
             f'data-thorns="{t_level}" data-url="{work_href}" data-epub="oai/work/{slug}/{slug}.epub"{dom_attrs}>'
             f'{media_html}'
             f'<a class="plant-label" href="{work_href}" title="Open Botanical Field Guide for {html.escape(title)}" style="--tag-size:{tag_size};">'
-            f'{vine_badge}<span class="label-title">{html.escape(title)}</span>'
+            f'<span class="label-title">{html.escape(title)}</span>'
             f'</a></div>'
         )
 
@@ -6732,22 +6721,48 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       <div class="lab-sheet">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close Botanical Lab">✕</button>
         <div class="lab-header">
-          <h2>THE BOTANICAL LAB &middot; WILD SPECIMEN SELF-ASSESSMENT</h2>
+          <h2>THE BOTANICAL LAB &middot; SPECIMEN SELF-ASSESSMENT</h2>
           <div class="mono" style="font-size:0.72rem;color:#2D5A3D;margin-top:0.2rem;">
-            Step 1: Choose which wild academic species you are examining. Step 2: Check every requirement on the lab board to verify your specimen.
+            Step 1: Pick the situation that best matches your work to jump straight to the right lab test.
           </div>
-          <div class="lab-species-picker" role="radiogroup" aria-label="Choose Wild Species">
+          <div class="lab-species-picker" role="radiogroup" aria-label="Choose your situation">
             <button type="button" class="lab-species-btn active" data-lab-species="cactus" aria-pressed="true">
-              <span class="lab-species-btn-title">&#127797; Wild Cactus &middot; Heavily Rejected</span>
-              <span class="lab-species-btn-sub">Sharp, unclassifiable work that pricked disciplinary boundaries and earned &ge;1 rejection or bewildered review.</span>
+              <span class="lab-species-thumb" aria-hidden="true">
+                <svg viewBox="0 0 80 76" width="64" height="60">
+                  <polygon points="24,70 56,70 60,50 20,50" fill="#E07A5F" stroke="#161614" stroke-width="2.6"/>
+                  <rect x="30" y="14" width="20" height="36" rx="10" fill="#2D6A4F" stroke="#161614" stroke-width="2.6"/>
+                  <path d="M30,36 L18,36 L18,24" fill="none" stroke="#2D6A4F" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M30,36 L18,36 L18,24" fill="none" stroke="#161614" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M50,32 L62,32 L62,20" fill="none" stroke="#2D6A4F" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M50,32 L62,32 L62,20" fill="none" stroke="#161614" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="40" cy="12" r="5" fill="#FFD23F" stroke="#161614" stroke-width="2"/>
+                </svg>
+              </span>
+              <span>
+                <span class="lab-species-btn-title">Sharp &amp; Rejected</span>
+                <span class="lab-species-btn-sub">A standalone unruly manuscript that pricked disciplinary borders and earned rejections or bewildered reviews.</span>
+              </span>
             </button>
             <button type="button" class="lab-species-btn" data-lab-species="vine" aria-pressed="false">
-              <span class="lab-species-btn-title">&#127807; Wild Vine &middot; Overly Stretched</span>
-              <span class="lab-species-btn-sub">Core argument self-censored &amp; fragmented across &ge;3 papers, chapters, or talks—reunited via a Full-Picture Synthesis.</span>
+              <span class="lab-species-thumb" aria-hidden="true">
+                <svg viewBox="0 0 80 76" width="64" height="60">
+                  <rect x="37" y="10" width="6" height="42" rx="2" fill="#C9955B" stroke="#161614" stroke-width="2.2"/>
+                  <polygon points="24,70 56,70 60,50 20,50" fill="#D4845A" stroke="#161614" stroke-width="2.6"/>
+                  <path d="M22,50 C8,30 22,12 40,12 C58,12 70,32 56,50" fill="none" stroke="#161614" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M22,50 C8,30 22,12 40,12 C58,12 70,32 56,50" fill="none" stroke="#2D6A4F" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M26,48 C44,34 18,24 52,24" fill="none" stroke="#52B788" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M22,50 C14,58 16,66 20,72" fill="none" stroke="#2D6A4F" stroke-width="2.8" stroke-linecap="round"/>
+                  <circle cx="42" cy="14" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <span>
+                <span class="lab-species-btn-title">Stretched Across Papers</span>
+                <span class="lab-species-btn-sub">One core argument fragmented across multiple connected papers, chapters, or talks without ever stating the full picture.</span>
+              </span>
             </button>
           </div>
         </div>
-        <div class="lab-grid">
+        <div class="lab-grid" id="lab-test-grid">
           <div class="lab-stage">
             <div id="lab-bubble-left" class="lab-bubble left">Lab Taxonomist: Place specimen on the bench for inspection...</div>
             <div id="lab-bubble-right" class="lab-bubble right"></div>
@@ -6806,28 +6821,40 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                 </g>
               </g>
               <g id="lab-vine-specimen" style="display:none;">
-                <rect x="190" y="92" width="7" height="122" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.4"/>
-                <rect x="223" y="92" width="7" height="122" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.4"/>
-                <rect x="182" y="114" width="56" height="6" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.2"/>
-                <rect x="182" y="152" width="56" height="6" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.2"/>
-                <rect x="182" y="186" width="56" height="6" rx="2" fill="#B58454" stroke="#161614" stroke-width="2.2"/>
-                <polygon points="178,214 242,214 234,250 186,250" fill="#C97A50" stroke="#161614" stroke-width="3"/>
-                <rect x="172" y="204" width="76" height="12" rx="3" fill="#D4845A" stroke="#161614" stroke-width="3"/>
-                <path d="M 210,204 C 174,182 244,158 182,132 C 166,118 242,106 206,86" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/>
-                <path d="M 210,204 C 174,182 244,158 182,132 C 166,118 242,106 206,86" fill="none" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
-                <g id="lab-vine-leaves" opacity="0.45">
-                  <ellipse cx="182" cy="176" rx="11" ry="6" transform="rotate(-24 182 176)" fill="#52B788" stroke="#161614" stroke-width="2"/>
-                  <ellipse cx="236" cy="154" rx="11" ry="6" transform="rotate(22 236 154)" fill="#74C69D" stroke="#161614" stroke-width="2"/>
-                  <ellipse cx="180" cy="126" rx="11" ry="6" transform="rotate(-18 180 126)" fill="#52B788" stroke="#161614" stroke-width="2"/>
-                  <ellipse cx="232" cy="102" rx="11" ry="6" transform="rotate(18 232 102)" fill="#74C69D" stroke="#161614" stroke-width="2"/>
+                <rect x="204" y="88" width="12" height="126" rx="4" fill="#C9955B" stroke="#161614" stroke-width="2.8"/>
+                <polygon points="174,214 246,214 236,250 184,250" fill="#D4845A" stroke="#161614" stroke-width="3"/>
+                <rect x="168" y="204" width="84" height="12" rx="3" fill="#E09468" stroke="#161614" stroke-width="3"/>
+                <!-- Tangela-style tangled vine coils -->
+                <path d="M 176,204 C 144,162 162,108 210,108 C 258,108 276,162 244,204" fill="none" stroke="#161614" stroke-width="15" stroke-linecap="round"/>
+                <path d="M 176,204 C 144,162 162,108 210,108 C 258,108 276,162 244,204" fill="none" stroke="#2D6A4F" stroke-width="9" stroke-linecap="round"/>
+                <path d="M 182,198 C 228,176 164,142 238,136 C 256,162 204,196 254,232" fill="none" stroke="#161614" stroke-width="13" stroke-linecap="round"/>
+                <path d="M 182,198 C 228,176 164,142 238,136 C 256,162 204,196 254,232" fill="none" stroke="#52B788" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M 176,204 C 156,218 160,236 172,246" fill="none" stroke="#161614" stroke-width="9" stroke-linecap="round"/>
+                <path d="M 176,204 C 156,218 160,236 172,246" fill="none" stroke="#2D6A4F" stroke-width="5" stroke-linecap="round"/>
+                <!-- Wild briar thorns (intensify when verified) -->
+                <g id="lab-vine-leaves" fill="#161614" opacity="0.45">
+                  <polygon points="158,158 142,150 156,168"/>
+                  <polygon points="262,158 278,150 264,168"/>
+                  <polygon points="184,116 172,102 192,112"/>
+                  <polygon points="236,116 248,102 228,112"/>
                 </g>
+                <!-- Wild Bloom Flower (appears at 5/5) -->
                 <g id="lab-vine-bloom" opacity="0" style="transition:opacity 0.3s ease;">
-                  <circle cx="208" cy="84" r="12" fill="#FFD23F" stroke="#161614" stroke-width="2.6"/>
-                  <circle cx="208" cy="84" r="5" fill="#C81D25"/>
+                  <circle cx="210" cy="102" r="13" fill="#FFD23F" stroke="#161614" stroke-width="2.6"/>
+                  <circle cx="210" cy="102" r="5.5" fill="#C81D25"/>
                 </g>
+                <!-- Removable Polite Conservatory Disguise (Bowler Hat + Oversized Fake Glasses!) -->
                 <g id="lab-vine-tape" style="transition:transform 0.35s ease, opacity 0.3s ease;">
-                  <rect x="160" y="136" width="100" height="22" rx="3" transform="rotate(-7 210 147)" fill="#FFF3B0" stroke="#C81D25" stroke-width="2.4" stroke-dasharray="5 2"/>
-                  <text x="210" y="151" text-anchor="middle" transform="rotate(-7 210 147)" font-family="monospace" font-size="10.5" font-weight="800" fill="#C81D25">PRUNED SLICE?</text>
+                  <!-- Posh Bowler Hat -->
+                  <path d="M 184,112 C 184,82 236,82 236,112 Z" fill="#161614" stroke="#FFFDF7" stroke-width="1.6"/>
+                  <rect x="186" y="103" width="48" height="6" fill="#C81D25"/>
+                  <ellipse cx="210" cy="112" rx="38" ry="6" fill="#161614" stroke="#FFFDF7" stroke-width="1.5"/>
+                  <!-- Oversized Fake Glasses -->
+                  <circle cx="192" cy="148" r="14" fill="#FFFDF7" fill-opacity="0.88" stroke="#161614" stroke-width="3.6"/>
+                  <circle cx="228" cy="148" r="14" fill="#FFFDF7" fill-opacity="0.88" stroke="#161614" stroke-width="3.6"/>
+                  <line x1="206" y1="148" x2="214" y2="148" stroke="#161614" stroke-width="3.6"/>
+                  <circle cx="192" cy="148" r="3.2" fill="#161614"/>
+                  <circle cx="228" cy="148" r="3.2" fill="#161614"/>
                 </g>
               </g>
               <!-- Status Plaque on Counter -->
@@ -8268,28 +8295,29 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         },
         vine: {
           checks: {
-            wild: '<strong>1. Trail of Cuttings (&ge;3 Works across &ge;2 Venues/Years, Required):</strong> Your core argument was stretched across at least 3 external papers, chapters, talks, or interventions.',
+            wild: '<strong>1. Multiple Connected Papers / Interventions (Required):</strong> Your core argument was stretched across multiple external papers, chapters, talks, or interventions.',
             unruly: '<strong>2. Self-Censorship &amp; Pruning Documented:</strong> You can name what each venue forced you to trim, soften, or hide.',
             ai: '<strong>3. Bespoke Full-Picture Synthesis:</strong> Ready to write a standalone introduction stating the complete, unpruned thesis head-on.',
             open: '<strong>4. Open Roots (CC BY 4.0):</strong> Synthesis published with zero paywalls and a canonical OAI root (external cuttings may remain anywhere).',
             bleed: '<strong>5. Ready for Tangle Reports:</strong> Open to human &amp; AI readers rating how deeply the threads entangle on the 4-level Tangle Scale.',
           },
           reactions: {
-            wild: ['Look at those 3+ external supports! A textbook stretched Wild Vine!', 'off'],
+            wild: ['Off come the fake glasses and bowler hat! Genuine stretched Wild Vine across multiple connected works!', 'off'],
             unruly: ['Every pruning scar accounted for—the hidden shape is emerging!', 'right'],
-            ai: ['A bespoke Full-Picture Synthesis! Both human and AI readers will finally see the whole trellis!', 'left'],
+            ai: ['A bespoke Full-Picture Synthesis! Both human and AI readers will finally see the whole tangle!', 'left'],
             open: ['Open synthesis anchored to canonical OAI roots—splendid!', 'right'],
             bleed: ['Prepare a fresh terracotta pot & rustic stake! Ready for the Tangle Scale!', 'left'],
           },
-          missingPrimary: 'Wait—a Wild Vine needs at least 3 external cuttings across 2+ venues or years!',
-          suspectedStatus: 'SINGLE PRUNED SLICE?',
+          missingPrimary: 'Hold on—without multiple connected papers, those fake glasses and bowler hat look awfully suspicious...',
+          suspectedStatus: 'HOUSEPLANT IN DISGUISE',
           verifiedStatus: 'VERIFIED WILD VINE!',
-          placeholderEvidence: '3+ Trail Cuttings (Venues/Years) + What Was Pruned',
-          introBubble: 'Lab Taxonomist: Place Wild Vine cuttings on the trellis bench...',
+          placeholderEvidence: 'Connected Papers / Interventions + What Was Pruned',
+          introBubble: 'Lab Taxonomist: Place your tangled specimen on the bench for inspection...',
         },
       };
 
-      function setLabSpecies(sp) {
+      const labTestGrid = document.getElementById('lab-test-grid');
+      function setLabSpecies(sp, shouldScroll = false) {
         currentLabSpecies = sp === 'vine' ? 'vine' : 'cactus';
         const copy = LAB_SPECIES_COPY[currentLabSpecies];
         labSpeciesBtns.forEach(btn => {
@@ -8307,8 +8335,11 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
         labChks.forEach(c => { c.checked = false; });
         showLabBubble('left', copy.introBubble);
         updateBotanicalLab();
+        if (shouldScroll && labTestGrid) {
+          labTestGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
-      labSpeciesBtns.forEach(btn => btn.addEventListener('click', () => setLabSpecies(btn.dataset.labSpecies)));
+      labSpeciesBtns.forEach(btn => btn.addEventListener('click', () => setLabSpecies(btn.dataset.labSpecies, true)));
 
       function showLabBubble(side, text) {
         const el = side === 'right' ? labBubbleR : labBubbleL;
