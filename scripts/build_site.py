@@ -901,57 +901,80 @@ body.market-page footer.site-footer {{
   gap: 0.75rem;
   margin: 0.75rem 0;
 }}
+.lab-chooser-stage {{
+  min-height: min(62vh, 520px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.4rem 0 1.4rem;
+}}
 .lab-species-picker {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0.7rem 0 0.85rem;
+  gap: 1.15rem;
+  margin: 0.9rem 0 0.6rem;
 }}
 .lab-species-btn {{
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 0.65rem;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  text-align: left;
+  text-align: center;
+  gap: 0.55rem;
   background: #FFFDF7;
   color: var(--ink);
-  border: 2.4px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  padding: 0.55rem 0.75rem;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 1.15rem 1rem 1rem;
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }}
 .lab-species-btn:hover {{
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   background: #FFF9E2;
+  box-shadow: 7px 7px 0 var(--ink);
 }}
 .lab-species-btn.active {{
   background: #D8F3DC;
   border-color: #1B4332;
-  box-shadow: 5px 5px 0 #1B4332;
+  box-shadow: 6px 6px 0 #1B4332;
 }}
 .lab-species-thumb {{
-  width: 72px;
-  height: 68px;
+  width: 152px;
+  height: 140px;
   background: #FAF6EC;
-  border: 1.8px solid var(--ink);
+  border: 2.5px solid var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 0.2rem;
 }}
 .lab-species-btn-title {{
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
   display: block;
-  margin-bottom: 0.18rem;
 }}
 .lab-species-btn-sub {{
-  font-size: 0.74rem;
-  line-height: 1.35;
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: #3D3A34;
   display: block;
+  max-width: 34ch;
+}}
+.lab-species-cta {{
+  margin-top: auto;
+  padding: 0.36rem 0.78rem;
+  background: #161614;
+  color: #FAF9F5;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}}
+.lab-species-btn.active .lab-species-cta {{
+  background: #1B4332;
 }}
 @media (max-width: 680px) {{
   .species-explainer-card {{ grid-template-columns: 1fr; }}
@@ -1516,10 +1539,12 @@ body.market-page footer.site-footer {{
   width: min(94vw, 940px);
   max-height: 90vh;
   overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
   background: #FFFDF7;
   border: 3px solid #161614;
   box-shadow: 7px 7px 0 #161614;
-  padding: 1.15rem 1.3rem 1.3rem;
+  padding: 1.15rem 1.3rem 1.5rem;
   color: #161614;
 }}
 .lab-header {{
@@ -1539,6 +1564,9 @@ body.market-page footer.site-footer {{
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
   gap: 1rem;
   align-items: start;
+  padding-top: 1.1rem;
+  border-top: 2.5px dashed #161614;
+  scroll-margin-top: 0.6rem;
 }}
 @media (max-width: 820px) {{ .lab-grid {{ grid-template-columns: 1fr; }} }}
 .lab-stage {{
@@ -6755,15 +6783,17 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     <dialog id="modal-botanical-lab" class="cactus-modal" aria-label="The Botanical Lab — Wild Specimen Self-Assessment">
       <div class="lab-sheet">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close Botanical Lab">✕</button>
-        <div class="lab-header">
-          <h2>THE BOTANICAL LAB &middot; SPECIMEN SELF-ASSESSMENT</h2>
-          <div class="mono" style="font-size:0.72rem;color:#2D5A3D;margin-top:0.2rem;">
-            Step 1: Pick the situation that best matches your work to jump straight to the right lab test.
+        <div class="lab-chooser-stage">
+          <div class="lab-header">
+            <h2>THE BOTANICAL LAB &middot; SPECIMEN SELF-ASSESSMENT</h2>
+            <div class="mono" style="font-size:0.78rem;color:#2D5A3D;margin-top:0.3rem;">
+              First, pick the situation that matches your work. We&rsquo;ll scroll you straight down to the right lab bench &amp; checklist.
+            </div>
           </div>
           <div class="lab-species-picker" role="radiogroup" aria-label="Choose your situation">
             <button type="button" class="lab-species-btn active" data-lab-species="cactus" aria-pressed="true">
               <span class="lab-species-thumb" aria-hidden="true">
-                <svg viewBox="0 0 80 76" width="64" height="60">
+                <svg viewBox="0 0 80 76" width="128" height="120">
                   <polygon points="24,70 56,70 60,50 20,50" fill="#E07A5F" stroke="#161614" stroke-width="2.6"/>
                   <rect x="30" y="14" width="20" height="36" rx="10" fill="#2D6A4F" stroke="#161614" stroke-width="2.6"/>
                   <path d="M30,36 L18,36 L18,24" fill="none" stroke="#2D6A4F" stroke-width="8" stroke-linecap="round"/>
@@ -6773,14 +6803,13 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                   <circle cx="40" cy="12" r="5" fill="#FFD23F" stroke="#161614" stroke-width="2"/>
                 </svg>
               </span>
-              <span>
-                <span class="lab-species-btn-title">Sharp &amp; Rejected</span>
-                <span class="lab-species-btn-sub">A standalone unruly manuscript that pricked disciplinary borders and earned rejections or bewildered reviews.</span>
-              </span>
+              <span class="lab-species-btn-title">Sharp &amp; Rejected</span>
+              <span class="lab-species-btn-sub">A standalone unruly manuscript that pricked disciplinary borders and earned rejections or bewildered reviews.</span>
+              <span class="lab-species-cta">Select &amp; Start Test &darr;</span>
             </button>
             <button type="button" class="lab-species-btn" data-lab-species="vine" aria-pressed="false">
               <span class="lab-species-thumb" aria-hidden="true">
-                <svg viewBox="0 0 80 76" width="64" height="60">
+                <svg viewBox="0 0 80 76" width="128" height="120">
                   <rect x="37" y="10" width="6" height="42" rx="2" fill="#C9955B" stroke="#161614" stroke-width="2.2"/>
                   <polygon points="24,70 56,70 60,50 20,50" fill="#D4845A" stroke="#161614" stroke-width="2.6"/>
                   <path d="M22,50 C8,30 22,12 40,12 C58,12 70,32 56,50" fill="none" stroke="#161614" stroke-width="8" stroke-linecap="round"/>
@@ -6790,10 +6819,9 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
                   <circle cx="42" cy="14" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
                 </svg>
               </span>
-              <span>
-                <span class="lab-species-btn-title">Stretched Across Papers</span>
-                <span class="lab-species-btn-sub">One core argument fragmented across multiple connected papers, chapters, or talks without ever stating the full picture.</span>
-              </span>
+              <span class="lab-species-btn-title">Stretched Across Papers</span>
+              <span class="lab-species-btn-sub">One core argument fragmented across multiple connected papers, chapters, or talks without ever stating the full picture.</span>
+              <span class="lab-species-cta">Select &amp; Start Test &darr;</span>
             </button>
           </div>
         </div>
@@ -8119,7 +8147,12 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
       function openPortalModal(kind, newsPage, syncHash) {
         allModals.forEach(m => { if (m.open) m.close(); });
         let hashKey = '';
-        if (kind === 'botanical-lab' && modalBotanicalLab) { modalBotanicalLab.showModal(); hashKey = 'botanical-lab'; }
+        if (kind === 'botanical-lab' && modalBotanicalLab) {
+          modalBotanicalLab.showModal();
+          const sheet = modalBotanicalLab.querySelector('.lab-sheet');
+          if (sheet) sheet.scrollTop = 0;
+          hashKey = 'botanical-lab';
+        }
         else if (kind === 'privacy' && modalPrivacy) { modalPrivacy.showModal(); hashKey = 'privacy'; }
         else if (kind === 'cactopedia' && modalCactopedia) { modalCactopedia.showModal(); hashKey = 'cactopedia'; }
         else if (kind === 'newspaper') {
