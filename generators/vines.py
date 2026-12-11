@@ -1,19 +1,16 @@
 """Parametric Tangela-inspired Procedural SVG Generator for Wild Vines & Vine Cultivars.
 
-Matches `scripts/cactus_gen.py`'s exact bold comic/risograph visual language:
-  - 500x470 coordinate frame, 8.5px `#161614` ink outlines, shared `POT_PALETTES`,
-    `CACTUS_PALETTES`, `FLOWER_HUES`, and `_random_pot_base(...)`.
-  - Combinatorial Vine Model seeded deterministically from the work's OAI ID:
-      * Line Geometry: `curvy` (Tangela overlapping loops) | `edgy` (angular zigzag bramble)
-      * Tangle Mass:   `tangela_mound` | `staked_tower` | `cascading_snarl`
-      * Support/Stake: `none` | `bamboo` | `crooked_branch` | `tripod` | `arched_hoop`
-      * Foliage:       `none` | `heart` | `jagged` | `arrow`
-      * Thorn Style:   `briar_hook` (curved rose/blackberry) | `spike` (sharp triangle) | `paired` (double stipular)
-      * Ornaments:     thorns (scaling with Tangle level 1..4), chunky 5-petal flowers, wild berry clusters
-      * Trailing tendrils spilling over the pot rim!
-  - Domesticated Vine Cultivar (`generate_hanging_cultivar_group` & `render_vine_cultivar_svg`):
-      Glossy white hanging pot on gold chains with a crimson satin ribbon bow and
-      ONE polite flowering tendril coming down from the pot.
+Matches `scripts/cactus_gen.py`'s clean, bold, simple comic/risograph visual language:
+  - 500x470 coordinate frame, 8.5px `#161614` ink outlines, clean flat botanical fills
+    (no cluttered inner textures), shared `POT_PALETTES`, `CACTUS_PALETTES`,
+    `FLOWER_HUES`, and `_random_pot_base(...)`.
+  - **Cutting-driven growth:** The pot stays a consistent table size while the vine
+    canopy height, coil count, and trailing tendrils scale directly with `trail_count`
+    (3 cuttings = compact young tangle → 5+ = medium → 7+ = tall overflowing tangle).
+  - **Thorn-driven edginess:** Anchored briar hooks, spikes, and paired thorns scale
+    with the work's Tangle Scale level (1..4).
+  - **Domesticated Vine Cultivar:** Glossy white hanging pot with crimson satin ribbon
+    and ONE polite flowering tendril coming down.
 """
 
 from __future__ import annotations
@@ -37,14 +34,13 @@ from cactus_gen import (
 
 INK = "#161614"
 
-# 6 named Wild Vine archetypes for the Extravaganza showcase & OAI-seeded species assignment:
 # (latin_name, common_label, mechanism, line_geo, mass_mode, stake_kind, leaf_style, thorn_style, has_flowers, has_fruits)
 VINE_SPECIES: list[tuple[str, str, str, str, str, str, str | None, str, bool, bool]] = [
     ("Convolvulus dispersus", "Tangela Bindweed", "Curvy Mound Twiner", "curvy", "mound", "none", None, "briar_hook", True, False),
     ("Pueraria reticens", "Bamboo Tangela", "Staked Canopy Bine", "curvy", "tower", "bamboo", "heart", "paired", True, False),
-    ("Rubus obliquus", "Thorny Bramble", "Edgy Zigzag Climber", "edgy", "edgy", "crooked", "jagged", "briar_hook", False, True),
+    ("Rubus obliquus", "Thorny Bramble", "Edgy Zigzag Climber", "edgy", "edgy", "crooked", None, "briar_hook", False, True),
     ("Vitis fragmentata", "Fruiting Tripod Vine", "Tendril-Bearer", "curvy", "tower", "tripod", "arrow", "spike", False, True),
-    ("Passiflora velata", "Hoop Passionvine", "Axillary Tendril", "curvy", "mound", "hoop", "heart", "spike", True, False),
+    ("Passiflora velata", "Hoop Passionvine", "Axillary Tendril", "curvy", "mound", "hoop", None, "spike", True, False),
     ("Clematis subtexta", "Briar Subtext", "Edgy Petiole Climber", "edgy", "edgy", "bamboo", "jagged", "paired", True, False),
 ]
 
@@ -61,10 +57,7 @@ def _pick_species(oai_id: str, species_idx: int | None = None):
     return VINE_SPECIES[rng.randrange(len(VINE_SPECIES))]
 
 
-# --- Bezier & Polyline point+normal samplers so EVERY thorn, leaf, flower & berry attaches directly to a stem ---
-
 def _cubic_pt(p0, p1, p2, p3, t: float) -> tuple[float, float, float, float]:
-    """Return (x, y, nx, ny) point and unit outward normal on a cubic Bezier."""
     u = 1.0 - t
     x = u**3 * p0[0] + 3 * u**2 * t * p1[0] + 3 * u * t**2 * p2[0] + t**3 * p3[0]
     y = u**3 * p0[1] + 3 * u**2 * t * p1[1] + 3 * u * t**2 * p2[1] + t**3 * p3[1]
@@ -83,190 +76,167 @@ def _poly_pt(pts: list[tuple[float, float]], seg_idx: int, t: float) -> tuple[fl
     return x, y, -dy / mag, dx / mag
 
 
-def _vine_tube(path_d: str, fill: str, shade: str, width: float = 22.0) -> str:
-    outer_w = width + 15.0
+def _vine_tube(path_d: str, fill: str, width: float = 24.0) -> str:
+    """Clean, flat-filled comic vine tube matching cactus_gen.py's simple 8.5px ink border."""
+    outer_w = width + 16.0
     return (
         f'<path d="{path_d}" fill="none" stroke="{INK}" stroke-width="{outer_w:.1f}" '
         f'stroke-linecap="round" stroke-linejoin="round"/>'
         f'<path d="{path_d}" fill="none" stroke="{fill}" stroke-width="{width:.1f}" '
         f'stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<path d="{path_d}" fill="none" stroke="{shade}" stroke-width="{width * 0.36:.1f}" '
-        f'stroke-linecap="round" stroke-linejoin="round" opacity="0.55" '
-        f'stroke-dasharray="28 18"/>'
     )
 
 
 def _briar_thorn(x: float, y: float, nx: float, ny: float, length: float, style: str, level: int) -> str:
-    """Render chunky vine thorns anchored right on the stem edge."""
     ang = math.degrees(math.atan2(ny, nx))
     if style == "briar_hook":
-        # Curved rose/blackberry hooked prickle
-        l = length
-        hw = 5.5 + level * 1.4
+        hw = 5.0 + level * 1.2
         return (
             f'<g transform="translate({x:.1f},{y:.1f}) rotate({ang:.1f})">'
-            f'<path d="M-2,{-hw:.1f} Q{l*0.55:.1f},{-hw*0.5:.1f} {l:.1f},{hw*0.65:.1f} '
-            f'Q{l*0.42:.1f},{hw*0.3:.1f} -2,{hw:.1f} Z" fill="{INK}"/>'
+            f'<path d="M-2,{-hw:.1f} Q{length*0.55:.1f},{-hw*0.45:.1f} {length:.1f},{hw*0.6:.1f} '
+            f'Q{length*0.42:.1f},{hw*0.25:.1f} -2,{hw:.1f} Z" fill="{INK}"/>'
             "</g>"
         )
     if style == "paired":
-        # Paired double stipular thorns fanning out at +-26 deg
         out = []
         for sgn in (-1, 1):
-            a = math.radians(ang + sgn * 26)
-            x2, y2 = x + math.cos(a) * length, y + math.sin(a) * length
-            out.append(_thorn_spike(x, y, x2, y2, INK, max(2, level)))
+            a = math.radians(ang + sgn * 24)
+            out.append(_thorn_spike(x, y, x + math.cos(a) * length, y + math.sin(a) * length, INK, max(2, level)))
         return "".join(out)
-    # Default bold straight thorn spike
     return _thorn_spike(x, y, x + nx * length, y + ny * length, INK, max(2, level))
 
 
-def _chunky_leaf(x: float, y: float, ang: float, size: float, style: str, fill: str, shade: str) -> str:
+def _simple_leaf(x: float, y: float, ang: float, size: float, style: str, fill: str) -> str:
     s = size
     if style == "jagged":
-        d = (
-            f"M0,0 L{s*0.3:.1f},{-s*0.58:.1f} L{s*0.65:.1f},{-s*0.32:.1f} "
-            f"L{s*1.25:.1f},0 L{s*0.65:.1f},{s*0.32:.1f} L{s*0.3:.1f},{s*0.58:.1f} Z"
-        )
+        d = f"M0,0 L{s*0.35:.1f},{-s*0.52:.1f} L{s*1.2:.1f},0 L{s*0.35:.1f},{s*0.52:.1f} Z"
     elif style == "arrow":
-        d = (
-            f"M0,0 L{-s*0.2:.1f},{-s*0.5:.1f} L{s*0.35:.1f},{-s*0.26:.1f} "
-            f"L{s*1.3:.1f},0 L{s*0.35:.1f},{s*0.26:.1f} L{-s*0.2:.1f},{s*0.5:.1f} Z"
-        )
+        d = f"M0,0 L{-s*0.15:.1f},{-s*0.45:.1f} L{s*1.22:.1f},0 L{-s*0.15:.1f},{s*0.45:.1f} Z"
     else:
-        d = (
-            f"M0,0 C{s*0.2:.1f},{-s*0.72:.1f} {s*0.95:.1f},{-s*0.68:.1f} {s*1.32:.1f},0 "
-            f"C{s*0.95:.1f},{s*0.68:.1f} {s*0.2:.1f},{s*0.72:.1f} 0,0 Z"
-        )
+        d = f"M0,0 C{s*0.25:.1f},{-s*0.65:.1f} {s*0.95:.1f},{-s*0.6:.1f} {s*1.25:.1f},0 C{s*0.95:.1f},{s*0.6:.1f} {s*0.25:.1f},{s*0.65:.1f} 0,0 Z"
     return (
         f'<g transform="translate({x:.1f},{y:.1f}) rotate({ang:.1f})">'
         f'<path d="{d}" fill="{fill}" stroke="{INK}" stroke-width="6.5" stroke-linejoin="round"/>'
-        f'<line x1="6" y1="0" x2="{s*0.92:.1f}" y2="0" stroke="{shade}" stroke-width="3.5" stroke-linecap="round"/>'
         "</g>"
     )
 
 
-def _chunky_berry_cluster(x: float, y: float, col: str, hi: str) -> str:
-    pts = [(-13, 0, 12), (11, 2, 12), (-1, 14, 13), (-11, 22, 10), (10, 20, 10)]
-    out = []
-    for bx, by, r in pts:
-        out.append(
-            f'<circle cx="{x+bx:.1f}" cy="{y+by:.1f}" r="{r}" fill="{col}" stroke="{INK}" stroke-width="5.5"/>'
-            f'<circle cx="{x+bx-3:.1f}" cy="{y+by-3:.1f}" r="{r*0.28:.1f}" fill="{hi}" opacity="0.85"/>'
-        )
-    return "".join(out)
+def _simple_berry_cluster(x: float, y: float, col: str) -> str:
+    return "".join(
+        f'<circle cx="{x+bx:.1f}" cy="{y+by:.1f}" r="11" fill="{col}" stroke="{INK}" stroke-width="5.5"/>'
+        for bx, by in ((-10, 0), (10, 0), (0, 14))
+    )
 
 
-def _chunky_stake(kind: str) -> str:
+def _simple_stake(kind: str, growth: float) -> str:
+    """Rustic stake whose height scales cleanly with `growth` (0.68..1.08) from pot rim y=150."""
     wood = "#C9955B"
-    wood_hi = "#E3B882"
+    top_y = 148.0 - 335.0 * growth
     if kind == "none":
         return ""
     if kind == "crooked":
+        mid_y = 148.0 - 165.0 * growth
         return (
-            f'<path d="M-10,165 L-18,-25 L24,-105 L6,-195" fill="none" stroke="{INK}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="M-10,165 L-18,-25 L24,-105 L6,-195" fill="none" stroke="{wood}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="M-16,-25 L-92,-76" fill="none" stroke="{INK}" stroke-width="26" stroke-linecap="round"/>'
-            f'<path d="M-16,-25 L-92,-76" fill="none" stroke="{wood}" stroke-width="13" stroke-linecap="round"/>'
-            f'<path d="M20,-95 L92,-135" fill="none" stroke="{INK}" stroke-width="24" stroke-linecap="round"/>'
-            f'<path d="M20,-95 L92,-135" fill="none" stroke="{wood}" stroke-width="12" stroke-linecap="round"/>'
+            f'<path d="M-8,158 L-16,{mid_y:.1f} L18,{top_y+55:.1f} L4,{top_y:.1f}" fill="none" stroke="{INK}" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="M-8,158 L-16,{mid_y:.1f} L18,{top_y+55:.1f} L4,{top_y:.1f}" fill="none" stroke="{wood}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'
         )
     if kind == "tripod":
         return (
-            f'<line x1="-88" y1="158" x2="10" y2="-200" stroke="{INK}" stroke-width="28" stroke-linecap="round"/>'
-            f'<line x1="-88" y1="158" x2="10" y2="-200" stroke="{wood}" stroke-width="14" stroke-linecap="round"/>'
-            f'<line x1="88" y1="158" x2="-10" y2="-200" stroke="{INK}" stroke-width="28" stroke-linecap="round"/>'
-            f'<line x1="88" y1="158" x2="-10" y2="-200" stroke="{wood}" stroke-width="14" stroke-linecap="round"/>'
-            f'<rect x="-28" y="-176" width="56" height="20" rx="6" fill="#F2CC8F" stroke="{INK}" stroke-width="6"/>'
+            f'<line x1="-82" y1="154" x2="8" y2="{top_y:.1f}" stroke="{INK}" stroke-width="26" stroke-linecap="round"/>'
+            f'<line x1="-82" y1="154" x2="8" y2="{top_y:.1f}" stroke="{wood}" stroke-width="13" stroke-linecap="round"/>'
+            f'<line x1="82" y1="154" x2="-8" y2="{top_y:.1f}" stroke="{INK}" stroke-width="26" stroke-linecap="round"/>'
+            f'<line x1="82" y1="154" x2="-8" y2="{top_y:.1f}" stroke="{wood}" stroke-width="13" stroke-linecap="round"/>'
         )
     if kind == "hoop":
+        arch_y = 148.0 - 210.0 * growth
+        rx = 94.0 * (0.86 + 0.16 * growth)
+        ry = 102.0 * growth
         return (
-            f'<path d="M-104,158 L-104,-68 A104,112 0 0 1 104,-68 L104,158" fill="none" stroke="{INK}" stroke-width="30" stroke-linecap="round"/>'
-            f'<path d="M-104,158 L-104,-68 A104,112 0 0 1 104,-68 L104,158" fill="none" stroke="{wood}" stroke-width="16" stroke-linecap="round"/>'
+            f'<path d="M{-rx:.1f},154 L{-rx:.1f},{arch_y:.1f} A{rx:.1f},{ry:.1f} 0 0 1 {rx:.1f},{arch_y:.1f} L{rx:.1f},154" fill="none" stroke="{INK}" stroke-width="28" stroke-linecap="round"/>'
+            f'<path d="M{-rx:.1f},154 L{-rx:.1f},{arch_y:.1f} A{rx:.1f},{ry:.1f} 0 0 1 {rx:.1f},{arch_y:.1f} L{rx:.1f},154" fill="none" stroke="{wood}" stroke-width="14" stroke-linecap="round"/>'
         )
+    h = 158.0 - top_y
     return (
-        f'<g transform="rotate(-3 0 140)">'
-        f'<rect x="-15" y="-204" width="30" height="368" rx="10" fill="{wood}" stroke="{INK}" stroke-width="8"/>'
-        f'<rect x="-6" y="-194" width="8" height="340" rx="4" fill="{wood_hi}" opacity="0.6"/>'
-        f'<line x1="-18" y1="-126" x2="18" y2="-126" stroke="{INK}" stroke-width="7"/>'
-        f'<line x1="-18" y1="-34" x2="18" y2="-34" stroke="{INK}" stroke-width="7"/>'
-        f'<line x1="-18" y1="58" x2="18" y2="58" stroke="{INK}" stroke-width="7"/>'
-        "</g>"
+        f'<rect x="-14" y="{top_y:.1f}" width="28" height="{h:.1f}" rx="9" fill="{wood}" stroke="{INK}" stroke-width="8"/>'
     )
 
 
-def _build_vine_curves(mass_mode: str, rng: random.Random):
-    """Return (back_curves, front_curves, trail_curves, sample_anchors) where every
-    anchor (x, y, nx, ny) is computed directly on a vine curve so zero leaves/thorns float."""
-    jx = rng.uniform(-10, 10)
-    jy = rng.uniform(-8, 8)
+def _scale_pt(pt: tuple[float, float], g: float) -> tuple[float, float]:
+    """Scale vine geometry upward & outward around the pot rim (0, 140) based on cutting count."""
+    x, y = pt
+    gx = 0.78 + 0.28 * g
+    return (x * gx, 140.0 + (y - 140.0) * g)
+
+
+def _build_vine_curves(mass_mode: str, growth: float, n_cuttings: int, rng: random.Random):
+    """Build clean, bold Tangela-style vine loops scaled by `growth` (cutting count)."""
+    jx = rng.uniform(-8, 8)
+    jy = rng.uniform(-6, 6)
     anchors: list[tuple[float, float, float, float]] = []
+
+    def sp(p):
+        return _scale_pt(p, growth)
 
     if mass_mode == "mound":
         c_back = [
-            ((-124, 132), (-178 + jx, 42), (-156, -88 + jy), (-62, -132)),
-            ((-62, -132), (22, -172 + jy), (146 + jx, -132), (162, -28)),
-            ((162, -28), (174, 56), (138, 118), (112, 138)),
-            ((-96, 126), (-166, -12), (-64, -176 + jy), (48, -154)),
-            ((48, -154), (146, -134), (176 + jx, -12), (94, 104)),
+            (sp((-118, 134)), sp((-172 + jx, 38)), sp((-142, -96 + jy)), sp((-42, -134))),
+            (sp((-42, -134)), sp((42, -166 + jy)), sp((154 + jx, -112)), sp((148, 22))),
+            (sp((148, 22)), sp((146, 86)), sp((124, 122)), sp((104, 138))),
         ]
         c_front = [
-            ((-112, 48), (-62 + jx, -112), (72, -104 + jy), (118, 32)),
-            ((118, 32), (142, 102), (-8, 144), (-102, 92)),
-            ((-64, -78), (18, -148 + jy), (128, -56), (54, 48)),
-            ((-14, 122), (-94, 68), (-68, -64), (26, -62)),
+            (sp((-104, 62)), sp((-56 + jx, -98)), sp((74, -92 + jy)), sp((112, 46))),
+            (sp((-54, 124)), sp((-118, 42)), sp((-48, -62)), sp((44, -52))),
         ]
+        if n_cuttings >= 5:
+            c_front.append((sp((44, -52)), sp((118, -42)), sp((102, 82)), sp((-12, 118))))
         c_trails = [
-            ((-126, 112), (-176, 144), (-168, 218), (-134, 258)),
-            ((-46, 126), (-62, 188), (-26, 238), (-48, 282)),
-            ((94, 120), (158, 158), (172, 228), (134, 266)),
-            ((142, 84), (194, 122), (188, 196), (164, 228)),
-        ]
-        for seg in c_back[:4] + c_front[:3] + c_trails[:3]:
-            for t in (0.3, 0.7):
-                anchors.append(_cubic_pt(*seg, t))
+            ((-116, 126), (-162, 162), (-154, 224), (-128, 258)),
+            ((96, 126), (154, 164), (158, 228), (126, 264)),
+            ((-26, 134), (-38, 192), (-10, 236), (-28, 272)),
+        ][: (1 if n_cuttings <= 3 else (2 if n_cuttings <= 5 else 3))]
+        for seg in c_back + c_front + c_trails:
+            anchors.append(_cubic_pt(*seg, 0.35))
+            anchors.append(_cubic_pt(*seg, 0.72))
         return ("cubic", c_back, c_front, c_trails, anchors)
 
     if mass_mode == "edgy":
         p_back = [
-            [(-112, 140), (-156 + jx, 44), (-42, -16 + jy), (-138, -102), (14, -158), (98, -92), (152, 22), (88, 136)],
-            [(96, 136), (146, 38), (24, -48), (124 + jx, -138), (-34, -186), (-112, -112)],
+            [sp((-106, 138)), sp((-148 + jx, 42)), sp((-38, -22 + jy)), sp((-126, -104)), sp((18, -156)), sp((118, -72)), sp((92, 134))],
         ]
         p_front = [
-            [(-86, 128), (42, 68), (-118, 8 + jy), (78, -58), (-86, -126), (56, -178)],
-            [(-136, 84), (-44, 118), (128, 54), (34, -12), (134, -68)],
+            [sp((-82, 126)), sp((48, 66)), sp((-108, 6 + jy)), sp((78, -64)), sp((-52, -134)), sp((58, -172))],
         ]
+        if n_cuttings >= 5:
+            p_back.append([sp((84, 132)), sp((142, 34)), sp((22, -46)), sp((116 + jx, -132))])
         p_trails = [
-            [(-118, 124), (-168, 176), (-136, 232), (-162, 276)],
-            [(108, 122), (162, 182), (132, 244), (156, 280)],
-            [(16, 136), (-14, 198), (24, 254)],
-        ]
-        for poly in p_back + p_front + p_trails[:2]:
+            [(-112, 128), (-156, 182), (-132, 246)],
+            [(102, 126), (150, 186), (126, 252)],
+            [(14, 136), (-12, 198), (18, 256)],
+        ][: (1 if n_cuttings <= 3 else (2 if n_cuttings <= 5 else 3))]
+        for poly in p_back + p_front + p_trails:
             for si in range(len(poly) - 1):
                 anchors.append(_poly_pt(poly, si, 0.5))
         return ("poly", p_back, p_front, p_trails, anchors)
 
-    # Default staked Tangela tower
+    # Staked Tangela tower
     c_back = [
-        ((-74, 142), (-152 + jx, 72), (126, 22), (-118, -48 + jy)),
-        ((-118, -48 + jy), (-148, -108), (118, -132), (-28, -182)),
-        ((82, 138), (148, 54), (-134, -12), (114, -82)),
-        ((114, -82), (136, -132), (-96, -156), (36, -194)),
+        (sp((-74, 138)), sp((-144 + jx, 64)), sp((122, 18)), sp((-108, -54 + jy))),
+        (sp((-108, -54 + jy)), sp((-136, -112)), sp((112, -134)), sp((-24, -182))),
     ]
     c_front = [
-        ((-98, 118), (-18, 64), (134, 88), (76, 2)),
-        ((76, 2), (26, -74), (-128, -22), (-74, -108)),
-        ((-74, -108), (-28, -178), (96, -142), (66, -198)),
-        ((42, 136), (-88, 96), (-116, 24), (54, -24)),
+        (sp((78, 136)), sp((142, 52)), sp((-126, -14)), sp((106, -86))),
+        (sp((-86, 118)), sp((-14, 62)), sp((122, 78)), sp((64, -8))),
     ]
+    if n_cuttings >= 5:
+        c_front.append((sp((64, -8)), sp((14, -78)), sp((-108, -42)), sp((44, -174))))
     c_trails = [
-        ((-104, 116), (-164, 158), (-154, 234), (-124, 272)),
-        ((88, 124), (148, 166), (156, 238), (122, 276)),
-        ((-18, 136), (-34, 196), (12, 248), (-14, 288)),
-    ]
-    for seg in c_back + c_front[:3] + c_trails[:2]:
-        for t in (0.35, 0.72):
-            anchors.append(_cubic_pt(*seg, t))
+        ((-100, 124), (-154, 166), (-144, 232), (-118, 268)),
+        ((88, 128), (144, 170), (148, 234), (118, 270)),
+        ((-18, 136), (-30, 194), (8, 244), (-12, 278)),
+    ][: (1 if n_cuttings <= 3 else (2 if n_cuttings <= 5 else 3))]
+    for seg in c_back + c_front + c_trails:
+        anchors.append(_cubic_pt(*seg, 0.35))
+        anchors.append(_cubic_pt(*seg, 0.72))
     return ("cubic", c_back, c_front, c_trails, anchors)
 
 
@@ -288,8 +258,8 @@ def generate_trellis_vine_group(
     species_idx: int | None = None,
     thorn_level: int = 3,
 ) -> tuple[str, str]:
-    """Return (svg_group_markup, species_latin_name) for a Tangela-style entangled Wild Vine
-    climbing a stake in a pot, matching `cactus_gen.py`'s exact bold comic/risograph style."""
+    """Return (svg_group_markup, species_latin_name) for a clean, Tangela-style thorny Wild Vine
+    whose canopy size scales directly with `trail_count` (number of cuttings)."""
     rng = _seed_rng(oai_id)
     (
         species_name,
@@ -304,55 +274,55 @@ def generate_trellis_vine_group(
         has_fruits,
     ) = _pick_species(oai_id, species_idx=species_idx)
 
+    n_cut = max(3, int(trail_count or 3))
+    # Growth factor scales vine size smoothly with cuttings: 3->0.66, 4->0.78, 5->0.88, 6->0.96, 8+->1.08
+    growth = min(1.08, 0.66 + (n_cut - 3) * 0.10)
     lvl = max(1, min(4, int(thorn_level or 2)))
+
     pal_idx = rng.randrange(len(CACTUS_PALETTES))
     body, shade = CACTUS_PALETTES[pal_idx]
-    dark = "#1B4332" if pal_idx % 2 == 0 else "#1D3557"
     pot_fill, pot_accent = POT_PALETTES[rng.randrange(len(POT_PALETTES))]
     pot_sh = pot_shape or POT_SHAPES[rng.randrange(len(POT_SHAPES))]
     fl_pair = FLOWER_HUES[rng.randrange(len(FLOWER_HUES))]
 
-    kind, c_back, c_front, c_trails, anchors = _build_vine_curves(mass_mode, rng)
-    back_svg = [_vine_tube(_seg_to_path(kind, s), dark if i % 2 == 0 else body, shade, 23) for i, s in enumerate(c_back)]
-    front_svg = [_vine_tube(_seg_to_path(kind, s), body if i % 2 == 0 else shade, shade, 21) for i, s in enumerate(c_front)]
-    trails_svg = [_vine_tube(_seg_to_path(kind, s), body if i % 2 == 0 else dark, shade, 15) for i, s in enumerate(c_trails)]
+    kind, c_back, c_front, c_trails, anchors = _build_vine_curves(mass_mode, growth, n_cut, rng)
+    back_svg = [_vine_tube(_seg_to_path(kind, s), body, 24) for s in c_back]
+    front_svg = [_vine_tube(_seg_to_path(kind, s), shade if i % 2 else body, 22) for i, s in enumerate(c_front)]
+    trails_svg = [_vine_tube(_seg_to_path(kind, s), body, 16) for s in c_trails]
 
-    stake_svg = _chunky_stake(stake_kind)
+    stake_svg = _simple_stake(stake_kind, growth)
     pot_svg = _random_pot_base(pot_sh, pot_fill, pot_accent, INK)
 
-    # Place thorns, leaves, flowers & wild berries DIRECTLY on sampled vine anchors!
+    # Keep detail clean & simple (closer to cactus_gen.py!): bold thorns + 1-2 flowers or berries + few leaves
     rng.shuffle(anchors)
     thorns_svg: list[str] = []
     ornaments_svg: list[str] = []
 
-    thorn_count = min(len(anchors), {1: 5, 2: 8, 3: 12, 4: 16}[lvl])
-    thorn_len = {1: 18.0, 2: 26.0, 3: 34.0, 4: 44.0}[lvl]
+    thorn_count = min(len(anchors), {1: 4, 2: 6, 3: 9, 4: 12}[lvl])
+    thorn_len = {1: 16.0, 2: 24.0, 3: 32.0, 4: 40.0}[lvl]
     for idx in range(thorn_count):
         ax, ay, nx, ny = anchors[idx]
         sgn = 1.0 if idx % 2 == 0 else -1.0
-        # Anchor at outer edge of the 21px vine tube
         ox, oy = ax + nx * sgn * 10.0, ay + ny * sgn * 10.0
         thorns_svg.append(_briar_thorn(ox, oy, nx * sgn, ny * sgn, thorn_len, thorn_style, lvl))
 
     if leaf_style:
-        n_leaves = min(len(anchors), max(5, int(trail_count or 3) + 3))
-        for idx in range(n_leaves):
+        for idx in range(min(3, len(anchors))):
             ax, ay, nx, ny = anchors[(idx * 2) % len(anchors)]
             sgn = 1.0 if idx % 2 == 0 else -1.0
             ang = math.degrees(math.atan2(ny * sgn, nx * sgn))
-            ornaments_svg.append(_chunky_leaf(ax, ay, ang, rng.uniform(34, 44), leaf_style, shade, body))
+            ornaments_svg.append(_simple_leaf(ax, ay, ang, 34.0, leaf_style, shade))
 
     if has_flowers:
-        for idx in range(min(5, len(anchors))):
+        # 2 simple bold cactus-style flowers (matching barrel/pincushion simplicity!)
+        for idx in range(min(2, len(anchors))):
             ax, ay, _nx, _ny = anchors[(idx * 3 + 1) % len(anchors)]
-            ornaments_svg.append(_flower(ax, ay, rng.uniform(18, 24), fl_pair[0], fl_pair[1], INK))
-
-    if has_fruits:
-        berry_cols = [("#7209B7", "#E0AAFF"), ("#C81D25", "#FFCCD5"), ("#1D3557", "#A8DADC")]
-        bc, bhi = berry_cols[rng.randrange(len(berry_cols))]
-        for idx in range(min(3, len(anchors))):
-            ax, ay, _nx, _ny = anchors[(idx * 4 + 2) % len(anchors)]
-            ornaments_svg.append(_chunky_berry_cluster(ax, ay, bc, bhi))
+            ornaments_svg.append(_flower(ax, ay, 21.0, fl_pair[0], fl_pair[1], INK))
+    elif has_fruits:
+        bc = rng.choice(["#7209B7", "#C81D25"])
+        for idx in range(min(2, len(anchors))):
+            ax, ay, _nx, _ny = anchors[(idx * 3 + 1) % len(anchors)]
+            ornaments_svg.append(_simple_berry_cluster(ax, ay, bc))
 
     grp = (
         f'<g transform="translate({cx:.1f},{cy:.1f}) scale({scale:.2f})">'
@@ -376,7 +346,7 @@ def generate_hanging_cultivar_group(
     scale: float = 0.84,
 ) -> tuple[str, str]:
     """Return (svg_group_markup, species_latin_name) for a DOMESTICATED Vine Cultivar:
-    glossy white hanging pot with a crimson satin ribbon & ONE polite flowering tendril coming down."""
+    glossy white hanging pot with crimson satin ribbon & ONE polite flowering tendril coming down."""
     species_name = _pick_species(oai_id)[0]
     fl_pair = FLOWER_HUES[1]
     body, shade = "#40916C", "#74C69D"
@@ -388,18 +358,15 @@ def generate_hanging_cultivar_group(
         f'<line x1="0" y1="-182" x2="112" y2="-44" stroke="#E9C46A" stroke-width="5.5" stroke-dasharray="10 6"/>'
         f'<line x1="0" y1="-182" x2="0" y2="-44" stroke="{INK}" stroke-width="9" stroke-linecap="round"/>'
         f'<line x1="0" y1="-182" x2="0" y2="-44" stroke="#E9C46A" stroke-width="4.5" stroke-dasharray="10 6"/>'
-        # Manicured tidy dome
         f'<ellipse cx="-52" cy="-58" rx="52" ry="34" fill="{body}" stroke="{INK}" stroke-width="7.5"/>'
         f'<ellipse cx="52" cy="-58" rx="52" ry="34" fill="{body}" stroke="{INK}" stroke-width="7.5"/>'
         f'<ellipse cx="0" cy="-74" rx="64" ry="40" fill="{shade}" stroke="{INK}" stroke-width="7.5"/>'
-        # Glossy white ceramic hanging pot
         f'<path d="M-126,-44 Q-122,96 0,104 Q122,96 126,-44 Z" fill="#FAF9F5" stroke="{INK}" stroke-width="8.5" stroke-linejoin="round"/>'
         f'<rect x="-136" y="-60" width="272" height="24" rx="10" fill="#FFFFFF" stroke="{INK}" stroke-width="8"/>'
         # ONE polite flowering tendril coming down from the pot
-        + _vine_tube("M36,-44 C94,-16 86,88 38,144 C-4,194 42,232 16,264", body, shade, 15)
-        + _chunky_leaf(74, 24, 18, 36, "heart", shade, body)
-        + _chunky_leaf(46, 126, 152, 34, "heart", shade, body)
-        + _chunky_leaf(28, 212, 22, 32, "heart", shade, body)
+        + _vine_tube("M36,-44 C94,-16 86,88 38,144 C-4,194 42,232 16,264", body, 15)
+        + _simple_leaf(74, 24, 18, 34, "heart", shade)
+        + _simple_leaf(46, 126, 152, 32, "heart", shade)
         + _flower(78, 72, 22, fl_pair[0], fl_pair[1], INK)
         + _flower(24, 174, 21, "#FFCA3A", "#C81D25", INK)
         + _flower(16, 260, 20, fl_pair[0], fl_pair[1], INK)
@@ -440,7 +407,6 @@ def render_vine_mechanism_svg(width: int = 232, height: int = 104) -> str:
         f'<path d="M64,86 C96,86 102,60 134,60" fill="none" stroke="#2D6A4F" stroke-width="2.2" stroke-dasharray="4 3"/>'
         f'<polygon points="134,48 145,54 134,60" fill="#2D6A4F"/>'
         f'<text x="102" y="34" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="700" fill="#2D5A3D">SYNTHESIS</text>'
-        # Chunky Tangela tangled vine in a terracotta pot (right)
         f'<rect x="188" y="14" width="6" height="60" rx="2" fill="#C9955B" stroke="{INK}" stroke-width="1.8"/>'
         f'<path d="M172,72 L210,72 L204,94 L178,94 Z" fill="#D4845A" stroke="{INK}" stroke-width="2.2"/>'
         f'<rect x="169" y="68" width="44" height="7" rx="2" fill="#E09468" stroke="{INK}" stroke-width="2"/>'
@@ -459,32 +425,26 @@ def render_vine_cultivar_svg(width: int = 210, height: int = 80) -> str:
     """Explanatory diagram: Tangela Wild Vine pruned into a hanging pot with satin ribbon + 1 flowering tendril."""
     return (
         f'<svg viewBox="0 0 220 84" width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-        # Tangled Wild Vine in terracotta pot (left)
         f'<polygon points="34,76 58,76 62,58 30,58" fill="#D4845A" stroke="{INK}" stroke-width="2.2"/>'
         f'<path d="M32,58 C18,36 34,16 46,16 C62,16 70,38 58,58" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>'
         f'<path d="M32,58 C18,36 34,16 46,16 C62,16 70,38 58,58" fill="none" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>'
         f'<path d="M36,56 C52,42 28,30 56,28" fill="none" stroke="#52B788" stroke-width="3" stroke-linecap="round"/>'
         f'<path d="M32,58 C24,66 26,74 30,78" fill="none" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round"/>'
-        # Arrow (center)
         f'<path d="M76,46 L120,46" stroke="{INK}" stroke-width="2.4" stroke-dasharray="4 3"/>'
         f'<polygon points="120,40 132,46 120,52" fill="{INK}"/>'
         f'<text x="102" y="36" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#2D5A3D">PRUNED</text>'
-        # Tidy hanging pot with satin ribbon + ONE flowering tendril coming down (right)
         f'<circle cx="164" cy="9" r="3.5" fill="#FFD23F" stroke="{INK}" stroke-width="1.5"/>'
         f'<line x1="164" y1="12" x2="148" y2="34" stroke="#D4AF37" stroke-width="1.8"/>'
         f'<line x1="164" y1="12" x2="180" y2="34" stroke="#D4AF37" stroke-width="1.8"/>'
         f'<ellipse cx="164" cy="34" rx="17" ry="6" fill="#74C69D" stroke="{INK}" stroke-width="1.8"/>'
         f'<path d="M146,34 Q148,60 164,62 Q180,60 182,34 Z" fill="#FAF9F5" stroke="{INK}" stroke-width="2.2"/>'
-        # One flowering tendril coming down from pot
         f'<path d="M170,36 C182,46 178,66 170,79" fill="none" stroke="#2D6A4F" stroke-width="2.6" stroke-linecap="round"/>'
         f'<circle cx="176" cy="56" r="3.5" fill="#FF595E" stroke="{INK}" stroke-width="1.2"/>'
         f'<circle cx="171" cy="76" r="3.5" fill="#FFCA3A" stroke="{INK}" stroke-width="1.2"/>'
-        # Crimson satin ribbon & bow
         f'<path d="M148,45 Q164,51 180,45" fill="none" stroke="#C81D25" stroke-width="3.6"/>'
         f'<polygon points="164,48 156,43 156,53" fill="#C81D25" stroke="{INK}" stroke-width="1.4"/>'
         f'<polygon points="164,48 172,43 172,53" fill="#C81D25" stroke="{INK}" stroke-width="1.4"/>'
         f'<circle cx="164" cy="48" r="2.2" fill="#FFD23F" stroke="{INK}" stroke-width="1.2"/>'
-        # Price tag
         f'<rect x="188" y="20" width="28" height="16" rx="2" fill="#FFF3B0" stroke="{INK}" stroke-width="1.8"/>'
         f'<text x="202" y="31" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="{INK}">$$$</text>'
         "</svg>"
