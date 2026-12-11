@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import POT_SHAPES, SPECIES, generate_cactus_group, render_wild_accident_svg, thorn_level_from_work
+from generators.cuttings import render_cutting_svg
 from generators.horticulturalists import HORTICULTURALISTS_CSS, render_horticulturalists_svg, render_horticulturalists_widget
 from generators.vines import (
     VINE_SPECIES,
@@ -813,12 +814,27 @@ body.market-page footer.site-footer {{
   margin-top: 0.55rem;
 }}
 .vine-cutting-card {{
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 0.78rem;
+  align-items: start;
   border: 2px solid var(--ink);
   border-left: 5px solid #2D6A4F;
   background: #FAF8F2;
-  padding: 0.6rem 0.78rem;
+  padding: 0.65rem 0.78rem;
   font-size: 0.84rem;
   line-height: 1.44;
+}}
+.vine-cutting-card svg {{
+  width: 106px;
+  height: 106px;
+  display: block;
+  border: 1.8px solid var(--ink);
+  background: #FFFDF7;
+}}
+@media (max-width: 560px) {{
+  .vine-cutting-card {{ grid-template-columns: 1fr; }}
+  .vine-cutting-card svg {{ width: 120px; height: 120px; }}
 }}
 .vine-cutting-head {{
   display: flex;
@@ -3463,7 +3479,7 @@ def main() -> int:
         {render_fake_mustache_impostor_svg(width=170, height=118)}
         <div style="flex:1 1 280px;">
           <strong style="font-family:var(--font-mono);color:#C81D25;">THE WILD SPECIES RULE (REJECTIONS REQUIRED)</strong>
-          <p style="margin:0.35rem 0 0;">Cactus Press publishes <strong>only verified wild species</strong>. Every submitted specimen must bring at least one documented <strong>Encounter in the Wild</strong> (a rejection, desk-rejection, or bewildered review) proving it pricked someone outside the lab. Unrejected works are flagged as suspected garden cacti in fake mustaches.</p>
+          <p style="margin:0.35rem 0 0;">Cactus Press publishes <strong>only verified wild species</strong>. <strong>Wild Cacti</strong> bring at least one documented <strong>Encounter in the Wild</strong> (a rejection, desk-rejection, or bewildered review); <strong>Wild Vines</strong> bring a <strong>Trail of Cuttings</strong> across multiple connected papers, chapters, or talks reunited by an <strong>original, unpublished Introduction</strong>.</p>
         </div>
       </div>
       <ul>
@@ -3923,8 +3939,11 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                     if pruned
                     else ""
                 )
+                cut_svg = render_cutting_svg(cut, width=106, height=106)
                 cutting_cards.append(
                     f'<div class="vine-cutting-card">'
+                    f'{cut_svg}'
+                    f'<div>'
                     f'<div class="vine-cutting-head">'
                     f'<span class="vine-cutting-pill">Cutting #{c_idx} &middot; {c_kind}</span>'
                     f'{f"<span><strong>{c_year}</strong></span>" if c_year else ""}'
@@ -3933,13 +3952,13 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                     f'</div>'
                     f'<div>{title_el}</div>'
                     f'{pruned_el}'
-                    f'</div>'
+                    f'</div></div>'
                 )
             vine_trail_html = (
                 '<div class="rr-desk-card" id="vine-trail-dossier">'
-                f'<h3>Trail of Cuttings ({len(cutting_cards)} External Supports)</h3>'
+                f'<h3>Trail of Cuttings ({len(cutting_cards)} Connected Works)</h3>'
                 '<p class="mono" style="font-size:0.74rem;color:var(--sage);margin:0 0 0.5rem;">'
-                'The scattered papers, chapters, talks, and interventions across which this argument was stretched—and what each venue required the author to prune.'
+                'The previously published papers, chapters, talks, and interventions across which this argument was stretched—and what each venue required the author to prune. The manuscript below is the <strong>original, unpublished Introduction</strong> this trail never had.'
                 '</p>'
                 f'<div class="vine-trail-list">{"".join(cutting_cards)}</div>'
                 '</div>'
@@ -5058,6 +5077,16 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
         </dialog>
         """
 
+        wild_obs_card_html = (
+            '<div class="rr-desk-card">'
+            '<h3>Encounters in the Wild</h3>'
+            + ("".join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>')
+            + f'<div style="margin-top:0.6rem;">{accident_btn}</div>'
+            '</div>'
+            if (not is_vine or wild_obs_blocks)
+            else ""
+        )
+
         botanical_body = f"""
         <header class="rr-topbar">
           <div class="rr-top-left">
@@ -5092,7 +5121,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
               <div class="rr-meta-line" style="font-family:var(--font-mono);font-size:0.7rem;text-align:left;"><strong>Readers:</strong> {humans} Humans · {ais} AIs</div>
             </div>
             <div>
-              <div class="rr-kicker">Cactus Press · Botanical Specimen Sheet · {html.escape(work.get('@type', 'Article'))}</div>
+              <div class="rr-kicker">Cactus Press · {"Wild Vine · Original Unpublished Introduction" if is_vine else "Botanical Specimen Sheet"} · {html.escape(work.get('@type', 'Article'))}</div>
               {dom_banner_html}
               <h1 style="font-size:clamp(1.5rem, 2.8vw, 2.1rem);line-height:1.2;margin:0 0 0.45rem;">{html.escape(work['name'])}</h1>
               <p class="rr-lead" style="margin-bottom:0.75rem;">{html.escape(work.get('description', ''))}</p>
@@ -5119,11 +5148,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             {f'<div class="rr-desk-card">{encounter_block_html}</div>' if encounter_block_html else ''}
             {f'<div class="rr-desk-card">{handling_blocks_html}</div>' if handling_blocks_html else ''}
             <div class="bot-grid">
-              <div class="rr-desk-card">
-                <h3>Encounters in the Wild</h3>
-                {''.join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>'}
-                <div style="margin-top:0.6rem;">{accident_btn}</div>
-              </div>
+              {wild_obs_card_html}
               <div id="rr-bleed-desk" class="rr-desk-card" style="scroll-margin-top:4.5rem;">
                 <h3>{scale_report_heading}</h3>
                 <p class="mono" style="font-size:0.74rem;margin:0 0 0.55rem;">{scale_report_prompt}</p>
@@ -5200,7 +5225,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
 
           <main class="rr-main">
             <article class="rr-article">
-              <div class="rr-kicker">Cactus Press · Reading Room · {html.escape(work.get('@type', 'Article'))}</div>
+              <div class="rr-kicker">Cactus Press · Reading Room · {"Original Unpublished Introduction (Wild Vine)" if is_vine else html.escape(work.get("@type", "Article"))}</div>
               {dom_banner_html}
               <h1>{html.escape(work['name'])}</h1>
               <p class="rr-lead">{html.escape(work.get('description', ''))}</p>
@@ -5222,11 +5247,7 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
                 <div class="bleed-bar">{bleed_buttons}</div>
                 {f'<div style="margin-top:0.85rem;">{bleeding_reports_html}</div>' if bleeding_reports_html else ''}
               </div>
-              <div class="rr-desk-card">
-                <h3>Encounters in the Wild</h3>
-                {''.join(wild_obs_blocks) if wild_obs_blocks else '<p class="mono" style="font-size:0.75rem;">No reader field encounters recorded yet.</p>'}
-                <div style="margin-top:0.6rem;">{accident_btn}</div>
-              </div>
+              {wild_obs_card_html}
               <div style="display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;margin-top:1.4rem;font-family:var(--font-mono);font-size:0.76rem;">
                 <a class="rr-btn" href="index.html">&larr; Botanical Specimen Sheet</a>
                 <a class="rr-btn" href="../../../index.html">Cactus Press Exhibition Fair</a>
@@ -9326,17 +9347,29 @@ Feeds-OPML: {base_url}/feeds/cactus.opml
     # Standalone Gift Box Unboxing View (gift/index.html?cacti=slug1,slug2&from=Name)
     gift_catalog = {}
     for slug, w in works.items():
-        grp, _ = generate_cactus_group(
-            w["@id"],
-            pot_shape="tapered",
-            thorn_level=thorn_level_from_work(w),
-            colors=tokens["colors"],
-            cx=250,
-            cy=225,
-            scale=0.82,
-            base="pot",
-            show_flower=True,
-        )
+        if str(w.get("cactus:speciesType") or "cactus").strip().lower() == "vine":
+            v_tr = w.get("cactus:vineTrail") if isinstance(w.get("cactus:vineTrail"), list) else []
+            grp, _ = generate_trellis_vine_group(
+                w["@id"],
+                trail_count=max(3, len(v_tr)),
+                cx=250.0,
+                cy=225.0,
+                scale=0.82,
+                pot_shape="tapered",
+                thorn_level=thorn_level_from_work(w),
+            )
+        else:
+            grp, _ = generate_cactus_group(
+                w["@id"],
+                pot_shape="tapered",
+                thorn_level=thorn_level_from_work(w),
+                colors=tokens["colors"],
+                cx=250,
+                cy=225,
+                scale=0.82,
+                base="pot",
+                show_flower=True,
+            )
         gift_catalog[slug] = {
             "slug": slug,
             "oai": w["@id"],

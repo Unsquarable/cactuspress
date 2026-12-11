@@ -23,6 +23,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from cactus_gen import generate_cactus_group  # noqa: E402
+from generators.vines import generate_trellis_vine_group  # noqa: E402
 
 BACKDROPS = ("paper", "desert_sun", "greenhouse_grid", "nursery_shelf", "night_stars")
 BASES = ("book", "pot", "nursery_box", "gravel_verge", "envelope")
@@ -354,19 +355,29 @@ def compose_vignette_scene(
     scale = min(box["width"], box["height"]) / 565.0
 
     # Built-in cactus_gen bases ('book' / 'pot') vs custom Vignette bases
-    cactus_base = base if base in ("book", "pot") else "none"
-    cactus_group, _ = generate_cactus_group(
-        oai,
-        thorn_level=thorn_level,
-        colors=colors,
-        cx=cx,
-        cy=cy,
-        scale=scale,
-        base=cactus_base,
-        show_flower=True,
-        show_bleed=True,
-        show_bandaid=(accessory == "none"),
-    )
+    if str(sc.get("speciesType") or "cactus").strip().lower() == "vine":
+        cactus_group, _ = generate_trellis_vine_group(
+            oai,
+            trail_count=max(3, int(sc.get("trailCount") or 3)),
+            cx=cx,
+            cy=cy,
+            scale=scale,
+            thorn_level=thorn_level,
+        )
+    else:
+        cactus_base = base if base in ("book", "pot") else "none"
+        cactus_group, _ = generate_cactus_group(
+            oai,
+            thorn_level=thorn_level,
+            colors=colors,
+            cx=cx,
+            cy=cy,
+            scale=scale,
+            base=cactus_base,
+            show_flower=True,
+            show_bleed=True,
+            show_bandaid=(accessory == "none"),
+        )
 
     parts = [
         _render_backdrop(backdrop, box, colors),

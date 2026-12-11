@@ -23,8 +23,10 @@ import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import generate_cactus_group, thorn_level_from_work
 from cactus_paths import CONTENT_ROOT as ROOT, engine_path
+from generators.vines import generate_trellis_vine_group
 
 TOKENS_PATH = engine_path("design", "brand-tokens.json")
 WORKS_DIR = ROOT / "content" / "works"
@@ -68,10 +70,21 @@ def thorn_border_svg(x: int, y: int, w: int, h: int, color: str, step: int = 80)
 
 
 def procedural_cactus_emblem(work: dict, colors: dict, box: dict) -> str:
-    """Multi-species procedural books-cactus emblem seeded by OAI and scaled by edginess thorns."""
+    """Multi-species procedural botanical emblem (Wild Cactus or Wild Vine) seeded by OAI."""
     cx = box["x"] + box["width"] / 2
     cy = box["y"] + box["height"] / 2 + 20
     scale = min(box["width"], box["height"]) / 640.0
+    if str(work.get("cactus:speciesType") or "cactus").strip().lower() == "vine":
+        trail = work.get("cactus:vineTrail") if isinstance(work.get("cactus:vineTrail"), list) else []
+        group, _ = generate_trellis_vine_group(
+            work["@id"],
+            trail_count=max(3, len(trail)),
+            cx=cx,
+            cy=cy,
+            scale=scale,
+            thorn_level=thorn_level_from_work(work),
+        )
+        return group
     group, _ = generate_cactus_group(
         work["@id"],
         thorn_level=thorn_level_from_work(work),

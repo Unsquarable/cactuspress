@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cactus_gen import generate_cactus_group, thorn_level_from_work
 from cactus_paths import CONTENT_ROOT as ROOT, engine_path
+from generators.cuttings import render_cutting_svg
 from generators.vines import generate_trellis_vine_group
 
 CONFIG_PATH = ROOT / "cactus.config.json"
@@ -514,18 +515,21 @@ def render_vine_trail_xhtml(work: dict) -> str:
         t_el = f'<a href="{html.escape(href)}"><strong>{c_title}</strong></a>' if href else f"<strong>{c_title}</strong>"
         pruned = html.escape(str(cut.get("whatWasPruned") or "").strip())
         meta = " &middot; ".join(x for x in (c_kind.upper(), c_year, c_venue) if x)
+        cut_svg = render_cutting_svg(cut, width=68, height=68)
         items.append(
-            f"<li><p>{t_el} <span class=\"cutting-meta\">({meta})</span></p>"
-            + (f"<p><em>What was pruned / hidden:</em> {pruned}</p>" if pruned else "")
-            + "</li>"
+            f'<li style="list-style:none;display:flex;gap:0.75em;align-items:flex-start;margin-bottom:0.8em;">'
+            f'<div style="flex:0 0 68px;">{cut_svg}</div>'
+            f'<div><p style="margin:0 0 0.25em;">{t_el} <span class="cutting-meta">({meta})</span></p>'
+            + (f'<p style="margin:0;"><em>What was pruned / hidden:</em> {pruned}</p>' if pruned else "")
+            + "</div></li>"
         )
     if not items:
         return ""
     return (
         '<section id="sec-vine-trail" class="abstract vine-trail-box">'
-        "<h2>Trail of Cuttings (External Supports)</h2>"
-        "<p><em>The scattered papers, chapters, talks, and interventions across which this core argument was stretched:</em></p>"
-        f'<ol class="refs-list">{"".join(items)}</ol>'
+        "<h2>Trail of Cuttings (Connected Works)</h2>"
+        "<p><em>The previously scattered papers, chapters, talks, and interventions across which this core argument was stretched. The text that follows is the <strong>original, unpublished Introduction</strong> this trail never had:</em></p>"
+        f'<ol class="refs-list" style="padding-left:0;">{"".join(items)}</ol>'
         "</section>"
     )
 
@@ -755,7 +759,7 @@ def build_print_edition(
             scale=0.62,
             thorn_level=t_level,
         )
-        cover_edition_sub = "WILD VINE EDITION"
+        cover_edition_sub = "WILD VINE · ORIGINAL UNPUBLISHED INTRODUCTION"
         cover_scale_name = "Tangle"
     else:
         cactus_grp, species_name = generate_cactus_group(

@@ -118,10 +118,13 @@ def render_vignette_svg(
     )
     cta = vig.get("ctaLabel", "READ AT CACTUS")
 
+    sc_data = dict(vig.get("scene") or {})
+    sc_data.setdefault("speciesType", str(work.get("cactus:speciesType") or "cactus").strip().lower())
+    sc_data.setdefault("trailCount", len(work.get("cactus:vineTrail") or []))
     art_layer = (
         embedded_image_svg(img_path, box)
         if img_path
-        else compose_vignette_scene(oai, thorn_level_from_work(work), colors, box, scene=vig.get("scene"))
+        else compose_vignette_scene(oai, thorn_level_from_work(work), colors, box, scene=sc_data)
     )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">

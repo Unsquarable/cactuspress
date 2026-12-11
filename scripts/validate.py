@@ -136,6 +136,9 @@ def validate() -> list[str]:
         if species_type == "vine":
             trail = work.get("cactus:vineTrail")
             pub_status = str(work.get("cactus:publicationStatus") or "published").strip().lower()
+            valid_tools = {"shears", "red_pen", "topiary_box", "caliper", "rubber_stamp"}
+            valid_vessels = {"journal_jar", "handbook_press", "podium_clip", "footnote_box", "lab_notebook"}
+            valid_states = {"fresh_snip", "softened_bud", "hidden_root", "bleeding_sap"}
             if not isinstance(trail, list):
                 errors.append(f"{jsonld_path}: Vine work must include a 'cactus:vineTrail' list of cuttings")
             else:
@@ -152,6 +155,14 @@ def validate() -> list[str]:
                         venues.add(str(cut["venue"]).strip().lower())
                     if cut.get("year"):
                         years.add(str(cut["year"]).strip())
+                    ill = cut.get("illustration")
+                    if isinstance(ill, dict):
+                        if ill.get("tool") and str(ill["tool"]).strip().lower() not in valid_tools:
+                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.tool invalid {ill['tool']!r}")
+                        if ill.get("vessel") and str(ill["vessel"]).strip().lower() not in valid_vessels:
+                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.vessel invalid {ill['vessel']!r}")
+                        if ill.get("state") and str(ill["state"]).strip().lower() not in valid_states:
+                            errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.state invalid {ill['state']!r}")
                 if pub_status == "published":
                     if len(trail) < 3:
                         errors.append(
@@ -161,6 +172,13 @@ def validate() -> list[str]:
                         errors.append(
                             f"{jsonld_path}: published Vine trail must span at least 2 distinct venues or years"
                         )
+                    if not work.get("cactus:domesticated") and manuscript_path.exists():
+                        ms_body = re.sub(r"^---\n.*?\n---\n", "", manuscript_path.read_text(encoding="utf-8"), flags=re.S)
+                        ms_words = len(re.findall(r"\b\w+\b", ms_body))
+                        if ms_words < 20:
+                            errors.append(
+                                f"{jsonld_path}: published Vine must include an original unpublished Introduction in manuscript.md (found only {ms_words} words)"
+                            )
 
         for idx, spread in enumerate(work.get("cactus:spread", [])):
             stage = spread.get("growthStage")
