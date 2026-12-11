@@ -816,11 +816,12 @@ body.market-page footer.site-footer {{
 }}
 .vine-browse-wrap {{
   position: relative;
-  width: 100%;
+  margin: 0 132px;
+  pointer-events: none;
 }}
 .vine-arrow {{
   position: absolute;
-  top: 56px;
+  top: 72px;
   z-index: 6;
   pointer-events: auto;
   background: #FFF9EC;
@@ -834,8 +835,8 @@ body.market-page footer.site-footer {{
   cursor: pointer;
 }}
 .vine-arrow:hover {{ background: #FFF3B0; }}
-.vine-arrow.prev {{ left: 4px; }}
-.vine-arrow.next {{ right: 4px; }}
+.vine-arrow.prev {{ left: 0; }}
+.vine-arrow.next {{ right: 0; }}
 .vine-arrow.hidden {{ display: none; }}
 .stall-vine-rope-line {{
   position: absolute;
@@ -857,12 +858,12 @@ body.market-page footer.site-footer {{
   position: relative;
   z-index: 2;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   align-items: flex-start;
-  gap: 1.5rem;
+  gap: 1.35rem;
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding: 4px 0.6rem 0.2rem;
+  padding: 4px 2.6rem 0.25rem;
   pointer-events: auto;
   scrollbar-width: none;
 }}
@@ -1053,6 +1054,8 @@ body.market-page footer.site-footer {{
   .species-explainer-card {{ grid-template-columns: 1fr; }}
   .cultivar-dual-grid {{ grid-template-columns: 1fr; }}
   .lab-species-picker {{ grid-template-columns: 1fr; }}
+  .vine-browse-wrap {{ margin: 0 38px; }}
+  .stall-vine-row {{ padding: 4px 1.2rem 0.25rem; }}
   .hanging-vine-specimen {{ flex: 0 0 132px; }}
   .hanging-vine-specimen .vine-hit {{ width: 122px; height: 142px; }}
   .hanging-vine-specimen .vine-plaque {{ width: 126px; font-size: 0.6rem; }}
