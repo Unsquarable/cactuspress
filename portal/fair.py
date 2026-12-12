@@ -1047,7 +1047,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
         </article>
 
         <article class="newspaper-page newspaper-page-species" data-news-page="2">
-          <h3>Page 3 &middot; Cultivars, Botanical Lab &amp; The Horticulturalists</h3>
+          <h3>Page 3 &middot; Cultivars &amp; The Botanical Lab</h3>
           <div class="cultivar-dual-grid" aria-label="Cultivar Conversion Diagrams">
             <figure class="gazette-vignette" style="margin:0;">
               <svg viewBox="0 0 220 84" width="204" height="78" aria-hidden="true">
@@ -1082,23 +1082,25 @@ def build_fair_landing(ctx: PortalContext) -> None:
           <div style="column-count:2;column-gap:1.8rem;margin:0.55rem 0 0.65rem;font-size:0.84rem;line-height:1.45;">
             {greenhouse_html}
           </div>
-          <p style="margin:0 0 0.85rem;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
+          <p style="margin:0;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
+        </article>
 
-          <div class="hort-two-col" style="align-items:center;border-top:2px solid var(--ink);padding-top:0.85rem;">
-            <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.45rem 0.45rem 0.5rem;">
+        <article class="newspaper-page newspaper-page-hort" data-news-page="3">
+          <h3>Page 4 &middot; The Horticulturalists (Editorial Board)</h3>
+          <div class="hort-two-col" style="align-items:center;">
+            <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.55rem 0.55rem 0.6rem;">
               <a href="horticulturalists/index.html" title="Open the full Editorial Board page to inspect who's who" style="display:block;border:2px solid #161614;overflow:hidden;">
                 <svg viewBox="0 0 800 480" width="100%" style="display:block;height:auto;" role="img" aria-label="The Horticulturalists outside The Cactus Botanical Lab">{render_horticulturalists_svg(hort_members)[0]}</svg>
               </a>
-              <figcaption class="mono" style="font-size:0.68rem;color:#3D3A34;margin-top:0.38rem;line-height:1.35;">
+              <figcaption class="mono" style="font-size:0.7rem;color:#3D3A34;margin-top:0.42rem;line-height:1.35;">
                 Group photograph outside <strong>The Cactus Botanical Lab</strong> &middot; {len(hort_members)} Horticulturalist{"s" if len(hort_members) != 1 else ""}.
               </figcaption>
             </figure>
             <div>
-              <h4 style="margin:0 0 0.35rem;font-size:1.05rem;">The Horticulturalists (Editorial Board)</h4>
-              <p style="font-size:0.86rem;line-height:1.52;margin:0 0 0.55rem;">
+              <p style="font-size:0.9rem;line-height:1.58;margin:0 0 0.7rem;">
                 Photographed outside <strong>The Cactus Botanical Lab</strong> in early-twentieth-century expedition style, <strong>The Horticulturalists</strong> are the academics and researchers backing Cactus Press&rsquo;s editorial taxonomy and wild-species verification.
               </p>
-              <p style="font-size:0.82rem;line-height:1.48;margin:0 0 0.7rem;color:#3D3A34;">
+              <p style="font-size:0.86rem;line-height:1.52;margin:0 0 0.85rem;color:#3D3A34;">
                 <strong>Pictured:</strong> {", ".join(html.escape(str(m.get("name", ""))) for m in hort_members if m.get("name")) or "Editorial Board"}.
               </p>
               <p style="margin:0;">
@@ -1111,7 +1113,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
 
         <div class="newspaper-pager">
           <button type="button" id="news-prev" class="paper-btn" aria-label="Previous page">&larr;</button>
-          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 3 &middot; Manifesto &amp; AI Readers</span>
+          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 4 &middot; Manifesto &amp; AI Readers</span>
           <button type="button" id="news-next" class="paper-btn" aria-label="Next page">&rarr;</button>
         </div>
       </div>
@@ -1569,7 +1571,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
     bottom_bar = """  <footer class="market-bottom-bar" aria-label="Service links and feeds">
     <div class="bottom-service-links">
       <a href="manifesto/index.html" data-open-modal="newspaper" data-news-page="0">About (Gazette)</a>
-      <a href="horticulturalists/index.html" data-open-modal="newspaper" data-news-page="2">Horticulturalists</a>
+      <a href="horticulturalists/index.html" data-open-modal="newspaper" data-news-page="3">Horticulturalists</a>
       <a href="greenhouse/index.html" data-open-modal="botanical-lab">Botanical Lab</a>
       <a href="cactopedia/index.html" data-open-modal="cactopedia">Wild Species (Q&amp;A)</a>
       <a href="privacy/index.html" data-open-modal="privacy">Zero Cookies &amp; Terms</a>

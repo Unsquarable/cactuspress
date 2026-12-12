@@ -554,7 +554,7 @@
       const newsPrev = document.getElementById('news-prev');
       const newsNext = document.getElementById('news-next');
       const newsStatus = document.getElementById('news-page-status');
-      const NEWS_TITLES = ['Manifesto & AI Readers', 'Wild Species', 'Cultivars, Lab & Board'];
+      const NEWS_TITLES = ['Manifesto & AI Readers', 'Wild Species', 'Cultivars & Lab', 'Horticulturalists'];
 
       function showNewsPage(idx) {
         newsIdx = Math.max(0, Math.min(newsPages.length - 1, idx));
