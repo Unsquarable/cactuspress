@@ -960,16 +960,35 @@ def build_fair_landing(ctx: PortalContext) -> None:
 
         <div class="newspaper-body-wrap">
         <article class="newspaper-page active" data-news-page="0">
-          <h3>Page 1 · The Cactus Manifesto</h3>
+          <h3>Page 1 &middot; The Cactus Manifesto &amp; AI as a Legitimate Reader</h3>
           {manifesto_html}
           <figure class="gazette-vignette">
             {render_wild_accident_svg("hugged", width=136, height=96)}
-            <figcaption>Fig. 1 — Field sketch of an optimistic reader attempting to shelve a non-disciplinary cactus without gloves.</figcaption>
+            <figcaption>Fig. 1 &mdash; Field sketch of an optimistic reader attempting to shelve a non-disciplinary cactus without gloves.</figcaption>
+          </figure>
+          <h4 style="margin:0.85rem 0 0.35rem;font-size:1.04rem;border-top:1.5px dashed var(--ink);padding-top:0.55rem;">AI as a Legitimate Reader</h4>
+          {ai_readers_html}
+          <figure class="gazette-vignette">
+            <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
+              <line x1="12" y1="84" x2="208" y2="84" stroke="#161614" stroke-width="2.5"/>
+              <circle cx="54" cy="48" r="11" fill="#6B4F3B" stroke="#161614" stroke-width="2.2"/>
+              <ellipse cx="54" cy="38" rx="22" ry="6" fill="#F4D35E" stroke="#161614" stroke-width="2"/>
+              <path d="M 38,84 L 42,60 Q 54,54 66,60 L 70,84 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.2"/>
+              <polygon points="98,84 122,84 126,64 94,64" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
+              <rect x="103" y="34" width="14" height="30" rx="7" fill="#52B788" stroke="#161614" stroke-width="2.2"/>
+              <circle cx="110" cy="31" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
+              <line x1="166" y1="22" x2="166" y2="32" stroke="#161614" stroke-width="2.2"/>
+              <circle cx="166" cy="20" r="3.5" fill="#FFCA3A" stroke="#161614" stroke-width="1.8"/>
+              <rect x="150" y="32" width="32" height="22" rx="6" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
+              <line x1="158" y1="41" x2="174" y2="41" stroke="#161614" stroke-width="2"/>
+              <path d="M 150,84 L 154,56 L 178,56 L 182,84 Z" fill="#22577A" stroke="#161614" stroke-width="2.2"/>
+            </svg>
+            <figcaption>Fig. 4 &mdash; Dispatch from the Reading Table: Humans &amp; beloved synthetic readers sharing one spine.</figcaption>
           </figure>
         </article>
 
         <article class="newspaper-page newspaper-page-species" data-news-page="1">
-          <h3>Page 2 · Wild Species &amp; The Botanical Lab</h3>
+          <h3>Page 2 &middot; Wild Species Field Guide (Cacti, Vines &amp; Weeds)</h3>
           <div class="species-compare-stack" aria-label="Wild Species Field Guide">
             <div class="species-explainer-card">
               <div>
@@ -1016,9 +1035,10 @@ def build_fair_landing(ctx: PortalContext) -> None:
               </figure>
             </div>
           </div>
+        </article>
 
-          {greenhouse_html}
-
+        <article class="newspaper-page newspaper-page-species" data-news-page="2">
+          <h3>Page 3 &middot; Cultivars, Botanical Lab &amp; The Horticulturalists</h3>
           <div class="cultivar-dual-grid" aria-label="Cultivar Conversion Diagrams">
             <figure class="gazette-vignette" style="margin:0;">
               <svg viewBox="0 0 220 84" width="204" height="78" aria-hidden="true">
@@ -1050,51 +1070,26 @@ def build_fair_landing(ctx: PortalContext) -> None:
               <figcaption>Fig. 3c &mdash; Weed Cultivar: Wild Weed bleached &amp; boxed inside a minimalist designer concrete cube.</figcaption>
             </figure>
           </div>
-          <p style="margin-top:0.55rem;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
-        </article>
+          <div style="column-count:2;column-gap:1.8rem;margin:0.55rem 0 0.65rem;font-size:0.84rem;line-height:1.45;">
+            {greenhouse_html}
+          </div>
+          <p style="margin:0 0 0.85rem;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
 
-        <article class="newspaper-page" data-news-page="2">
-          <h3>Page 3 · AI as a Legitimate Reader</h3>
-          {ai_readers_html}
-          <figure class="gazette-vignette">
-            <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
-              <!-- Human Botanist & AI Bot sharing a potted cactus at the reading table -->
-              <line x1="12" y1="84" x2="208" y2="84" stroke="#161614" stroke-width="2.5"/>
-              <!-- Sun-hat human (left) -->
-              <circle cx="54" cy="48" r="11" fill="#6B4F3B" stroke="#161614" stroke-width="2.2"/>
-              <ellipse cx="54" cy="38" rx="22" ry="6" fill="#F4D35E" stroke="#161614" stroke-width="2"/>
-              <path d="M 38,84 L 42,60 Q 54,54 66,60 L 70,84 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.2"/>
-              <!-- Potted cactus (center) -->
-              <polygon points="98,84 122,84 126,64 94,64" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
-              <rect x="103" y="34" width="14" height="30" rx="7" fill="#52B788" stroke="#161614" stroke-width="2.2"/>
-              <circle cx="110" cy="31" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
-              <!-- AI Reader Bot (right) -->
-              <line x1="166" y1="22" x2="166" y2="32" stroke="#161614" stroke-width="2.2"/>
-              <circle cx="166" cy="20" r="3.5" fill="#FFCA3A" stroke="#161614" stroke-width="1.8"/>
-              <rect x="150" y="32" width="32" height="22" rx="6" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
-              <line x1="158" y1="41" x2="174" y2="41" stroke="#161614" stroke-width="2"/>
-              <path d="M 150,84 L 154,56 L 178,56 L 182,84 Z" fill="#22577A" stroke="#161614" stroke-width="2.2"/>
-            </svg>
-            <figcaption>Fig. 4 — Dispatch from the Reading Table: Humans &amp; beloved synthetic readers sharing one spine.</figcaption>
-          </figure>
-        </article>
-
-        <article class="newspaper-page newspaper-page-hort" data-news-page="3">
-          <h3>Page 4 · The Horticulturalists (Editorial Board)</h3>
-          <div class="hort-two-col" style="align-items:start;">
-            <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.55rem 0.55rem 0.6rem;">
+          <div class="hort-two-col" style="align-items:center;border-top:2px solid var(--ink);padding-top:0.85rem;">
+            <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.45rem 0.45rem 0.5rem;">
               <a href="horticulturalists/index.html" title="Open the full Editorial Board page to inspect who's who" style="display:block;border:2px solid #161614;overflow:hidden;">
-                {render_horticulturalists_svg(hort_members)[0]}
+                <svg viewBox="0 0 800 480" width="100%" style="display:block;height:auto;" role="img" aria-label="The Horticulturalists outside The Cactus Botanical Lab">{render_horticulturalists_svg(hort_members)[0]}</svg>
               </a>
-              <figcaption class="mono" style="font-size:0.68rem;color:#3D3A34;margin-top:0.42rem;line-height:1.35;">
+              <figcaption class="mono" style="font-size:0.68rem;color:#3D3A34;margin-top:0.38rem;line-height:1.35;">
                 Group photograph outside <strong>The Cactus Botanical Lab</strong> &middot; {len(hort_members)} Horticulturalist{"s" if len(hort_members) != 1 else ""}.
               </figcaption>
             </figure>
             <div>
-              <p style="font-size:0.88rem;line-height:1.56;margin:0 0 0.7rem;">
+              <h4 style="margin:0 0 0.35rem;font-size:1.05rem;">The Horticulturalists (Editorial Board)</h4>
+              <p style="font-size:0.86rem;line-height:1.52;margin:0 0 0.55rem;">
                 Photographed outside <strong>The Cactus Botanical Lab</strong> in early-twentieth-century expedition style, <strong>The Horticulturalists</strong> are the academics and researchers backing Cactus Press&rsquo;s editorial taxonomy and wild-species verification.
               </p>
-              <p style="font-size:0.84rem;line-height:1.52;margin:0 0 0.85rem;color:#3D3A34;">
+              <p style="font-size:0.82rem;line-height:1.48;margin:0 0 0.7rem;color:#3D3A34;">
                 <strong>Pictured:</strong> {", ".join(html.escape(str(m.get("name", ""))) for m in hort_members if m.get("name")) or "Editorial Board"}.
               </p>
               <p style="margin:0;">
@@ -1107,7 +1102,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
 
         <div class="newspaper-pager">
           <button type="button" id="news-prev" class="paper-btn" aria-label="Previous page">&larr;</button>
-          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 4 · Manifesto</span>
+          <span id="news-page-status" class="mono" style="font-size:0.76rem;font-weight:700;">1 / 3 &middot; Manifesto &amp; AI Readers</span>
           <button type="button" id="news-next" class="paper-btn" aria-label="Next page">&rarr;</button>
         </div>
       </div>
@@ -1320,10 +1315,10 @@ def build_fair_landing(ctx: PortalContext) -> None:
         <div class="memorial-album-header">
           <h2>CULTIVARS · MEMORIAL OF LOST SPECIES</h2>
           <p>In loving memory of wild specimens adopted by proper nurseries—Wild Cacti bred thornless in a bow tie, and Wild Vines pruned tidy into a glossy hanging pot with a nice satin ribbon.</p>
-          {f'<p style="margin-top:0.45rem;"><button type="button" class="paper-btn" data-open-modal="newspaper" data-news-page="1">What is a Cultivar? Read the Gazette &rarr;</button></p>' if memorial_album_cards else ''}
+          {f'<p style="margin-top:0.45rem;"><button type="button" class="paper-btn" data-open-modal="newspaper" data-news-page="2">What is a Cultivar? Read the Gazette &rarr;</button></p>' if memorial_album_cards else ''}
         </div>
         <div class="memorial-polaroid-grid">
-          {"".join(memorial_album_cards) if memorial_album_cards else "<div style='grid-column:1/-1;background:#FAF6EC;color:#161614;border:2.5px solid #161614;box-shadow:5px 5px 0 #161614;padding:1.2rem 1.35rem;font-size:0.9rem;line-height:1.58;'><div style='display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:1.35rem;align-items:center;' class='cultivar-empty-grid'><figure style='margin:0;text-align:center;background:#FFFDF7;color:#161614;border:2px solid #161614;padding:0.75rem 0.7rem;box-shadow:4px 4px 0 #161614;'><svg viewBox='0 0 220 84' width='210' height='80' aria-hidden='true'><polygon points='36,76 58,76 62,58 32,58' fill='#D4845A' stroke='#161614' stroke-width='2.2'/><rect x='40' y='24' width='14' height='34' rx='7' fill='#40916C' stroke='#161614' stroke-width='2.2'/><g stroke='#161614' stroke-width='1.8' stroke-linecap='round'><line x1='40' y1='30' x2='31' y2='26'/><line x1='40' y1='40' x2='30' y2='40'/><line x1='40' y1='50' x2='31' y2='54'/><line x1='54' y1='30' x2='63' y2='26'/><line x1='54' y1='40' x2='64' y2='40'/><line x1='54' y1='50' x2='63' y2='54'/></g><path d='M 80,46 L 122,46' stroke='#161614' stroke-width='2.4' stroke-dasharray='4 3'/><polygon points='122,40 134,46 122,52' fill='#161614'/><text x='104' y='36' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#2D5A3D'>DOMESTICATED</text><polygon points='154,76 180,76 184,56 150,56' fill='#FAF9F5' stroke='#161614' stroke-width='2.2'/><ellipse cx='167' cy='40' rx='13' ry='17' fill='#95D5B2' stroke='#161614' stroke-width='2.2'/><polygon points='167,56 159,51 159,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><polygon points='167,56 175,51 175,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><circle cx='167' cy='56' r='2.2' fill='#FFD23F' stroke='#161614' stroke-width='1.4'/><rect x='186' y='24' width='28' height='16' rx='2' fill='#FFF3B0' stroke='#161614' stroke-width='1.8'/><text x='200' y='35' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#161614'>$$$</text></svg><figcaption style='font-family:var(--font-mono);font-size:0.66rem;color:#3D3A34;margin-top:0.4rem;line-height:1.35;'><strong>Cultivar Conversion</strong><br/>Wild Cactus or Wild Vine &rarr; domesticated behind a paywall.</figcaption></figure><div style='color:#161614;'><h3 style='margin:0 0 0.45rem;font-size:1.05rem;color:#161614;'>What is a Cultivar?</h3><p style='margin:0 0 0.55rem;color:#161614;'>Sometimes a verified wild specimen is later accepted by a &ldquo;proper&rdquo; publisher or nursery: a <strong>Wild Cactus</strong> is grafted, bred thornless, and dressed in a bow tie; a <strong>Wild Vine</strong> is pruned off its rustic stake, tucked into a glossy hanging pot with a nice satin ribbon, and sold as a polite conservatory houseplant.</p><p style='margin:0 0 0.65rem;color:#161614;'>Rather than deleting those works, we press a vintage Polaroid with its species stamp into this Memorial Book alongside a link to the commercial edition.</p><div style='display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.55rem;border-top:1.5px dashed #161614;'><span style='font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:#2D5A3D;'>Status: No species lost yet &mdash; every specimen at the fair is still wild!</span><button type='button' class='paper-btn' data-open-modal='newspaper' data-news-page='1'>Read in the Gazette &rarr;</button></div></div></div></div>"}
+          {"".join(memorial_album_cards) if memorial_album_cards else "<div style='grid-column:1/-1;background:#FAF6EC;color:#161614;border:2.5px solid #161614;box-shadow:5px 5px 0 #161614;padding:1.2rem 1.35rem;font-size:0.9rem;line-height:1.58;'><div style='display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:1.35rem;align-items:center;' class='cultivar-empty-grid'><figure style='margin:0;text-align:center;background:#FFFDF7;color:#161614;border:2px solid #161614;padding:0.75rem 0.7rem;box-shadow:4px 4px 0 #161614;'><svg viewBox='0 0 220 84' width='210' height='80' aria-hidden='true'><polygon points='36,76 58,76 62,58 32,58' fill='#D4845A' stroke='#161614' stroke-width='2.2'/><rect x='40' y='24' width='14' height='34' rx='7' fill='#40916C' stroke='#161614' stroke-width='2.2'/><g stroke='#161614' stroke-width='1.8' stroke-linecap='round'><line x1='40' y1='30' x2='31' y2='26'/><line x1='40' y1='40' x2='30' y2='40'/><line x1='40' y1='50' x2='31' y2='54'/><line x1='54' y1='30' x2='63' y2='26'/><line x1='54' y1='40' x2='64' y2='40'/><line x1='54' y1='50' x2='63' y2='54'/></g><path d='M 80,46 L 122,46' stroke='#161614' stroke-width='2.4' stroke-dasharray='4 3'/><polygon points='122,40 134,46 122,52' fill='#161614'/><text x='104' y='36' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#2D5A3D'>DOMESTICATED</text><polygon points='154,76 180,76 184,56 150,56' fill='#FAF9F5' stroke='#161614' stroke-width='2.2'/><ellipse cx='167' cy='40' rx='13' ry='17' fill='#95D5B2' stroke='#161614' stroke-width='2.2'/><polygon points='167,56 159,51 159,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><polygon points='167,56 175,51 175,61' fill='#C81D25' stroke='#161614' stroke-width='1.5'/><circle cx='167' cy='56' r='2.2' fill='#FFD23F' stroke='#161614' stroke-width='1.4'/><rect x='186' y='24' width='28' height='16' rx='2' fill='#FFF3B0' stroke='#161614' stroke-width='1.8'/><text x='200' y='35' text-anchor='middle' font-family='monospace' font-size='8.5' font-weight='700' fill='#161614'>$$$</text></svg><figcaption style='font-family:var(--font-mono);font-size:0.66rem;color:#3D3A34;margin-top:0.4rem;line-height:1.35;'><strong>Cultivar Conversion</strong><br/>Wild Cactus or Wild Vine &rarr; domesticated behind a paywall.</figcaption></figure><div style='color:#161614;'><h3 style='margin:0 0 0.45rem;font-size:1.05rem;color:#161614;'>What is a Cultivar?</h3><p style='margin:0 0 0.55rem;color:#161614;'>Sometimes a verified wild specimen is later accepted by a &ldquo;proper&rdquo; publisher or nursery: a <strong>Wild Cactus</strong> is grafted, bred thornless, and dressed in a bow tie; a <strong>Wild Vine</strong> is pruned off its rustic stake, tucked into a glossy hanging pot with a nice satin ribbon, and sold as a polite conservatory houseplant.</p><p style='margin:0 0 0.65rem;color:#161614;'>Rather than deleting those works, we press a vintage Polaroid with its species stamp into this Memorial Book alongside a link to the commercial edition.</p><div style='display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.55rem;border-top:1.5px dashed #161614;'><span style='font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:#2D5A3D;'>Status: No species lost yet &mdash; every specimen at the fair is still wild!</span><button type='button' class='paper-btn' data-open-modal='newspaper' data-news-page='2'>Read in the Gazette &rarr;</button></div></div></div></div>"}
         </div>
       </div>
     </dialog>
@@ -1565,7 +1560,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
     bottom_bar = """  <footer class="market-bottom-bar" aria-label="Service links and feeds">
     <div class="bottom-service-links">
       <a href="manifesto/index.html" data-open-modal="newspaper" data-news-page="0">About (Gazette)</a>
-      <a href="horticulturalists/index.html" data-open-modal="newspaper" data-news-page="3">Horticulturalists</a>
+      <a href="horticulturalists/index.html" data-open-modal="newspaper" data-news-page="2">Horticulturalists</a>
       <a href="greenhouse/index.html" data-open-modal="botanical-lab">Botanical Lab</a>
       <a href="cactopedia/index.html" data-open-modal="cactopedia">Wild Species (Q&amp;A)</a>
       <a href="privacy/index.html" data-open-modal="privacy">Zero Cookies &amp; Terms</a>
