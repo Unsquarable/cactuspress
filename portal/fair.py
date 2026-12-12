@@ -842,10 +842,19 @@ def build_fair_landing(ctx: PortalContext) -> None:
                   <circle cx="210" cy="108" r="15" fill="#FFD23F" stroke="#161614" stroke-width="2.8"/>
                   <circle cx="210" cy="108" r="6" fill="#C81D25"/>
                 </g>
-                <!-- Removable Concrete-Paint / Fake Turf Disguise -->
+                <!-- Removable Groucho Disguise (Thick Glasses + Big Fake Nose + Mustache!) -->
                 <g id="lab-weed-disguise" style="transition:transform 0.35s ease, opacity 0.3s ease;">
-                  <rect x="176" y="138" width="68" height="32" rx="4" fill="#9E9C94" stroke="#161614" stroke-width="2.8"/>
-                  <text x="210" y="158" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#FFFDF7">FAKE TURF</text>
+                  <!-- Thick-rimmed glasses -->
+                  <rect x="174" y="132" width="30" height="22" rx="5" fill="#FFFDF7" fill-opacity="0.9" stroke="#161614" stroke-width="4.5"/>
+                  <rect x="216" y="132" width="30" height="22" rx="5" fill="#FFFDF7" fill-opacity="0.9" stroke="#161614" stroke-width="4.5"/>
+                  <line x1="204" y1="142" x2="216" y2="142" stroke="#161614" stroke-width="4.5"/>
+                  <!-- Thick eyebrows -->
+                  <path d="M 173,126 Q 189,120 203,126" fill="none" stroke="#161614" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 217,126 Q 231,120 247,126" fill="none" stroke="#161614" stroke-width="5" stroke-linecap="round"/>
+                  <!-- Big fake rubber nose -->
+                  <path d="M 205,142 C 199,154 200,168 210,168 C 220,168 221,154 215,142 Z" fill="#F2B8A2" stroke="#161614" stroke-width="3"/>
+                  <!-- Bushy fake mustache -->
+                  <path d="M 210,166 C 200,160 184,162 178,172 C 176,177 184,180 192,176 C 198,173 204,176 210,172 C 216,176 222,173 228,176 C 236,180 244,177 242,172 C 236,162 220,160 210,166 Z" fill="#161614" stroke="#FFFDF7" stroke-width="1.4"/>
                 </g>
               </g>
               <!-- Status Plaque on Counter -->
