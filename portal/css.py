@@ -1779,7 +1779,7 @@ body.market-page footer.site-footer {{
   .pillar-signs-right {{ right: 6px; top: 8px; }}
   .signpost-greenhouse, .welcome-stall-sign {{ font-size: 0.62rem; padding: 0.24rem 0.42rem; }}
   .pole-map-btn {{ font-size: 0.64rem; padding: 0.28rem 0.36rem; }}
-  .newspaper-sheet {{ width: 96vw; height: auto; max-height: 94dvh; padding: 0.85rem; }}
+  .newspaper-sheet {{ width: 96vw; height: 92dvh; padding: 0.85rem; }}
   .newspaper-page {{ column-count: 1 !important; }}
   .book-topbar {{ padding: 0.35rem 0.6rem; font-size: 0.68rem; }}
   .book-pager {{ padding: 0.35rem 0.6rem; }}
@@ -2148,8 +2148,7 @@ dialog.cactus-modal::backdrop {{
 .newspaper-sheet {{
   position: relative;
   width: min(95vw, 1180px);
-  height: auto;
-  max-height: 94dvh;
+  height: min(90dvh, 840px);
   background: #FAF8F2;
   border: 3px solid var(--ink);
   box-shadow: 8px 8px 0 var(--ink);
