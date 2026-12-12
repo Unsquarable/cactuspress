@@ -175,20 +175,18 @@ class TestValidationSuite(unittest.TestCase):
             self.assertIn("unknown cactus:speciesType", res.stderr)
             self.assertIn("invalid edginess dominantLevel", res.stderr)
 
-    def test_vine_published_requires_3_cuttings_venues_and_intro(self) -> None:
+    def test_vine_published_requires_multiple_contributions_and_intro(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             w = _make_valid_work("2026-short-vine", "vine")
             w["cactus:vineTrail"] = [
                 {"title": "Only One", "year": 2024, "venue": "Same Venue", "whatWasPruned": "Cut."},
-                {"title": "Only Two", "year": 2024, "venue": "Same Venue", "whatWasPruned": "Cut."},
             ]
             w["cactus:vineTrail"][0]["illustration"] = {"tool": "chainsaw", "vessel": "bucket", "state": "wilted"}
             _setup_sandbox(tmp, {"2026-short-vine": (w, "# Too short\n\nJust five words here.\n")})
             res = _run_validate_in(tmp)
             self.assertNotEqual(res.returncode, 0)
-            self.assertIn("at least 3 cuttings", res.stderr)
-            self.assertIn("at least 2 distinct venues or years", res.stderr)
+            self.assertIn("multiple contributions", res.stderr)
             self.assertIn("original unpublished Introduction", res.stderr)
             self.assertIn("illustration.tool invalid", res.stderr)
             self.assertIn("illustration.vessel invalid", res.stderr)
@@ -226,8 +224,7 @@ class TestValidationSuite(unittest.TestCase):
             w_ok["cactus:edginess"] = {"score": 3.0, "label": "Slab Lifter", "dominantLevel": "uprooter"}
             w_ok["cactus:crackProvenance"] = {
                 "concreteWall": "Rigid disciplinary method orthodoxy.",
-                "originCrack": "2-page extended abstract at a small workshop.",
-                "eradicationAttempt": "Dismissed on sight as too small.",
+                "originCrack": "Accepted conference extended abstract left without proceedings or DOI.",
             }
             _setup_sandbox(
                 tmp,

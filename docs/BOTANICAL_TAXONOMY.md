@@ -41,9 +41,9 @@ Rather than forcing every pathology of scholarly publishing into a single mould,
     ]
     ```
 - **Botanical Lab Admission Rule:**
-  1. At least **3 Trail Cuttings** (`cactus:vineTrail`) spanning **at least 2 distinct venues or years**.
+  1. **Multiple connected contributions** (`cactus:vineTrail` — papers, chapters, talks, or interventions).
   2. Each cutting includes bibliographic details (`title`, `year`, `venue`) plus an explicit `whatWasPruned` author annotation.
-  3. An author-written **Full-Picture Synthesis** (`manuscript.md`) weaving those scattered interventions into one coherent argument.
+  3. An original unpublished **Introduction** (`manuscript.md`) weaving those scattered contributions into one coherent argument.
 - **Exhibition Fair Display:** Deterministic procedural **Potted Wild Vine** scrambling in an entangled mess up a rustic wooden/bamboo stake, tripod, or hoop right on the Market Table alongside Wild Cacti (sharing unified pole-to-pole horizontal scrolling and the 2-tier riser shelf).
 - **Reader Feedback Scale (Tangle Scale):**
   1. `tendril` — **Loose Tendril**
@@ -57,10 +57,10 @@ Rather than forcing every pathology of scholarly publishing into a single mould,
 ## Species 3: Wild Weed — *Ruderal Chasmophyte* (`cactus:speciesType: "weed"`)
 
 - **Technical Botanical Terms:** **Chasmophyte** (*chasma* = crack/fissure + *phyton* = plant) & **Ruderal** (*rudus* = rubble/broken masonry — pioneer species bringing life back to barren concrete).
-- **Academic Pathology Addressed:** Lifeless, stale disciplinary concrete — small, vital ideas that manage to sprout in hairline cracks (position papers, 2-page extended abstracts, poster sessions, backwater workshops) only to be starved of light, room, or resources and stomped on sight for spoiling the smooth facade of disciplinary consensus.
+- **Academic Pathology Addressed:** Lifeless, stale disciplinary concrete — small, vital ideas built on an academic's own experience and vision that sprout in hairline cracks (position papers, backwater workshops, or accepted, peer-reviewed conference extended abstracts left without proceedings or persistent identifiers, lost in email exchanges), starved of space/light or dismissed with *"Who said that?"* as if original opinion requires a prior citation.
 - **Botanical Lab Admission Rule:**
-  1. Documented **Crack Provenance** (`cactus:crackProvenance`) naming the `concreteWall` (stale assumption disrupted), `originCrack` (tiny venue where it first sprouted), and `eradicationAttempt` (how it was stomped or starved).
-  2. **No artificial length requirement:** Both concise crack-sprouts and expanded rescues are welcome once transplanted into open soil.
+  1. **Cracks & Walls** (`cactus:crackProvenance`): name the `concreteWall` (stale disciplinary assumption/wall) and `originCrack` (where the weed sprouted). `eradicationAttempt` is **optional** (e.g., reviewers demanding a literature citation for a genuinely new opinion, or being stomped on sight).
+  2. **Rescued & Transplanted:** Original abstracts/sprouts are welcome intact or expanded with all the space they need to grow—no artificial length requirement, anchored with a permanent OAI identifier.
 - **Exhibition Fair Display:** Deterministic procedural **Wild Weed** (`generators/weeds.py`) bursting out of a cracked grey concrete slab wedged into a market pot.
 - **Reader Feedback Scale (Crack Scale):**
   1. `hairline` — **Hairline Sprout**

@@ -76,8 +76,8 @@ class TestCactusArchitecture(unittest.TestCase):
         svg_w, name_w = sp_w.render_specimen_svg(weed_work)
         self.assertIn("wild-weed-specimen", svg_w)
         self.assertTrue(bool(name_w))
-        self.assertIn("Crack Provenance", sp_w.render_evidence_html(weed_work))
-        self.assertIn("Crack Provenance", sp_w.render_evidence_xhtml(weed_work))
+        self.assertIn("Cracks &amp; Walls", sp_w.render_evidence_html(weed_work))
+        self.assertIn("Cracks &amp; Walls", sp_w.render_evidence_xhtml(weed_work))
         self.assertIsNotNone(sp_w.evidence_toc_entry(weed_work))
         self.assertIn("Species-Type%3A%20weed", sp_w.mail_template("test@example.org"))
 

@@ -48,7 +48,7 @@
       "label": "Wild Vine",
       "plural": "Wild Vines",
       "pathology": "Academic self-censorship & fragmentation — stretching a core argument across many small, trimmed papers without ever stating the full picture head-on.",
-      "admissionRule": "Minimum 3 Trail Cuttings across >=2 venues or years + an author-written Full-Picture Synthesis naming what was pruned or hidden.",
+      "admissionRule": "Multiple connected contributions (papers, chapters, talks, or interventions) in cactus:vineTrail + an original unpublished Introduction naming what was pruned or hidden.",
       "displayMode": "table-stake-pot",
       "feedbackScale": "tangleScale",
       "cultivarConversion": "Pruned tidy, tucked into a glossy hanging pot with a nice satin ribbon, and sold as a polite conservatory houseplant behind a paywall."
@@ -57,8 +57,8 @@
       "label": "Wild Weed",
       "plural": "Wild Weeds",
       "taxonomicClass": "Ruderal Chasmophyte",
-      "pathology": "Sterile disciplinary concrete — small, vital ideas that sprout in hairline cracks (position papers, extended abstracts, backwater workshops) and are starved of room, light, or resources and stomped on sight.",
-      "admissionRule": "Documented Crack Provenance (the stale concrete assumption it disrupts, the tiny venue crack where it first sprouted, and how it was stomped or paved over) + the rescued sprout or expanded essay.",
+      "pathology": "Lifeless disciplinary concrete — small, vital ideas that sprout in hairline cracks (position papers, conference extended abstracts left without proceedings or identifiers, backwater workshops), starved of room/light or dismissed with 'Who said that?' when expressing an original vision.",
+      "admissionRule": "Name the Cracks & Walls where the weed sprouted (concreteWall + originCrack; eradicationAttempt optional). Rescued and transplanted into open soil with all the space it needs to grow.",
       "displayMode": "table-crack-pot",
       "feedbackScale": "crackScale",
       "cultivarConversion": "Bleached, trimmed to one polite sprig, and boxed inside a minimalist designer concrete cube with white Zen pebbles and a 'CURATED ACCENT' tag."

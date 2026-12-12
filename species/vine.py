@@ -70,13 +70,9 @@ class VineSpecies(SpeciesDefinition):
                     errors.append(f"{jsonld_path}: cactus:vineTrail[{c_idx}].illustration.state invalid {ill['state']!r}")
 
         if pub_status == "published":
-            if len(trail) < 3:
+            if len(trail) < 2:
                 errors.append(
-                    f"{jsonld_path}: published Vine requires at least 3 cuttings in 'cactus:vineTrail' (found {len(trail)})"
-                )
-            if len(venues) < 2 and len(years) < 2:
-                errors.append(
-                    f"{jsonld_path}: published Vine trail must span at least 2 distinct venues or years"
+                    f"{jsonld_path}: published Vine requires multiple contributions (at least 2 cuttings) in 'cactus:vineTrail' (found {len(trail)})"
                 )
             if not work.get("cactus:domesticated") and manuscript_path.exists():
                 ms_body = re.sub(r"^---\n.*?\n---\n", "", manuscript_path.read_text(encoding="utf-8"), flags=re.S)

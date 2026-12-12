@@ -58,7 +58,7 @@ class WeedSpecies(SpeciesDefinition):
                     f"{jsonld_path}: published Wild Weed must include a 'cactus:crackProvenance' object"
                 )
             else:
-                for req_k in ("concreteWall", "originCrack", "eradicationAttempt"):
+                for req_k in ("concreteWall", "originCrack"):
                     if not str(prov.get(req_k) or "").strip():
                         errors.append(
                             f"{jsonld_path}: cactus:crackProvenance missing required field {req_k!r}"
@@ -81,11 +81,11 @@ class WeedSpecies(SpeciesDefinition):
                 "score": 2.0,
             },
             "cactus:crackProvenance": {
-                "concreteWall": "Name the stale disciplinary assumption or lifeless orthodoxy this idea cracks open.",
-                "originCrack": "Where it first sprouted (e.g., 2-page position paper, extended abstract, backwater workshop, poster).",
-                "originVenue": "Workshop or Venue Name",
+                "concreteWall": "Name the stale disciplinary assumption or lifeless wall where the weed sprouted.",
+                "originCrack": "The crack where it sprouted (e.g., accepted conference extended abstract without proceedings/DOI, position paper, backwater workshop).",
+                "originVenue": "Workshop or Conference Name",
                 "originYear": 2025,
-                "eradicationAttempt": "How it was stomped on, starved of space/resources, or dismissed on sight.",
+                "eradicationAttempt": "(Optional) e.g., reviewers demanding a citation for an original idea ('Who said that?'), or stomped on sight.",
                 "stamp": "CRACK SPROUT",
             },
         }
@@ -136,16 +136,16 @@ class WeedSpecies(SpeciesDefinition):
         venue_line = " &middot; ".join(x for x in (year, venue) if x)
         rows = []
         if wall:
-            rows.append(f'<p class="vine-cutting-pruned"><strong>Concrete Wall (Stale Assumption):</strong> {wall}</p>')
+            rows.append(f'<p class="vine-cutting-pruned"><strong>Wall (Stale Assumption):</strong> {wall}</p>')
         if crack:
-            rows.append(f'<p class="vine-cutting-pruned"><strong>Original Crack:</strong> {crack}</p>')
+            rows.append(f'<p class="vine-cutting-pruned"><strong>Crack (Where It Sprouted):</strong> {crack}</p>')
         if erad:
             rows.append(f'<p class="vine-cutting-pruned"><strong>Eradication Attempt:</strong> {erad}</p>')
         return (
             '<div class="rr-desk-card" id="crack-provenance-dossier">'
-            '<h3>Crack Provenance (Ruderal Chasmophyte)</h3>'
+            '<h3>Cracks &amp; Walls (Ruderal Chasmophyte)</h3>'
             '<p class="mono" style="font-size:0.74rem;color:var(--sage);margin:0 0 0.5rem;">'
-            'Rescued from a hairline fissure in stale disciplinary concrete—transplanted into open soil with room to breathe.'
+            'Rescued from a hairline crack (such as an extended abstract left without proceedings or identifiers) and transplanted into open soil with all the space it needs to grow.'
             '</p>'
             f'<div class="vine-cutting-card">{svg}<div>'
             + (f'<div class="vine-cutting-head"><span class="vine-cutting-pill">Ruderal Chasmophyte</span><span>{venue_line}</span></div>' if venue_line else "")
@@ -166,14 +166,14 @@ class WeedSpecies(SpeciesDefinition):
         meta = " &#183; ".join(x for x in ("RUDERAL CHASMOPHYTE", year, venue) if x)
         parts = [f'<p style="margin:0 0 0.3em;"><strong>{meta}</strong></p>']
         if wall:
-            parts.append(f'<p style="margin:0 0 0.25em;"><em>Concrete Wall (Stale Assumption):</em> {wall}</p>')
+            parts.append(f'<p style="margin:0 0 0.25em;"><em>Wall (Stale Assumption):</em> {wall}</p>')
         if crack:
-            parts.append(f'<p style="margin:0 0 0.25em;"><em>Original Crack:</em> {crack}</p>')
+            parts.append(f'<p style="margin:0 0 0.25em;"><em>Crack (Where It Sprouted):</em> {crack}</p>')
         if erad:
             parts.append(f'<p style="margin:0;"><em>Eradication Attempt:</em> {erad}</p>')
         return (
             '<section id="sec-crack-provenance" class="abstract vine-trail-box">'
-            "<h2>Crack Provenance (Ruderal Chasmophyte)</h2>"
+            "<h2>Cracks &amp; Walls (Ruderal Chasmophyte)</h2>"
             '<div style="display:flex;gap:0.75em;align-items:flex-start;">'
             f'<div style="flex:0 0 72px;">{svg}</div>'
             f'<div>{"".join(parts)}</div>'
@@ -223,9 +223,9 @@ class WeedSpecies(SpeciesDefinition):
             "Keywords: <comma-separated tags>\n"
             "Preferred-Stall: <stall-slug | new>\n"
             "Crack-Guess: <hairline | fissure | uprooter | overgrown>\n"
-            "Concrete-Wall: <What stale disciplinary assumption or lifeless method does this crack open?>\n"
-            "Origin-Crack: <Position paper, 2-page extended abstract, poster, or backwater workshop where it sprouted>\n"
-            "Eradication-Attempt: <How it was stomped on, starved of space/resources, or dismissed on sight>\n"
+            "Concrete-Wall: <What stale disciplinary assumption or lifeless wall did it sprout in?>\n"
+            "Crack-Origin: <Where it sprouted — e.g. conference extended abstract without proceedings/DOI, position paper, backwater workshop>\n"
+            "Eradication-Attempt: <(Optional) e.g. reviewer asking 'Who said that?' for an original opinion, or stomped on sight>\n"
             "License-Agreed: CC-BY-4.0 + Cactus Handle With Caution Rider (yes)\n"
             f"OAI-Prefix: {oai_prefix}\n"
             "\n"

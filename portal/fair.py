@@ -991,7 +991,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
                 <h4>&#127807; Wild Vines &mdash; Overly Stretched &amp; Self-Censored (Potted on Stakes)</h4>
                 <p style="margin:0;"><strong>Academic vice addressed:</strong> Self-censorship &amp; fragmentation—too long and thin to stand without external support, scrambling across separate papers in an entangled mess without ever stating the full picture head-on.</p>
                 <ul>
-                  <li><strong>Verification mechanism:</strong> No rejection needed! Instead, a <em>Trail of Cuttings</em> (&ge;3 external papers, chapters, talks, or interventions across &ge;2 venues/years) naming what each venue forced you to prune, reunited by an author-written <em>Full-Picture Synthesis</em>.</li>
+                  <li><strong>Verification mechanism:</strong> No rejection needed! Instead, a <em>Trail of Cuttings</em> (multiple connected papers, chapters, talks, or interventions) naming what each venue forced you to prune, reunited by an original unpublished <em>Introduction</em>.</li>
                   <li><strong>Reader scale:</strong> Tangle Scale (<em>Loose Tendril &rarr; Mildly Entangled &rarr; Root-Bound &rarr; Full Jungle Canopy</em>).</li>
                 </ul>
               </div>
@@ -1003,10 +1003,10 @@ def build_fair_landing(ctx: PortalContext) -> None:
 
             <div class="species-explainer-card">
               <div>
-                <h4>&#127804; Wild Weeds (<em>Ruderal Chasmophytes</em>) &mdash; Crack-Born &amp; Stomped on Sight</h4>
-                <p style="margin:0;"><strong>Academic vice addressed:</strong> Lifeless, stale disciplinary concrete—small, vital ideas that manage to sprout in hairline cracks (position papers, extended abstracts, backwater workshops) only to be starved of room and eradicated on sight.</p>
+                <h4>&#127804; Wild Weeds (<em>Ruderal Chasmophytes</em>) &mdash; Sprouted in Cracks &amp; Walls</h4>
+                <p style="margin:0;"><strong>Academic vice addressed:</strong> Lifeless, stale disciplinary concrete—small, vital ideas that sprout in position papers, backwater workshops, or peer-reviewed extended abstracts left without proceedings or identifiers, starved of room or dismissed with <em>&ldquo;Who said that?&rdquo;</em> when offering an original vision.</p>
                 <ul>
-                  <li><strong>Verification mechanism:</strong> Documented <em>Crack Provenance</em> naming the stale concrete assumption, the tiny venue crack where it first sprouted, and how it was stomped or paved over—no artificial length requirement!</li>
+                  <li><strong>Verification mechanism:</strong> Name the <em>Cracks &amp; Walls</em> where the weed sprouted (eradication attempts optional). Rescued and transplanted with all the space it needs to grow—original abstracts or expanded essays both welcome!</li>
                   <li><strong>Reader scale:</strong> Crack Scale (<em>Hairline Sprout &rarr; Paving Cracker &rarr; Slab Lifter &rarr; Wall Breaker</em>).</li>
                 </ul>
               </div>
