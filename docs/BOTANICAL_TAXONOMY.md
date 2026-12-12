@@ -67,7 +67,7 @@ Rather than forcing every pathology of scholarly publishing into a single mould,
   2. `fissure` — **Paving Cracker**
   3. `uprooter` — **Slab Lifter**
   4. `overgrown` — **Wall Breaker**
-- **Cultivar Conversion (Memorial of Lost Species):** When a discipline stops stomping on the idea and rebrands it as a safe trend — *bleached, trimmed to one polite sprig, and boxed inside a minimalist designer concrete cube with white Zen pebbles and a `"CURATED"` tag*.
+- **Cultivar Conversion (Memorial of Lost Species):** When a discipline stops stomping on the idea and rebrands it as a safe wellness trend — *dried, bagged, and steeped as polite artisanal herbal tea behind a paywall*.
 
 ---
 

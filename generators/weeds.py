@@ -226,27 +226,30 @@ def generate_weed_cultivar_group(
     cy: float = 225.0,
     scale: float = 0.84,
 ) -> tuple[str, str]:
-    """Domesticated Weed Cultivar: sterile designer concrete cube + Zen pebbles + 1 polite trimmed sprig."""
-    rng = _seed_rng(oai_id)
+    """Domesticated Weed Cultivar: dried & bagged as polite artisanal herbal tea in a porcelain teacup."""
     binomial, _common, _st, _bl = _pick_weed_species(oai_id)
     inner = f"""
     <g class="weed-cultivar-specimen" transform="translate({cx:.1f},{cy:.1f}) scale({scale:.3f})">
-      <!-- Sterile Designer Brutalist Concrete Cube -->
-      <rect x="-86" y="42" width="172" height="124" rx="6" fill="#E5E4DE" stroke="{INK}" stroke-width="8.5"/>
-      <line x1="-86" y1="70" x2="86" y2="70" stroke="{INK}" stroke-width="6"/>
-      <!-- Neat White Zen Pebbles -->
-      <ellipse cx="-44" cy="44" rx="20" ry="10" fill="#FAF9F5" stroke="{INK}" stroke-width="6"/>
-      <ellipse cx="44" cy="44" rx="22" ry="10" fill="#FAF9F5" stroke="{INK}" stroke-width="6"/>
-      <ellipse cx="0" cy="46" rx="26" ry="11" fill="#FFFFFF" stroke="{INK}" stroke-width="6"/>
-      <!-- Single Politely Trimmed Vertical Sprig -->
-      <line x1="0" y1="38" x2="0" y2="-76" stroke="{INK}" stroke-width="15" stroke-linecap="round"/>
-      <line x1="0" y1="38" x2="0" y2="-76" stroke="#74C69D" stroke-width="6.5" stroke-linecap="round"/>
-      <ellipse cx="-24" cy="-24" rx="22" ry="11" transform="rotate(-24 -24 -24)" fill="#74C69D" stroke="{INK}" stroke-width="6.5"/>
-      <ellipse cx="24" cy="-42" rx="22" ry="11" transform="rotate(24 24 -42)" fill="#74C69D" stroke="{INK}" stroke-width="6.5"/>
-      <!-- Designer Price Tag -->
-      <g transform="translate(56, -86) rotate(8)">
-        <rect x="-54" y="-22" width="108" height="44" rx="6" fill="#FFF3B0" stroke="{INK}" stroke-width="6"/>
-        <text x="0" y="7" text-anchor="middle" font-family="monospace" font-size="20" font-weight="800" fill="{INK}">CURATED</text>
+      <!-- Gentle Tea Steam Curls -->
+      <path d="M -34,-28 Q -46,-62 -28,-92 M 0,-36 Q -12,-72 6,-104 M 34,-28 Q 22,-62 40,-92"
+            fill="none" stroke="{INK}" stroke-width="6.5" stroke-linecap="round" opacity="0.55"/>
+      <!-- Porcelain Saucer -->
+      <ellipse cx="0" cy="142" rx="146" ry="26" fill="#FAF9F5" stroke="{INK}" stroke-width="8.5"/>
+      <!-- Cup Handle (Right) -->
+      <path d="M 96,26 C 148,26 148,108 88,108" fill="none" stroke="{INK}" stroke-width="24" stroke-linecap="round"/>
+      <path d="M 96,26 C 148,26 148,108 88,108" fill="none" stroke="#FAF9F5" stroke-width="10" stroke-linecap="round"/>
+      <!-- Porcelain Teacup Body -->
+      <path d="M -104,6 L 104,6 C 100,118 68,142 0,142 C -68,142 -100,118 -104,6 Z"
+            fill="#FFFFFF" stroke="{INK}" stroke-width="8.5" stroke-linejoin="round"/>
+      <!-- Warm Steeped Herbal Tea Surface -->
+      <ellipse cx="0" cy="6" rx="104" ry="22" fill="#E9C46A" stroke="{INK}" stroke-width="8"/>
+      <!-- Dried Weed Leaf Floating Politely in Tea -->
+      <ellipse cx="-24" cy="4" rx="22" ry="8" transform="rotate(-10 -24 4)" fill="#8FA876" stroke="{INK}" stroke-width="5"/>
+      <!-- Dangling Tea-Bag String & Tag -->
+      <path d="M 24,8 Q 52,-18 64,22 L 64,76" fill="none" stroke="{INK}" stroke-width="5.5" stroke-linecap="round"/>
+      <g transform="translate(64, 96)">
+        <rect x="-34" y="-22" width="68" height="44" rx="5" fill="#FFF3B0" stroke="{INK}" stroke-width="6.5"/>
+        <text x="0" y="7" text-anchor="middle" font-family="monospace" font-size="20" font-weight="800" fill="#C81D25">TEA</text>
       </g>
     </g>"""
     return inner, binomial
@@ -302,23 +305,28 @@ def render_weed_mechanism_svg(width: int = 232, height: int = 104) -> str:
 
 
 def render_weed_cultivar_svg(width: int = 210, height: int = 80) -> str:
-    """Gazette Page 2 Cultivar explainer: Wild Weed -> sterile minimalist concrete cube."""
+    """Gazette Page 3 Cultivar explainer: Wild Weed -> dried & steeped as polite herbal tea."""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 84" width="{width}" height="{height}" '
         f'style="border:2px solid {INK};background:#FAF6EC;">'
         # Left: wild crack weed
-        f'<rect x="16" y="48" width="46" height="24" fill="#B8B6AE" stroke="{INK}" stroke-width="2.5"/>'
-        f'<path d="M 39,50 L 39,20 M 39,44 L 22,30 M 39,44 L 56,28" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>'
-        f'<circle cx="39" cy="18" r="6" fill="#FFD23F" stroke="{INK}" stroke-width="2"/>'
+        f'<rect x="14" y="48" width="46" height="24" fill="#B8B6AE" stroke="{INK}" stroke-width="2.5"/>'
+        f'<polyline points="37,48 34,59 39,65 36,72" fill="none" stroke="{INK}" stroke-width="2.2"/>'
+        f'<path d="M 37,50 L 37,20 M 37,44 L 20,30 M 37,44 L 54,28" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>'
+        f'<circle cx="37" cy="18" r="6" fill="#FFD23F" stroke="{INK}" stroke-width="2"/>'
         # Arrow
-        f'<line x1="74" y1="44" x2="112" y2="44" stroke="{INK}" stroke-width="2.5" stroke-dasharray="4 3"/>'
-        f'<polygon points="112,39 122,44 112,49" fill="{INK}"/>'
-        f'<text x="96" y="35" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="700" fill="#C81D25">CURATED</text>'
-        # Right: sterile minimalist concrete cube + Zen pebbles + $$$ tag
-        f'<rect x="136" y="44" width="42" height="30" rx="2" fill="#E5E4DE" stroke="{INK}" stroke-width="2.5"/>'
-        f'<line x1="157" y1="44" x2="157" y2="18" stroke="#74C69D" stroke-width="3.5" stroke-linecap="round"/>'
-        f'<ellipse cx="148" cy="28" rx="6" ry="3.5" fill="#74C69D" stroke="{INK}" stroke-width="1.8"/>'
-        f'<rect x="180" y="14" width="30" height="18" rx="3" fill="#FFF3B0" stroke="{INK}" stroke-width="2"/>'
-        f'<text x="195" y="26" text-anchor="middle" font-family="monospace" font-size="9" font-weight="800" fill="{INK}">$$$</text>'
+        f'<line x1="72" y1="44" x2="108" y2="44" stroke="{INK}" stroke-width="2.5" stroke-dasharray="4 3"/>'
+        f'<polygon points="108,39 118,44 108,49" fill="{INK}"/>'
+        f'<text x="94" y="35" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="700" fill="#C81D25">DRIED</text>'
+        # Right: posh porcelain teacup + saucer + steam + dangling tea-bag tag + $$$
+        f'<path d="M 145,28 Q 141,20 146,13 M 156,26 Q 152,18 157,11" fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>'
+        f'<ellipse cx="152" cy="70" rx="28" ry="5" fill="#FAF9F5" stroke="{INK}" stroke-width="2.2"/>'
+        f'<path d="M 172,42 C 184,42 184,60 170,60" fill="none" stroke="{INK}" stroke-width="2.6" stroke-linecap="round"/>'
+        f'<path d="M 132,36 L 172,36 C 171,62 164,68 152,68 C 140,68 133,62 132,36 Z" fill="#FFFFFF" stroke="{INK}" stroke-width="2.4"/>'
+        f'<ellipse cx="152" cy="36" rx="20" ry="4.5" fill="#E9C46A" stroke="{INK}" stroke-width="2"/>'
+        f'<path d="M 157,37 Q 163,31 164,44 L 164,54" fill="none" stroke="{INK}" stroke-width="1.6"/>'
+        f'<rect x="157" y="53" width="14" height="10" rx="1.5" fill="#FFF3B0" stroke="{INK}" stroke-width="1.6"/>'
+        f'<rect x="184" y="14" width="28" height="17" rx="3" fill="#FFF3B0" stroke="{INK}" stroke-width="2"/>'
+        f'<text x="198" y="26" text-anchor="middle" font-family="monospace" font-size="9" font-weight="800" fill="{INK}">$$$</text>'
         f"</svg>"
     )

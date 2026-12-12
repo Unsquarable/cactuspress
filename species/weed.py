@@ -249,7 +249,7 @@ WEED_SPECIES_DEF = WeedSpecies(
     report_prompt='Tap a fissure to send a prefilled <code>[BLEED]</code> crack note to the stall curator.',
     handling_heading="How to Handle This Weed",
     cultivar_stamp="WEED CULTIVAR",
-    cultivar_verb="Bleached &amp; boxed in minimalist concrete by",
+    cultivar_verb="Dried &amp; steeped as polite herbal tea by",
     touch_prefixes={
         1: "Whoa—something green is peeking out of the concrete! This weed is about…",
         2: "Hey, the paving slab just cracked under my boot! This weed breaks…",

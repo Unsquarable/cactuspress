@@ -1076,7 +1076,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
             </figure>
             <figure class="gazette-vignette" style="margin:0;">
               {render_weed_cultivar_svg(width=204, height=78)}
-              <figcaption>Fig. 3c &mdash; Weed Cultivar: Wild Weed bleached &amp; boxed inside a minimalist designer concrete cube.</figcaption>
+              <figcaption>Fig. 3c &mdash; Weed Cultivar: Wild Weed dried, bagged &amp; steeped as polite artisanal herbal tea.</figcaption>
             </figure>
           </div>
           <div style="column-count:2;column-gap:1.8rem;margin:0.55rem 0 0.65rem;font-size:0.84rem;line-height:1.45;">

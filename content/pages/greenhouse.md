@@ -6,4 +6,4 @@ Behind the sunlit stalls sits **The Botanical Lab**—where human taxonomists, l
 
 **3. Wild Weeds (`cactus:speciesType: "weed"` — *Ruderal Chasmophytes*):** Address lifeless disciplinary concrete—small, vital ideas sprouted in **Cracks & Walls** (position papers, backwater workshops, or accepted extended abstracts left without proceedings or identifiers), rescued into open soil with all the space they need to grow and rated on the **Crack Scale**.
 
-**4. Species-Aware Cultivars & Zero-Form Mailroom:** Domesticated specimens (bow-tie Cactus, ribboned hanging Vine, minimalist concrete-cube Weed) are honoured in the tabletop **Cultivars Memorial Book**. All submissions (`[WORK]`), stalls (`[COLLECTION]`), spreads (`[SPREAD]`), and reports arrive via structured emails to `{contact_email}`.
+**4. Species-Aware Cultivars & Zero-Form Mailroom:** Domesticated specimens (bow-tie Cactus, ribboned hanging Vine, dried herbal-tea Weed) are honoured in the tabletop **Cultivars Memorial Book**. All submissions (`[WORK]`), stalls (`[COLLECTION]`), spreads (`[SPREAD]`), and reports arrive via structured emails to `{contact_email}`.
