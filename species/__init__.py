@@ -9,12 +9,14 @@ from __future__ import annotations
 from .base import SpeciesDefinition
 from .cactus import CACTUS_SPECIES
 from .vine import VINE_SPECIES_DEF
+from .weed import WEED_SPECIES_DEF
 
-ENGINE_VERSION = "1.2.0"
+ENGINE_VERSION = "1.3.0"
 
 SPECIES_REGISTRY: dict[str, SpeciesDefinition] = {
     CACTUS_SPECIES.key: CACTUS_SPECIES,
     VINE_SPECIES_DEF.key: VINE_SPECIES_DEF,
+    WEED_SPECIES_DEF.key: WEED_SPECIES_DEF,
 }
 
 

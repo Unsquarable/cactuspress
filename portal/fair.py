@@ -28,6 +28,7 @@ from generators.vines import (
     render_vine_cultivar_svg,
     render_vine_mechanism_svg,
 )
+from generators.weeds import render_weed_cultivar_svg, render_weed_mechanism_svg
 from generators.vignettes import render_fake_mustache_impostor_svg
 from generators.wild_encounters import render_wild_encounter_svg
 from mail_templates import (
@@ -709,6 +710,22 @@ def build_fair_landing(ctx: PortalContext) -> None:
               <span class="lab-species-btn-sub">One core argument fragmented across multiple connected papers, chapters, or talks without ever stating the full picture.</span>
               <span class="lab-species-cta">Select &amp; Start Test &darr;</span>
             </button>
+            <button type="button" class="lab-species-btn" data-lab-species="weed" aria-pressed="false">
+              <span class="lab-species-thumb" aria-hidden="true">
+                <svg viewBox="0 0 80 76" width="128" height="120">
+                  <polygon points="22,70 58,70 62,52 18,52" fill="#D4845A" stroke="#161614" stroke-width="2.6"/>
+                  <polygon points="16,52 38,50 35,62 19,62" fill="#B8B6AE" stroke="#161614" stroke-width="2.4"/>
+                  <polygon points="43,48 64,51 61,62 45,62" fill="#C9C7BF" stroke="#161614" stroke-width="2.4"/>
+                  <path d="M40,54 Q39,30 40,16 M40,48 Q26,38 22,28 M40,46 Q54,36 58,26" fill="none" stroke="#2D6A4F" stroke-width="4.2" stroke-linecap="round"/>
+                  <circle cx="40" cy="14" r="6" fill="#FFD23F" stroke="#161614" stroke-width="2"/>
+                  <circle cx="22" cy="26" r="4.5" fill="#FF6B9D" stroke="#161614" stroke-width="1.8"/>
+                  <circle cx="58" cy="24" r="4.5" fill="#FFD23F" stroke="#161614" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <span class="lab-species-btn-title">Sprouted in Concrete Cracks</span>
+              <span class="lab-species-btn-sub">A stubborn <em>ruderal chasmophyte</em>: a small vital idea from a position paper, extended abstract, or workshop starved of room and stomped on sight.</span>
+              <span class="lab-species-cta">Select &amp; Start Test &darr;</span>
+            </button>
           </div>
         </div>
         <div class="lab-grid" id="lab-test-grid">
@@ -804,6 +821,31 @@ def build_fair_landing(ctx: PortalContext) -> None:
                   <line x1="206" y1="148" x2="214" y2="148" stroke="#161614" stroke-width="3.6"/>
                   <circle cx="192" cy="148" r="3.2" fill="#161614"/>
                   <circle cx="228" cy="148" r="3.2" fill="#161614"/>
+                </g>
+              </g>
+              <g id="lab-weed-specimen" style="display:none;">
+                <polygon points="174,214 246,214 236,250 184,250" fill="#D4845A" stroke="#161614" stroke-width="3"/>
+                <!-- Cracked concrete slab wedged in pot -->
+                <polygon points="164,196 206,194 202,216 170,216" fill="#B8B6AE" stroke="#161614" stroke-width="3"/>
+                <polygon points="214,190 256,195 250,216 218,216" fill="#C9C7BF" stroke="#161614" stroke-width="3"/>
+                <!-- Stubborn weed stems & jagged leaves bursting through -->
+                <path d="M 210,204 Q 206,154 210,114" fill="none" stroke="#161614" stroke-width="9" stroke-linecap="round"/>
+                <path d="M 210,204 Q 206,154 210,114" fill="none" stroke="#2D6A4F" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M 210,194 Q 178,168 170,144" fill="none" stroke="#161614" stroke-width="8" stroke-linecap="round"/>
+                <path d="M 210,194 Q 178,168 170,144" fill="none" stroke="#52B788" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 210,192 Q 242,166 250,142" fill="none" stroke="#161614" stroke-width="8" stroke-linecap="round"/>
+                <path d="M 210,192 Q 242,166 250,142" fill="none" stroke="#52B788" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="170" cy="142" r="8" fill="#FF6B9D" stroke="#161614" stroke-width="2.4"/>
+                <circle cx="250" cy="140" r="8" fill="#FFD23F" stroke="#161614" stroke-width="2.4"/>
+                <!-- Wild Bloom Flower (appears at 5/5) -->
+                <g id="lab-weed-bloom" opacity="0" style="transition:opacity 0.3s ease;">
+                  <circle cx="210" cy="108" r="15" fill="#FFD23F" stroke="#161614" stroke-width="2.8"/>
+                  <circle cx="210" cy="108" r="6" fill="#C81D25"/>
+                </g>
+                <!-- Removable Concrete-Paint / Fake Turf Disguise -->
+                <g id="lab-weed-disguise" style="transition:transform 0.35s ease, opacity 0.3s ease;">
+                  <rect x="176" y="138" width="68" height="32" rx="4" fill="#9E9C94" stroke="#161614" stroke-width="2.8"/>
+                  <text x="210" y="158" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#FFFDF7">FAKE TURF</text>
                 </g>
               </g>
               <!-- Status Plaque on Counter -->
@@ -958,6 +1000,21 @@ def build_fair_landing(ctx: PortalContext) -> None:
                 <figcaption>Fig. 2b &mdash; Vine mechanism: pruned &amp; trimmed cuttings woven back into one tangled Wild Vine climbing a stake.</figcaption>
               </figure>
             </div>
+
+            <div class="species-explainer-card">
+              <div>
+                <h4>&#127804; Wild Weeds (<em>Ruderal Chasmophytes</em>) &mdash; Crack-Born &amp; Stomped on Sight</h4>
+                <p style="margin:0;"><strong>Academic vice addressed:</strong> Lifeless, stale disciplinary concrete—small, vital ideas that manage to sprout in hairline cracks (position papers, extended abstracts, backwater workshops) only to be starved of room and eradicated on sight.</p>
+                <ul>
+                  <li><strong>Verification mechanism:</strong> Documented <em>Crack Provenance</em> naming the stale concrete assumption, the tiny venue crack where it first sprouted, and how it was stomped or paved over—no artificial length requirement!</li>
+                  <li><strong>Reader scale:</strong> Crack Scale (<em>Hairline Sprout &rarr; Paving Cracker &rarr; Slab Lifter &rarr; Wall Breaker</em>).</li>
+                </ul>
+              </div>
+              <figure class="species-explainer-fig">
+                {render_weed_mechanism_svg(width=216, height=98)}
+                <figcaption>Fig. 2c &mdash; Weed mechanism: a ruderal chasmophyte rescued from a 2-page concrete fissure into open soil.</figcaption>
+              </figure>
+            </div>
           </div>
 
           {greenhouse_html}
@@ -987,6 +1044,10 @@ def build_fair_landing(ctx: PortalContext) -> None:
             <figure class="gazette-vignette" style="margin:0;">
               {render_vine_cultivar_svg(width=204, height=78)}
               <figcaption>Fig. 3b &mdash; Vine Cultivar: Tangled staked Wild Vine pruned into a tidy hanging pot with a nice satin ribbon.</figcaption>
+            </figure>
+            <figure class="gazette-vignette" style="margin:0;">
+              {render_weed_cultivar_svg(width=204, height=78)}
+              <figcaption>Fig. 3c &mdash; Weed Cultivar: Wild Weed bleached &amp; boxed inside a minimalist designer concrete cube.</figcaption>
             </figure>
           </div>
           <p style="margin-top:0.55rem;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
@@ -1150,6 +1211,12 @@ def build_fair_landing(ctx: PortalContext) -> None:
               <option value="rootbound">Root-Bound</option>
               <option value="canopy">Full Jungle Canopy</option>
             </optgroup>
+            <optgroup label="Crack Scale (Wild Weeds)">
+              <option value="hairline">Hairline Sprout</option>
+              <option value="fissure">Paving Cracker</option>
+              <option value="uprooter">Slab Lifter</option>
+              <option value="overgrown">Wall Breaker</option>
+            </optgroup>
           </select>
           <select id="cat-status">
             <option value="">Wild &amp; Cultivars</option>
@@ -1176,7 +1243,7 @@ def build_fair_landing(ctx: PortalContext) -> None:
           <ul class="jar-items-list">
             <li data-jar-item="note">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="22" height="28" rx="3" transform="rotate(-10 18 18)" fill="#76C893" stroke="#161614" stroke-width="2.4"/><line x1="12" y1="14" x2="24" y2="12" stroke="#161614" stroke-width="2"/><line x1="13" y1="20" x2="25" y2="18" stroke="#161614" stroke-width="2"/></svg>
-              <div><strong>Submit a Wild Specimen</strong><br/>Not sure which species? <button type="button" class="paper-btn" style="margin:0.15rem 0.2rem 0.15rem 0;display:inline-block;" data-open-modal="botanical-lab">🧪 Botanical Lab Self-Check</button><br/><a class="paper-btn" style="margin-top:0.25rem;margin-right:0.3rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='cactus'))}">✉ Wild Cactus Draft</a><a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='vine'))}">✉ Wild Vine Draft</a></div>
+              <div><strong>Submit a Wild Specimen</strong><br/>Not sure which species? <button type="button" class="paper-btn" style="margin:0.15rem 0.2rem 0.15rem 0;display:inline-block;" data-open-modal="botanical-lab">🧪 Botanical Lab Self-Check</button><br/><a class="paper-btn" style="margin-top:0.25rem;margin-right:0.3rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='cactus'))}">✉ Wild Cactus Draft</a><a class="paper-btn" style="margin-top:0.25rem;margin-right:0.3rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='vine'))}">✉ Wild Vine Draft</a><a class="paper-btn" style="margin-top:0.25rem;display:inline-block;" href="{html.escape(mailto_work(contact_email, oai_prefix, species='weed'))}">✉ Wild Weed Draft</a></div>
             </li>
             <li data-jar-item="button">
               <svg class="jar-mini-icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#9B5DE5" stroke="#161614" stroke-width="2.4"/><circle cx="14.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="14.5" r="2" fill="#FFFFFF"/><circle cx="14.5" cy="21.5" r="2" fill="#FFFFFF"/><circle cx="21.5" cy="21.5" r="2" fill="#FFFFFF"/></svg>

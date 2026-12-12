@@ -28,6 +28,12 @@
     { "level": 3, "code": "rootbound", "label": "Root-Bound", "interactionType": "cactus:TangleRootBound" },
     { "level": 4, "code": "canopy", "label": "Full Jungle Canopy", "interactionType": "cactus:TangleCanopy" }
   ],
+  "crackScale": [
+    { "level": 1, "code": "hairline", "label": "Hairline Sprout", "interactionType": "cactus:CrackHairline" },
+    { "level": 2, "code": "fissure", "label": "Paving Cracker", "interactionType": "cactus:CrackFissure" },
+    { "level": 3, "code": "uprooter", "label": "Slab Lifter", "interactionType": "cactus:CrackUprooter" },
+    { "level": 4, "code": "overgrown", "label": "Wall Breaker", "interactionType": "cactus:CrackOvergrown" }
+  ],
   "speciesRegistry": {
     "cactus": {
       "label": "Wild Cactus",
@@ -46,6 +52,16 @@
       "displayMode": "table-stake-pot",
       "feedbackScale": "tangleScale",
       "cultivarConversion": "Pruned tidy, tucked into a glossy hanging pot with a nice satin ribbon, and sold as a polite conservatory houseplant behind a paywall."
+    },
+    "weed": {
+      "label": "Wild Weed",
+      "plural": "Wild Weeds",
+      "taxonomicClass": "Ruderal Chasmophyte",
+      "pathology": "Sterile disciplinary concrete — small, vital ideas that sprout in hairline cracks (position papers, extended abstracts, backwater workshops) and are starved of room, light, or resources and stomped on sight.",
+      "admissionRule": "Documented Crack Provenance (the stale concrete assumption it disrupts, the tiny venue crack where it first sprouted, and how it was stomped or paved over) + the rescued sprout or expanded essay.",
+      "displayMode": "table-crack-pot",
+      "feedbackScale": "crackScale",
+      "cultivarConversion": "Bleached, trimmed to one polite sprig, and boxed inside a minimalist designer concrete cube with white Zen pebbles and a 'CURATED ACCENT' tag."
     }
   },
   "spreadGrowthStages": [

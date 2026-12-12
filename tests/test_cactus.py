@@ -56,6 +56,30 @@ class TestCactusArchitecture(unittest.TestCase):
         keys = {sp.key for sp in all_species()}
         self.assertIn("cactus", keys)
         self.assertIn("vine", keys)
+        self.assertIn("weed", keys)
+
+        weed_work = {
+            "@id": "oai:cactuspress.eu:work/test-weed",
+            "cactus:speciesType": "weed",
+            "cactus:edginess": {"dominantLevel": "uprooter"},
+            "cactus:crackProvenance": {
+                "concreteWall": "Lifeless benchmark orthodoxy.",
+                "originCrack": "2-page position paper at a backwater workshop.",
+                "originVenue": "Margin Workshop",
+                "originYear": 2025,
+                "eradicationAttempt": "Stomped on sight as too small.",
+                "stamp": "2-PAGE CRACK",
+            },
+        }
+        sp_w = get_species(weed_work)
+        self.assertEqual(sp_w.key, "weed")
+        svg_w, name_w = sp_w.render_specimen_svg(weed_work)
+        self.assertIn("wild-weed-specimen", svg_w)
+        self.assertTrue(bool(name_w))
+        self.assertIn("Crack Provenance", sp_w.render_evidence_html(weed_work))
+        self.assertIn("Crack Provenance", sp_w.render_evidence_xhtml(weed_work))
+        self.assertIsNotNone(sp_w.evidence_toc_entry(weed_work))
+        self.assertIn("Species-Type%3A%20weed", sp_w.mail_template("test@example.org"))
 
         cactus_work = {"@id": "oai:cactuspress.eu:work/test-cactus", "cactus:speciesType": "cactus"}
         vine_work = {

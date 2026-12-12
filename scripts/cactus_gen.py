@@ -57,6 +57,10 @@ EDGINESS_TO_THORN_LEVEL = {
     "entangled": 2,
     "rootbound": 3,
     "canopy": 4,
+    "hairline": 1,
+    "fissure": 2,
+    "uprooter": 3,
+    "overgrown": 4,
 }
 
 # Playful, vibrant non-realistic cactus color pairs: (base_fill, highlight_shade)

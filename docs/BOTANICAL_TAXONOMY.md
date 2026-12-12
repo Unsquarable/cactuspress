@@ -54,10 +54,23 @@ Rather than forcing every pathology of scholarly publishing into a single mould,
 
 ---
 
+## Species 3: Wild Weed — *Ruderal Chasmophyte* (`cactus:speciesType: "weed"`)
+
+- **Technical Botanical Terms:** **Chasmophyte** (*chasma* = crack/fissure + *phyton* = plant) & **Ruderal** (*rudus* = rubble/broken masonry — pioneer species bringing life back to barren concrete).
+- **Academic Pathology Addressed:** Lifeless, stale disciplinary concrete — small, vital ideas that manage to sprout in hairline cracks (position papers, 2-page extended abstracts, poster sessions, backwater workshops) only to be starved of light, room, or resources and stomped on sight for spoiling the smooth facade of disciplinary consensus.
+- **Botanical Lab Admission Rule:**
+  1. Documented **Crack Provenance** (`cactus:crackProvenance`) naming the `concreteWall` (stale assumption disrupted), `originCrack` (tiny venue where it first sprouted), and `eradicationAttempt` (how it was stomped or starved).
+  2. **No artificial length requirement:** Both concise crack-sprouts and expanded rescues are welcome once transplanted into open soil.
+- **Exhibition Fair Display:** Deterministic procedural **Wild Weed** (`generators/weeds.py`) bursting out of a cracked grey concrete slab wedged into a market pot.
+- **Reader Feedback Scale (Crack Scale):**
+  1. `hairline` — **Hairline Sprout**
+  2. `fissure` — **Paving Cracker**
+  3. `uprooter` — **Slab Lifter**
+  4. `overgrown` — **Wall Breaker**
+- **Cultivar Conversion (Memorial of Lost Species):** When a discipline stops stomping on the idea and rebrands it as a safe trend — *bleached, trimmed to one polite sprig, and boxed inside a minimalist designer concrete cube with white Zen pebbles and a `"CURATED"` tag*.
+
+---
+
 ## Extensibility for Future Species
 
-To introduce a third wild species (e.g., *Mycelium* for invisible co-labour, or *Epiphyte* for parasitic commentary):
-1. Register its metadata and feedback scale in `cactus.config.json` → `speciesRegistry`.
-2. Add its admission validation rules in `scripts/validate.py`.
-3. Add a deterministic procedural SVG generator in `generators/`.
-4. Expose its dedicated badge & Specimen Sheet section in `scripts/build_site.py` and `scripts/build_books.py`.
+Thanks to the declarative **`species/`** registry (`species/base.py`, `species/__init__.py`), introducing a new wild species takes a single `SpeciesDefinition` subclass + procedural generator in `generators/` (see `.agents/skills/add-wild-species/SKILL.md`).

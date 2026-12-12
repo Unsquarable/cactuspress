@@ -434,7 +434,7 @@ body.market-page footer.site-footer {{
 }}
 .cultivar-dual-grid {{
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 0.75rem 0;
 }}
@@ -447,8 +447,8 @@ body.market-page footer.site-footer {{
 }}
 .lab-species-picker {{
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
   margin: 0.9rem 0 0.6rem;
 }}
 .lab-species-btn {{

@@ -912,6 +912,9 @@
       const labVineLeaves = document.getElementById('lab-vine-leaves');
       const labVineBloom = document.getElementById('lab-vine-bloom');
       const labVineTape = document.getElementById('lab-vine-tape');
+      const labWeedGroup = document.getElementById('lab-weed-specimen');
+      const labWeedBloom = document.getElementById('lab-weed-bloom');
+      const labWeedDisguise = document.getElementById('lab-weed-disguise');
       const labChks = Array.from(document.querySelectorAll('.lab-chk'));
       const labBubbleL = document.getElementById('lab-bubble-left');
       const labBubbleR = document.getElementById('lab-bubble-right');
@@ -974,6 +977,27 @@
           placeholderEvidence: 'Connected Papers / Interventions + What Was Pruned',
           introBubble: 'Lab Taxonomist: Place your tangled specimen on the bench for inspection...',
         },
+        weed: {
+          checks: {
+            wild: '<strong>1. Documented Crack Provenance (Required):</strong> Sprouted in a small crack (position paper, extended abstract, backwater workshop, poster) and was stomped on or starved of space.',
+            unruly: '<strong>2. Breaks Stale Concrete:</strong> Disrupts lifeless disciplinary assumptions or rigid methods that everyone else treats as smooth pavement.',
+            ai: '<strong>3. Human &amp; AI Legible:</strong> Includes plain-language tone notes so both human and synthetic readers see why this small sprout matters.',
+            open: '<strong>4. Open Roots (CC BY 4.0):</strong> Rescued into open soil with zero paywalls and a canonical OAI root (short or expanded—no artificial length rules!).',
+            bleed: '<strong>5. Ready for Crack Reports:</strong> Open to human &amp; AI readers rating how wide it splits the concrete on the 4-level Crack Scale.',
+          },
+          reactions: {
+            wild: ['Off peels the fake concrete turf! A genuine ruderal chasmophyte breaking right through the slab!', 'off'],
+            unruly: ['Listen to that pavement groaning—the sterile facade is finally cracking!', 'right'],
+            ai: ['Our synthetic lab intern just logged a pioneer species sighting!', 'left'],
+            open: ['Open soil and full sunlight—finally room to grow!', 'right'],
+            bleed: ['Confirmed Ruderal Chasmophyte! Ready for the Crack Scale!', 'left'],
+          },
+          missingPrimary: 'Hold on—without a concrete crack or eradication attempt, that looks like ornamental fake turf...',
+          suspectedStatus: 'SUSPECTED FAKE TURF',
+          verifiedStatus: 'VERIFIED WILD WEED!',
+          placeholderEvidence: 'Stale Concrete Wall + Original Crack Venue + Eradication Attempt',
+          introBubble: 'Lab Taxonomist: Place your ruderal chasmophyte on the bench for inspection...',
+        },
       };
 
       const labTestGrid = document.getElementById('lab-test-grid');
@@ -982,7 +1006,7 @@
         return labChks.filter(c => currentLabSpecies === 'vine' || c.dataset.labKey !== 'extra');
       }
       function setLabSpecies(sp, shouldScroll = false) {
-        currentLabSpecies = sp === 'vine' ? 'vine' : 'cactus';
+        currentLabSpecies = (sp === 'vine' || sp === 'weed') ? sp : 'cactus';
         const copy = LAB_SPECIES_COPY[currentLabSpecies];
         labSpeciesBtns.forEach(btn => {
           const isAct = btn.dataset.labSpecies === currentLabSpecies;
@@ -991,6 +1015,7 @@
         });
         if (labCactusGroup) labCactusGroup.style.display = currentLabSpecies === 'cactus' ? '' : 'none';
         if (labVineGroup) labVineGroup.style.display = currentLabSpecies === 'vine' ? '' : 'none';
+        if (labWeedGroup) labWeedGroup.style.display = currentLabSpecies === 'weed' ? '' : 'none';
         if (labExtraRow) labExtraRow.style.display = currentLabSpecies === 'vine' ? '' : 'none';
         Object.keys(copy.checks).forEach(k => {
           const span = document.querySelector(`[data-lab-text="${k}"]`);
@@ -1038,8 +1063,13 @@
           labVineTape.style.opacity = hasWild ? '0' : '1';
           labVineTape.style.transform = hasWild ? 'translateY(-26px) rotate(-14deg)' : 'translateY(0)';
         }
+        if (labWeedDisguise) {
+          labWeedDisguise.style.opacity = hasWild ? '0' : '1';
+          labWeedDisguise.style.transform = hasWild ? 'translateY(-26px) rotate(16deg)' : 'translateY(0)';
+        }
         if (labBloom) labBloom.setAttribute('opacity', count === total ? '1' : '0');
         if (labVineBloom) labVineBloom.setAttribute('opacity', count === total ? '1' : '0');
+        if (labWeedBloom) labWeedBloom.setAttribute('opacity', count === total ? '1' : '0');
 
         if (changedKey && isChecked) {
           if (!hasWild && changedKey !== 'wild') {
@@ -1074,7 +1104,9 @@
             const titleVal = (labInTitle && labInTitle.value.trim()) || '<Your Specimen Title>';
             const authorVal = (labInAuthor && labInAuthor.value.trim()) || '<Your Name>';
             const rejVal = (labInRej && labInRej.value.trim()) || `<${copy.placeholderEvidence}>`;
-            const evidenceField = currentLabSpecies === 'vine' ? 'Trail-Of-Cuttings' : 'Encounter-In-The-Wild';
+            const evidenceField = currentLabSpecies === 'vine'
+              ? 'Trail-Of-Cuttings'
+              : (currentLabSpecies === 'weed' ? 'Crack-Provenance' : 'Encounter-In-The-Wild');
             const subj = `[WORK] ${titleVal}`;
             const body =
               `Title: ${titleVal}\r\n` +

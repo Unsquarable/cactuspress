@@ -212,6 +212,37 @@ class TestValidationSuite(unittest.TestCase):
             res = _run_validate_in(tmp)
             self.assertEqual(res.returncode, 0, f"Unexpected failure:\n{res.stderr}")
 
+    def test_weed_ruderal_chasmophyte_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            w_bad = _make_valid_work("2026-bad-weed", "weed")
+            w_bad["cactus:edginess"] = {"score": 2.0, "label": "Paving Cracker", "dominantLevel": "fissure"}
+            _setup_sandbox(tmp, {"2026-bad-weed": (w_bad, "# Short\n")})
+            res_bad = _run_validate_in(tmp)
+            self.assertNotEqual(res_bad.returncode, 0)
+            self.assertIn("cactus:crackProvenance", res_bad.stderr)
+
+            w_ok = _make_valid_work("2026-good-weed", "weed")
+            w_ok["cactus:edginess"] = {"score": 3.0, "label": "Slab Lifter", "dominantLevel": "uprooter"}
+            w_ok["cactus:crackProvenance"] = {
+                "concreteWall": "Rigid disciplinary method orthodoxy.",
+                "originCrack": "2-page extended abstract at a small workshop.",
+                "eradicationAttempt": "Dismissed on sight as too small.",
+            }
+            _setup_sandbox(
+                tmp,
+                {
+                    "2026-good-weed": (
+                        w_ok,
+                        "# Breaking Concrete {#sec-1}\n\nA small vital ruderal chasmophyte idea rescued from a two-page workshop crack into open soil.\n",
+                    )
+                },
+            )
+            # Remove the bad work so only good weed is validated
+            shutil.rmtree(tmp / "content" / "works" / "2026-bad-weed")
+            res_ok = _run_validate_in(tmp)
+            self.assertEqual(res_ok.returncode, 0, f"Unexpected weed validation failure:\n{res_ok.stderr}")
+
     def test_rejects_bad_spread_vignette_observation_and_bleed_report(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

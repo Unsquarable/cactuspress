@@ -28,6 +28,7 @@ from generators.vines import (
     render_vine_cultivar_svg,
     render_vine_mechanism_svg,
 )
+from generators.weeds import WEED_SPECIES, generate_crack_weed_group, render_weed_mechanism_svg
 from generators.vignettes import render_fake_mustache_impostor_svg
 from generators.wild_encounters import render_wild_encounter_svg
 from mail_templates import (
@@ -353,15 +354,42 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
             f'<div style="font-size:0.72rem;color:#3D3A34;margin-top:0.15rem;">{vine_blurbs[v_idx % len(vine_blurbs)]}</div>'
             f'</div>'
         )
+    rare_weed_cards = []
+    weed_blurbs = [
+        "Bright pioneer dandelion splitting grey disciplinary concrete wide open.",
+        "Stubborn wall pellitory thriving in 2-page workshop mortar joints.",
+        "Creeping toadflax blooming where reviewers insisted nothing could grow.",
+        "Wiry sidewalk fleabane surviving repeated trampling in poster sessions.",
+        "Rebel masonry shoot buckling the smooth facade of stale orthodoxy.",
+    ]
+    for w_idx, w_tuple in enumerate(WEED_SPECIES):
+        w_latin, w_common, w_stem, _w_bl = w_tuple
+        w_grp, _ = generate_crack_weed_group(
+            f"extravaganza-weed-{w_idx}",
+            crack_level=2 + (w_idx % 3),
+            cx=250.0,
+            cy=225.0,
+            scale=0.80,
+            species_idx=w_idx,
+        )
+        rare_weed_cards.append(
+            f'<div class="cactopedia-species-card">'
+            f'<svg viewBox="0 0 500 470" width="120" height="112" aria-hidden="true">{w_grp}</svg>'
+            f'<div class="mono" style="font-size:0.72rem;font-weight:700;margin-top:0.2rem;">{html.escape(w_common)}</div>'
+            f'<div class="mono" style="font-size:0.62rem;color:#2D6A4F;"><em>{html.escape(w_latin)}</em> &middot; Ruderal Chasmophyte</div>'
+            f'<div style="font-size:0.72rem;color:#3D3A34;margin-top:0.15rem;">{weed_blurbs[w_idx % len(weed_blurbs)]}</div>'
+            f'</div>'
+        )
     cactopedia_extravaganza_visuals = f"""
     <div style="background:#FFF3B0;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.7rem 0.9rem;margin-bottom:0.85rem;">
       <div class="mono" style="font-size:0.72rem;font-weight:800;color:#C81D25;letter-spacing:0.06em;">STEP RIGHT UP! &middot; FAIRGROUND SPECIAL EDITION</div>
-      <div style="font-size:1.1rem;font-weight:800;margin:0.15rem 0;">WILD SPECIES EXTRAVAGANZA! Rare Cacti, Wild Vines &amp; Field Guide</div>
+      <div style="font-size:1.1rem;font-weight:800;margin:0.15rem 0;">WILD SPECIES EXTRAVAGANZA! Wild Cacti, Wild Vines, Wild Weeds &amp; Field Guide</div>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;margin-top:0.45rem;">
         {render_fake_mustache_impostor_svg(width=126, height=88)}
         {render_vine_mechanism_svg(width=176, height=80)}
+        {render_weed_mechanism_svg(width=176, height=80)}
         <div style="flex:1 1 220px;font-size:0.78rem;line-height:1.4;">
-          <strong>Not a nursery. Not a standard academic journal.</strong> Cactus Press is a travelling fair exhibiting verified wild species right on the market table—<strong>Wild Cacti</strong> (rejected for pricking silos) and potted <strong>Wild Vines</strong> (entangled messes climbing rustic stakes, reuniting ideas stretched thin across scattered papers).
+          <strong>Not a nursery. Not a standard academic journal.</strong> Cactus Press is a travelling fair exhibiting verified wild species right on the market table—<strong>Wild Cacti</strong> (rejected for pricking silos), potted <strong>Wild Vines</strong> (reuniting ideas stretched thin across scattered papers), and <strong>Wild Weeds</strong> (<em>ruderal chasmophytes</em> breaking through lifeless disciplinary concrete).
         </div>
       </div>
     </div>
@@ -369,6 +397,8 @@ When generating an SVG vignette or cover for Cactus Press, embed the copy direct
     <div class="cactopedia-species-strip">{"".join(rare_species_cards)}</div>
     <h2 style="margin-top:0.85rem;">Wild Vines Climbing on Stakes</h2>
     <div class="cactopedia-species-strip">{"".join(rare_vine_cards)}</div>
+    <h2 style="margin-top:0.85rem;">Wild Weeds (Ruderal Chasmophytes) Breaking Through Concrete</h2>
+    <div class="cactopedia-species-strip">{"".join(rare_weed_cards)}</div>
     """
 
     cactopedia_dir = SITE_DIR / "cactopedia"

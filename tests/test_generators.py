@@ -31,6 +31,14 @@ from generators.vines import (
     render_vine_cultivar_svg,
     render_vine_mechanism_svg,
 )
+from generators.weeds import (
+    WEED_SPECIES,
+    generate_crack_weed_group,
+    generate_weed_cultivar_group,
+    render_crack_provenance_svg,
+    render_weed_cultivar_svg,
+    render_weed_mechanism_svg,
+)
 from generators.wild_encounters import render_wild_encounter_svg
 
 
@@ -89,6 +97,22 @@ class TestGeneratorsAndTemplates(unittest.TestCase):
         _assert_valid_svg(self, f'<svg xmlns="http://www.w3.org/2000/svg">{cult_grp}</svg>', "vine-cultivar-group")
         _assert_valid_svg(self, render_vine_mechanism_svg(), "vine-mechanism-svg")
         _assert_valid_svg(self, render_vine_cultivar_svg(), "vine-cultivar-svg")
+
+    def test_weeds_ruderal_chasmophyte_generator_and_cultivar(self) -> None:
+        for idx in range(len(WEED_SPECIES)):
+            for lvl in (1, 2, 3, 4):
+                grp, sp_name = generate_crack_weed_group(
+                    f"oai:cactuspress.eu:work/weed-{idx}-{lvl}",
+                    crack_level=lvl,
+                    species_idx=idx,
+                )
+                self.assertTrue(bool(sp_name))
+                _assert_valid_svg(self, f'<svg xmlns="http://www.w3.org/2000/svg">{grp}</svg>', f"weed-{idx}-{lvl}")
+        cult_grp, _ = generate_weed_cultivar_group("oai:cactuspress.eu:work/weed-cult")
+        _assert_valid_svg(self, f'<svg xmlns="http://www.w3.org/2000/svg">{cult_grp}</svg>', "weed-cultivar-group")
+        _assert_valid_svg(self, render_crack_provenance_svg({"stamp": "CRACK & GROW"}), "weed-provenance-svg")
+        _assert_valid_svg(self, render_weed_mechanism_svg(), "weed-mechanism-svg")
+        _assert_valid_svg(self, render_weed_cultivar_svg(), "weed-cultivar-svg")
 
     def test_cuttings_woodcut_all_axes(self) -> None:
         for tool in TOOLS:
