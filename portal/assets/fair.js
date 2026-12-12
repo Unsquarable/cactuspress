@@ -548,21 +548,134 @@
         });
       });
 
-      /* 1. Newspaper Page Flipping + Touch Swipe */
+      /* 1. Newspaper Dynamic Auto-Pagination + Touch Swipe */
       let newsIdx = 0;
-      const newsPages = Array.from(document.querySelectorAll('.newspaper-page'));
+      let newsPages = [];
+      let newsTitles = [];
+      let sectionFirstPage = {};
+      const gazetteBodyWrap = document.getElementById('gazette-body-wrap');
+      const gazettePagesHost = document.getElementById('gazette-pages');
+      const gazetteSource = document.getElementById('gazette-source');
       const newsPrev = document.getElementById('news-prev');
       const newsNext = document.getElementById('news-next');
       const newsStatus = document.getElementById('news-page-status');
-      const NEWS_TITLES = ['Manifesto & AI Readers', 'Wild Species', 'Cultivars & Lab', 'Horticulturalists'];
+      const LEGACY_PAGE_TO_SECTION = { 0: 'manifesto', 1: 'species', 2: 'cultivars', 3: 'horticulturalists' };
 
       function showNewsPage(idx) {
+        if (!newsPages.length) return;
         newsIdx = Math.max(0, Math.min(newsPages.length - 1, idx));
-        newsPages.forEach((p, i) => p.classList.toggle('active', i === newsIdx));
+        newsPages.forEach((p, i) => {
+          const active = i === newsIdx;
+          p.classList.toggle('active', active);
+          if (active) p.scrollTop = 0;
+        });
         if (newsPrev) newsPrev.disabled = newsIdx === 0;
         if (newsNext) newsNext.disabled = newsIdx === newsPages.length - 1;
-        if (newsStatus) newsStatus.textContent = `${newsIdx + 1} / ${newsPages.length} · ${NEWS_TITLES[newsIdx] || ''}`;
+        if (newsStatus) newsStatus.textContent = `${newsIdx + 1} / ${newsPages.length} · ${newsTitles[newsIdx] || ''}`;
       }
+
+      function paginateGazette(target) {
+        if (!gazetteBodyWrap || !gazettePagesHost || !gazetteSource) return;
+        const maxH = Math.max(180, gazetteBodyWrap.clientHeight - 4);
+        const blocks = Array.from(gazetteSource.querySelectorAll('.gazette-block'));
+        if (!blocks.length) return;
+
+        gazettePagesHost.innerHTML = '';
+        const builtPages = [];
+
+        function startPage() {
+          const page = document.createElement('article');
+          page.className = 'newspaper-page active';
+          gazettePagesHost.appendChild(page);
+          return page;
+        }
+
+        function finishPage(page) {
+          if (!page) return;
+          const hortSvg = page.querySelector('.gazette-hort-svg');
+          if (hortSvg && page.scrollHeight > maxH) {
+            const excess = page.scrollHeight - maxH;
+            const curH = hortSvg.getBoundingClientRect().height || 260;
+            const nextH = Math.max(130, Math.floor(curH - excess - 6));
+            hortSvg.style.maxHeight = `${nextH}px`;
+          }
+          if (page.scrollHeight > maxH + 2) {
+            page.classList.add('allow-scroll');
+          }
+          page.classList.remove('active');
+          builtPages.push(page);
+        }
+
+        let currentPage = null;
+        blocks.forEach((block, bi) => {
+          const clone = block.cloneNode(true);
+          clone.dataset.blockIdx = String(bi);
+          const forceBreak = block.dataset.pageBreak === 'before';
+
+          if (!currentPage || forceBreak) {
+            finishPage(currentPage);
+            currentPage = startPage();
+            currentPage.appendChild(clone);
+          } else {
+            currentPage.appendChild(clone);
+            if (currentPage.scrollHeight > maxH && currentPage.children.length > 1) {
+              currentPage.removeChild(clone);
+              finishPage(currentPage);
+              currentPage = startPage();
+              currentPage.appendChild(clone);
+            }
+          }
+        });
+        finishPage(currentPage);
+
+        newsPages = builtPages;
+        newsTitles = [];
+        sectionFirstPage = {};
+        newsPages.forEach((page, pi) => {
+          const seenTitles = [];
+          Array.from(page.querySelectorAll('.gazette-block')).forEach(b => {
+            const k = b.dataset.sectionKey || '';
+            const t = b.dataset.sectionTitle || '';
+            if (k && !(k in sectionFirstPage)) sectionFirstPage[k] = pi;
+            if (t && !seenTitles.includes(t)) seenTitles.push(t);
+          });
+          newsTitles.push(seenTitles.join(' & '));
+        });
+
+        let nextIdx = 0;
+        if (target && typeof target === 'object' && target.blockIdx != null) {
+          const found = newsPages.findIndex(p => p.querySelector(`.gazette-block[data-block-idx="${target.blockIdx}"]`));
+          nextIdx = found >= 0 ? found : Math.min(newsIdx, newsPages.length - 1);
+        } else if (typeof target === 'string' && target in sectionFirstPage) {
+          nextIdx = sectionFirstPage[target];
+        } else if (typeof target === 'number') {
+          const mappedKey = LEGACY_PAGE_TO_SECTION[target];
+          nextIdx = (mappedKey && mappedKey in sectionFirstPage) ? sectionFirstPage[mappedKey] : target;
+        }
+        showNewsPage(nextIdx);
+      }
+
+      if (gazettePagesHost) {
+        gazettePagesHost.addEventListener('click', (e) => {
+          const trigger = e.target.closest('[data-open-modal]');
+          if (!trigger) return;
+          e.preventDefault();
+          openPortalModal(trigger.dataset.openModal, parseInt(trigger.dataset.newsPage || '0', 10), true);
+        });
+      }
+
+      let gazetteResizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (!modalNewspaper || !modalNewspaper.open) return;
+        clearTimeout(gazetteResizeTimer);
+        gazetteResizeTimer = setTimeout(() => {
+          const curPage = newsPages[newsIdx];
+          const firstBlock = curPage ? curPage.querySelector('.gazette-block') : null;
+          const blockIdx = firstBlock ? firstBlock.dataset.blockIdx : null;
+          paginateGazette({ blockIdx });
+        }, 120);
+      });
+
       if (newsPrev) newsPrev.addEventListener('click', () => showNewsPage(newsIdx - 1));
       if (newsNext) newsNext.addEventListener('click', () => showNewsPage(newsIdx + 1));
 
@@ -649,8 +762,8 @@
       });
 
       function openNewspaper(pageIdx = 0) {
-        showNewsPage(pageIdx);
-        modalNewspaper.showModal();
+        if (!modalNewspaper.open) modalNewspaper.showModal();
+        requestAnimationFrame(() => paginateGazette(pageIdx));
       }
 
       /* 2. Close-Up Tip Jar Interactive Highlighting */

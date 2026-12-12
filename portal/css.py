@@ -2240,26 +2240,48 @@ dialog.cactus-modal::backdrop {{
 }}
 .newspaper-body-wrap {{
   flex: 1 1 auto;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 0.25rem;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}}
+#gazette-pages {{
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
 }}
 .newspaper-page {{
   display: none;
-  column-count: 2;
-  column-gap: 2.1rem;
-  column-rule: 1px solid rgba(22, 22, 20, 0.25);
-  font-size: 0.88rem;
-  line-height: 1.48;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 0.87rem;
+  line-height: 1.46;
 }}
-.newspaper-page.active {{ display: block; }}
-@media (max-width: 660px) {{ .newspaper-page {{ column-count: 1; }} }}
+.newspaper-page.active {{ display: flex; }}
+.newspaper-page.allow-scroll {{
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}}
+.gazette-flow-2col {{
+  column-count: 2;
+  column-gap: 2rem;
+  column-rule: 1px solid rgba(22, 22, 20, 0.25);
+}}
+@media (max-width: 700px) {{ .gazette-flow-2col {{ column-count: 1; }} }}
+.gazette-hort-svg {{
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(44dvh, 410px);
+  height: auto;
+  margin: 0 auto;
+}}
 .newspaper-page h3 {{
-  column-span: all;
-  margin: 0 0 0.55rem;
-  font-size: 1.25rem;
+  margin: 0 0 0.45rem;
+  font-size: 1.2rem;
   border-bottom: 1.5px solid var(--ink);
-  padding-bottom: 0.22rem;
+  padding-bottom: 0.2rem;
 }}
 .newspaper-page p, .newspaper-page ul {{
   margin: 0 0 0.55rem;

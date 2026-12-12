@@ -967,148 +967,163 @@ def build_fair_landing(ctx: PortalContext) -> None:
           </div>
         </div>
 
-        <div class="newspaper-body-wrap">
-        <article class="newspaper-page active" data-news-page="0">
-          <h3>Page 1 &middot; The Cactus Manifesto &amp; AI as a Legitimate Reader</h3>
-          {manifesto_html}
-          <figure class="gazette-vignette">
-            {render_wild_accident_svg("hugged", width=136, height=96)}
-            <figcaption>Fig. 1 &mdash; Field sketch of an optimistic reader attempting to shelve a non-disciplinary cactus without gloves.</figcaption>
-          </figure>
-          <h4 style="margin:0.85rem 0 0.35rem;font-size:1.04rem;border-top:1.5px dashed var(--ink);padding-top:0.55rem;">AI as a Legitimate Reader</h4>
-          {ai_readers_html}
-          <figure class="gazette-vignette">
-            <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
-              <line x1="12" y1="84" x2="208" y2="84" stroke="#161614" stroke-width="2.5"/>
-              <circle cx="54" cy="48" r="11" fill="#6B4F3B" stroke="#161614" stroke-width="2.2"/>
-              <ellipse cx="54" cy="38" rx="22" ry="6" fill="#F4D35E" stroke="#161614" stroke-width="2"/>
-              <path d="M 38,84 L 42,60 Q 54,54 66,60 L 70,84 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.2"/>
-              <polygon points="98,84 122,84 126,64 94,64" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
-              <rect x="103" y="34" width="14" height="30" rx="7" fill="#52B788" stroke="#161614" stroke-width="2.2"/>
-              <circle cx="110" cy="31" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
-              <line x1="166" y1="22" x2="166" y2="32" stroke="#161614" stroke-width="2.2"/>
-              <circle cx="166" cy="20" r="3.5" fill="#FFCA3A" stroke="#161614" stroke-width="1.8"/>
-              <rect x="150" y="32" width="32" height="22" rx="6" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
-              <line x1="158" y1="41" x2="174" y2="41" stroke="#161614" stroke-width="2"/>
-              <path d="M 150,84 L 154,56 L 178,56 L 182,84 Z" fill="#22577A" stroke="#161614" stroke-width="2.2"/>
-            </svg>
-            <figcaption>Fig. 4 &mdash; Dispatch from the Reading Table: Humans &amp; beloved synthetic readers sharing one spine.</figcaption>
-          </figure>
-        </article>
-
-        <article class="newspaper-page newspaper-page-species" data-news-page="1">
-          <h3>Page 2 &middot; Wild Species Field Guide (Cacti, Vines &amp; Weeds)</h3>
-          <div class="species-compare-stack" aria-label="Wild Species Field Guide">
-            <div class="species-explainer-card">
-              <div>
-                <h4>&#127797; Wild Cacti &mdash; Heavily Rejected &amp; Unclassifiable (On the Table)</h4>
-                <p style="margin:0;"><strong>Academic vice addressed:</strong> Disciplinary gatekeeping &amp; polite rejection of sharp, unclassifiable ideas that refuse to sit inside one departmental box.</p>
-                <ul>
-                  <li><strong>Verification mechanism:</strong> At least 1 documented <em>Encounter in the Wild</em> (rejection, desk-rejection, or bewildered review) proving it is not a tame garden cactus in a fake mustache.</li>
-                  <li><strong>Reader scale:</strong> Bleed Scale (<em>Fuzzy Spine &rarr; Paper Cut &rarr; Properly Pricked &rarr; Full Saguaro</em>).</li>
-                </ul>
+        <div class="newspaper-body-wrap" id="gazette-body-wrap">
+          <div id="gazette-pages" aria-live="polite"></div>
+          <div id="gazette-source" hidden>
+            <section class="gazette-block" data-section-key="manifesto" data-section-title="Manifesto">
+              <h3>The Cactus Manifesto</h3>
+              <div class="gazette-flow-2col">
+                {manifesto_html}
+                <figure class="gazette-vignette">
+                  {render_wild_accident_svg("hugged", width=136, height=96)}
+                  <figcaption>Fig. 1 &mdash; Field sketch of an optimistic reader attempting to shelve a non-disciplinary cactus without gloves.</figcaption>
+                </figure>
               </div>
-              <figure class="species-explainer-fig">
-                {render_fake_mustache_impostor_svg(width=158, height=104)}
-                <figcaption>Fig. 2a &mdash; Cactus check: unrejected manuscripts are suspected of wearing fake mustaches.</figcaption>
-              </figure>
-            </div>
+            </section>
 
-            <div class="species-explainer-card">
-              <div>
-                <h4>&#127807; Wild Vines &mdash; Overly Stretched &amp; Self-Censored (Potted on Stakes)</h4>
-                <p style="margin:0;"><strong>Academic vice addressed:</strong> Self-censorship &amp; fragmentation—too long and thin to stand without external support, scrambling across separate papers in an entangled mess without ever stating the full picture head-on.</p>
-                <ul>
-                  <li><strong>Verification mechanism:</strong> No rejection needed! Instead, a <em>Trail of Cuttings</em> (multiple connected papers, chapters, talks, or interventions) naming what each venue forced you to prune, reunited by an original unpublished <em>Introduction</em>.</li>
-                  <li><strong>Reader scale:</strong> Tangle Scale (<em>Loose Tendril &rarr; Mildly Entangled &rarr; Root-Bound &rarr; Full Jungle Canopy</em>).</li>
-                </ul>
+            <section class="gazette-block" data-section-key="ai" data-section-title="AI Readers">
+              <h3>AI as a Legitimate Reader</h3>
+              <div class="gazette-flow-2col">
+                {ai_readers_html}
+                <figure class="gazette-vignette">
+                  <svg viewBox="0 0 220 96" width="196" height="86" aria-hidden="true">
+                    <line x1="12" y1="84" x2="208" y2="84" stroke="#161614" stroke-width="2.5"/>
+                    <circle cx="54" cy="48" r="11" fill="#6B4F3B" stroke="#161614" stroke-width="2.2"/>
+                    <ellipse cx="54" cy="38" rx="22" ry="6" fill="#F4D35E" stroke="#161614" stroke-width="2"/>
+                    <path d="M 38,84 L 42,60 Q 54,54 66,60 L 70,84 Z" fill="#2D6A4F" stroke="#161614" stroke-width="2.2"/>
+                    <polygon points="98,84 122,84 126,64 94,64" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
+                    <rect x="103" y="34" width="14" height="30" rx="7" fill="#52B788" stroke="#161614" stroke-width="2.2"/>
+                    <circle cx="110" cy="31" r="4.5" fill="#FF595E" stroke="#161614" stroke-width="1.8"/>
+                    <line x1="166" y1="22" x2="166" y2="32" stroke="#161614" stroke-width="2.2"/>
+                    <circle cx="166" cy="20" r="3.5" fill="#FFCA3A" stroke="#161614" stroke-width="1.8"/>
+                    <rect x="150" y="32" width="32" height="22" rx="6" fill="#4EA8DE" stroke="#161614" stroke-width="2.2"/>
+                    <line x1="158" y1="41" x2="174" y2="41" stroke="#161614" stroke-width="2"/>
+                    <path d="M 150,84 L 154,56 L 178,56 L 182,84 Z" fill="#22577A" stroke="#161614" stroke-width="2.2"/>
+                  </svg>
+                  <figcaption>Fig. 4 &mdash; Dispatch from the Reading Table: Humans &amp; beloved synthetic readers sharing one spine.</figcaption>
+                </figure>
               </div>
-              <figure class="species-explainer-fig">
-                {render_vine_mechanism_svg(width=216, height=98)}
-                <figcaption>Fig. 2b &mdash; Vine mechanism: pruned &amp; trimmed cuttings woven back into one tangled Wild Vine climbing a stake.</figcaption>
-              </figure>
-            </div>
+            </section>
 
-            <div class="species-explainer-card">
-              <div>
-                <h4>&#127804; Wild Weeds (<em>Ruderal Chasmophytes</em>) &mdash; Sprouted in Cracks &amp; Walls</h4>
-                <p style="margin:0;"><strong>Academic vice addressed:</strong> Lifeless, stale disciplinary concrete—small, vital ideas that sprout in position papers, backwater workshops, or peer-reviewed extended abstracts left without proceedings or identifiers, starved of room or dismissed with <em>&ldquo;Who said that?&rdquo;</em> when offering an original vision.</p>
-                <ul>
-                  <li><strong>Verification mechanism:</strong> Name the <em>Cracks &amp; Walls</em> where the weed sprouted (eradication attempts optional). Rescued and transplanted with all the space it needs to grow—original abstracts or expanded essays both welcome!</li>
-                  <li><strong>Reader scale:</strong> Crack Scale (<em>Hairline Sprout &rarr; Paving Cracker &rarr; Slab Lifter &rarr; Wall Breaker</em>).</li>
-                </ul>
+            <section class="gazette-block" data-section-key="species" data-section-title="Wild Species">
+              <h3>Wild Species Field Guide (Cacti, Vines &amp; Weeds)</h3>
+              <div class="species-explainer-card">
+                <div>
+                  <h4>&#127797; Wild Cacti &mdash; Heavily Rejected &amp; Unclassifiable (On the Table)</h4>
+                  <p style="margin:0;"><strong>Academic vice addressed:</strong> Disciplinary gatekeeping &amp; polite rejection of sharp, unclassifiable ideas that refuse to sit inside one departmental box.</p>
+                  <ul>
+                    <li><strong>Verification mechanism:</strong> At least 1 documented <em>Encounter in the Wild</em> (rejection, desk-rejection, or bewildered review) proving it is not a tame garden cactus in a fake mustache.</li>
+                    <li><strong>Reader scale:</strong> Bleed Scale (<em>Fuzzy Spine &rarr; Paper Cut &rarr; Properly Pricked &rarr; Full Saguaro</em>).</li>
+                  </ul>
+                </div>
+                <figure class="species-explainer-fig">
+                  {render_fake_mustache_impostor_svg(width=158, height=104)}
+                  <figcaption>Fig. 2a &mdash; Cactus check: unrejected manuscripts are suspected of wearing fake mustaches.</figcaption>
+                </figure>
               </div>
-              <figure class="species-explainer-fig">
-                {render_weed_mechanism_svg(width=216, height=98)}
-                <figcaption>Fig. 2c &mdash; Weed mechanism: a ruderal chasmophyte rescued from a 2-page concrete fissure into open soil.</figcaption>
-              </figure>
-            </div>
-          </div>
-        </article>
+            </section>
 
-        <article class="newspaper-page newspaper-page-species" data-news-page="2">
-          <h3>Page 3 &middot; Cultivars &amp; The Botanical Lab</h3>
-          <div class="cultivar-dual-grid" aria-label="Cultivar Conversion Diagrams">
-            <figure class="gazette-vignette" style="margin:0;">
-              <svg viewBox="0 0 220 84" width="204" height="78" aria-hidden="true">
-                <polygon points="36,76 58,76 62,58 32,58" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
-                <rect x="40" y="24" width="14" height="34" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
-                <g stroke="#161614" stroke-width="1.8" stroke-linecap="round">
-                  <line x1="40" y1="30" x2="31" y2="26"/><line x1="40" y1="40" x2="30" y2="40"/><line x1="40" y1="50" x2="31" y2="54"/>
-                  <line x1="54" y1="30" x2="63" y2="26"/><line x1="54" y1="40" x2="64" y2="40"/><line x1="54" y1="50" x2="63" y2="54"/>
-                </g>
-                <path d="M 80,46 L 122,46" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 3"/>
-                <polygon points="122,40 134,46 122,52" fill="#161614"/>
-                <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">GRAFTED</text>
-                <polygon points="154,76 180,76 184,56 150,56" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
-                <ellipse cx="167" cy="40" rx="13" ry="17" fill="#95D5B2" stroke="#161614" stroke-width="2.2"/>
-                <polygon points="167,56 159,51 159,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
-                <polygon points="167,56 175,51 175,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
-                <circle cx="167" cy="56" r="2.2" fill="#FFD23F" stroke="#161614" stroke-width="1.4"/>
-                <rect x="186" y="24" width="28" height="16" rx="2" fill="#FFF3B0" stroke="#161614" stroke-width="1.8"/>
-                <text x="200" y="35" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#161614">$$$</text>
-              </svg>
-              <figcaption>Fig. 3a &mdash; Cactus Cultivar: Wild Cactus bred thornless &amp; dressed in a bow tie behind a paywall.</figcaption>
-            </figure>
-            <figure class="gazette-vignette" style="margin:0;">
-              {render_vine_cultivar_svg(width=204, height=78)}
-              <figcaption>Fig. 3b &mdash; Vine Cultivar: Tangled staked Wild Vine pruned into a tidy hanging pot with a nice satin ribbon.</figcaption>
-            </figure>
-            <figure class="gazette-vignette" style="margin:0;">
-              {render_weed_cultivar_svg(width=204, height=78)}
-              <figcaption>Fig. 3c &mdash; Weed Cultivar: Wild Weed dried, bagged &amp; steeped as polite artisanal herbal tea.</figcaption>
-            </figure>
-          </div>
-          <div style="column-count:2;column-gap:1.8rem;margin:0.55rem 0 0.65rem;font-size:0.84rem;line-height:1.45;">
-            {greenhouse_html}
-          </div>
-          <p style="margin:0;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
-        </article>
+            <section class="gazette-block" data-section-key="species" data-section-title="Wild Species">
+              <div class="species-explainer-card">
+                <div>
+                  <h4>&#127807; Wild Vines &mdash; Overly Stretched &amp; Self-Censored (Potted on Stakes)</h4>
+                  <p style="margin:0;"><strong>Academic vice addressed:</strong> Self-censorship &amp; fragmentation—too long and thin to stand without external support, scrambling across separate papers in an entangled mess without ever stating the full picture head-on.</p>
+                  <ul>
+                    <li><strong>Verification mechanism:</strong> No rejection needed! Instead, a <em>Trail of Cuttings</em> (multiple connected papers, chapters, talks, or interventions) naming what each venue forced you to prune, reunited by an original unpublished <em>Introduction</em>.</li>
+                    <li><strong>Reader scale:</strong> Tangle Scale (<em>Loose Tendril &rarr; Mildly Entangled &rarr; Root-Bound &rarr; Full Jungle Canopy</em>).</li>
+                  </ul>
+                </div>
+                <figure class="species-explainer-fig">
+                  {render_vine_mechanism_svg(width=216, height=98)}
+                  <figcaption>Fig. 2b &mdash; Vine mechanism: pruned &amp; trimmed cuttings woven back into one tangled Wild Vine climbing a stake.</figcaption>
+                </figure>
+              </div>
+            </section>
 
-        <article class="newspaper-page newspaper-page-hort" data-news-page="3">
-          <h3>Page 4 &middot; The Horticulturalists (Editorial Board)</h3>
-          <div class="hort-two-col" style="align-items:center;">
-            <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.55rem 0.55rem 0.6rem;">
-              <a href="horticulturalists/index.html" title="Open the full Editorial Board page to inspect who's who" style="display:block;border:2px solid #161614;overflow:hidden;">
-                <svg viewBox="0 0 800 480" width="100%" style="display:block;height:auto;" role="img" aria-label="The Horticulturalists outside The Cactus Botanical Lab">{render_horticulturalists_svg(hort_members)[0]}</svg>
-              </a>
-              <figcaption class="mono" style="font-size:0.7rem;color:#3D3A34;margin-top:0.42rem;line-height:1.35;">
-                Group photograph outside <strong>The Cactus Botanical Lab</strong> &middot; {len(hort_members)} Horticulturalist{"s" if len(hort_members) != 1 else ""}.
-              </figcaption>
-            </figure>
-            <div>
-              <p style="font-size:0.9rem;line-height:1.58;margin:0 0 0.7rem;">
-                Photographed outside <strong>The Cactus Botanical Lab</strong> in early-twentieth-century expedition style, <strong>The Horticulturalists</strong> are the academics and researchers backing Cactus Press&rsquo;s editorial taxonomy and wild-species verification.
-              </p>
-              <p style="font-size:0.86rem;line-height:1.52;margin:0 0 0.85rem;color:#3D3A34;">
-                <strong>Pictured:</strong> {", ".join(html.escape(str(m.get("name", ""))) for m in hort_members if m.get("name")) or "Editorial Board"}.
-              </p>
-              <p style="margin:0;">
-                <a class="paper-btn" href="horticulturalists/index.html" style="display:inline-block;font-weight:800;">Open Editorial Board Page &amp; Magnifier &nearr;</a>
-              </p>
-            </div>
+            <section class="gazette-block" data-section-key="species" data-section-title="Wild Species">
+              <div class="species-explainer-card">
+                <div>
+                  <h4>&#127804; Wild Weeds (<em>Ruderal Chasmophytes</em>) &mdash; Sprouted in Cracks &amp; Walls</h4>
+                  <p style="margin:0;"><strong>Academic vice addressed:</strong> Lifeless, stale disciplinary concrete—small, vital ideas that sprout in position papers, backwater workshops, or peer-reviewed extended abstracts left without proceedings or identifiers, starved of room or dismissed with <em>&ldquo;Who said that?&rdquo;</em> when offering an original vision.</p>
+                  <ul>
+                    <li><strong>Verification mechanism:</strong> Name the <em>Cracks &amp; Walls</em> where the weed sprouted (eradication attempts optional). Rescued and transplanted with all the space it needs to grow—original abstracts or expanded essays both welcome!</li>
+                    <li><strong>Reader scale:</strong> Crack Scale (<em>Hairline Sprout &rarr; Paving Cracker &rarr; Slab Lifter &rarr; Wall Breaker</em>).</li>
+                  </ul>
+                </div>
+                <figure class="species-explainer-fig">
+                  {render_weed_mechanism_svg(width=216, height=98)}
+                  <figcaption>Fig. 2c &mdash; Weed mechanism: a ruderal chasmophyte rescued from a 2-page concrete fissure into open soil.</figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="gazette-block" data-section-key="cultivars" data-section-title="Cultivars &amp; Lab">
+              <h3>Cultivars &amp; The Botanical Lab</h3>
+              <div class="cultivar-dual-grid" aria-label="Cultivar Conversion Diagrams">
+                <figure class="gazette-vignette" style="margin:0;">
+                  <svg viewBox="0 0 220 84" width="204" height="78" aria-hidden="true">
+                    <polygon points="36,76 58,76 62,58 32,58" fill="#D4845A" stroke="#161614" stroke-width="2.2"/>
+                    <rect x="40" y="24" width="14" height="34" rx="7" fill="#40916C" stroke="#161614" stroke-width="2.2"/>
+                    <g stroke="#161614" stroke-width="1.8" stroke-linecap="round">
+                      <line x1="40" y1="30" x2="31" y2="26"/><line x1="40" y1="40" x2="30" y2="40"/><line x1="40" y1="50" x2="31" y2="54"/>
+                      <line x1="54" y1="30" x2="63" y2="26"/><line x1="54" y1="40" x2="64" y2="40"/><line x1="54" y1="50" x2="63" y2="54"/>
+                    </g>
+                    <path d="M 80,46 L 122,46" stroke="#161614" stroke-width="2.4" stroke-dasharray="4 3"/>
+                    <polygon points="122,40 134,46 122,52" fill="#161614"/>
+                    <text x="104" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#2D5A3D">GRAFTED</text>
+                    <polygon points="154,76 180,76 184,56 150,56" fill="#FAF9F5" stroke="#161614" stroke-width="2.2"/>
+                    <ellipse cx="167" cy="40" rx="13" ry="17" fill="#95D5B2" stroke="#161614" stroke-width="2.2"/>
+                    <polygon points="167,56 159,51 159,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
+                    <polygon points="167,56 175,51 175,61" fill="#C81D25" stroke="#161614" stroke-width="1.5"/>
+                    <circle cx="167" cy="56" r="2.2" fill="#FFD23F" stroke="#161614" stroke-width="1.4"/>
+                    <rect x="186" y="24" width="28" height="16" rx="2" fill="#FFF3B0" stroke="#161614" stroke-width="1.8"/>
+                    <text x="200" y="35" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#161614">$$$</text>
+                  </svg>
+                  <figcaption>Fig. 3a &mdash; Cactus Cultivar: Wild Cactus bred thornless &amp; dressed in a bow tie behind a paywall.</figcaption>
+                </figure>
+                <figure class="gazette-vignette" style="margin:0;">
+                  {render_vine_cultivar_svg(width=204, height=78)}
+                  <figcaption>Fig. 3b &mdash; Vine Cultivar: Tangled staked Wild Vine pruned into a tidy hanging pot with a nice satin ribbon.</figcaption>
+                </figure>
+                <figure class="gazette-vignette" style="margin:0;">
+                  {render_weed_cultivar_svg(width=204, height=78)}
+                  <figcaption>Fig. 3c &mdash; Weed Cultivar: Wild Weed dried, bagged &amp; steeped as polite artisanal herbal tea.</figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="gazette-block" data-section-key="cultivars" data-section-title="Cultivars &amp; Lab">
+              <div class="gazette-flow-2col" style="margin:0.2rem 0 0.5rem;font-size:0.84rem;line-height:1.45;">
+                {greenhouse_html}
+              </div>
+              <p style="margin:0;"><button type="button" class="paper-btn" data-open-modal="botanical-lab">Open Multi-Species Lab Self-Check &rarr;</button> <button type="button" class="paper-btn" data-open-modal="guide">Submission &amp; Feedback Guide</button></p>
+            </section>
+
+            <section class="gazette-block" data-section-key="horticulturalists" data-section-title="Horticulturalists" data-page-break="before">
+              <h3>The Horticulturalists (Editorial Board)</h3>
+              <div class="hort-two-col" style="align-items:center;">
+                <figure style="margin:0;background:#FFFDF7;border:2.5px solid #161614;box-shadow:4px 4px 0 #161614;padding:0.45rem 0.45rem 0.5rem;text-align:center;">
+                  <a href="horticulturalists/index.html" title="Open the full Editorial Board page to inspect who's who" style="display:block;border:2px solid #161614;overflow:hidden;background:#DCE8DF;">
+                    <svg class="gazette-hort-svg" viewBox="0 0 800 480" role="img" aria-label="The Horticulturalists outside The Cactus Botanical Lab">{render_horticulturalists_svg(hort_members)[0]}</svg>
+                  </a>
+                  <figcaption class="mono" style="font-size:0.68rem;color:#3D3A34;margin-top:0.35rem;line-height:1.32;">
+                    Group photograph outside <strong>The Cactus Botanical Lab</strong> &middot; {len(hort_members)} Horticulturalist{"s" if len(hort_members) != 1 else ""}.
+                  </figcaption>
+                </figure>
+                <div>
+                  <p style="font-size:0.88rem;line-height:1.54;margin:0 0 0.6rem;">
+                    Photographed outside <strong>The Cactus Botanical Lab</strong> in early-twentieth-century expedition style, <strong>The Horticulturalists</strong> are the academics and researchers backing Cactus Press&rsquo;s editorial taxonomy and wild-species verification.
+                  </p>
+                  <p style="font-size:0.84rem;line-height:1.5;margin:0 0 0.75rem;color:#3D3A34;">
+                    <strong>Pictured:</strong> {", ".join(html.escape(str(m.get("name", ""))) for m in hort_members if m.get("name")) or "Editorial Board"}.
+                  </p>
+                  <p style="margin:0;">
+                    <a class="paper-btn" href="horticulturalists/index.html" style="display:inline-block;font-weight:800;">Open Editorial Board Page &amp; Magnifier &nearr;</a>
+                  </p>
+                </div>
+              </div>
+            </section>
           </div>
-        </article>
         </div>
 
         <div class="newspaper-pager">
