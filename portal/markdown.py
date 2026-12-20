@@ -82,6 +82,10 @@ def parse_csl_yaml_references(yaml_block: str) -> list[dict]:
             if m_yr:
                 cur["year"] = m_yr.group(1)
                 continue
+            m_dp = re.match(r"^date-parts:\s*\[\[\s*([0-9]{4})", s)
+            if m_dp:
+                cur["year"] = m_dp.group(1)
+                continue
             if re.match(r"^(month|day):\s*", s):
                 continue
             in_issued = False
@@ -164,12 +168,18 @@ def format_csl_entry_html(ref: dict, has_backlink: bool = False) -> str:
         url = str(ref["URL"]).strip()
         parts.append(f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(url)}</a>')
     rid = html.escape(ref["id"])
+    anchor_id = rid if rid.startswith("ref-") else f"ref-{rid}"
     back = f' <a href="#citeref-{rid}" class="rr-fnback" title="Back to citation in text">&uarr;</a>' if has_backlink else ""
-    return f'<li id="ref-{rid}">{" ".join(parts)}{back}</li>'
+    return f'<li id="{anchor_id}">{" ".join(parts)}{back}</li>'
 
 
 def inline_md(text: str, refs_by_id: dict | None = None, cited_ids: set[str] | None = None) -> str:
     escaped = html.escape(text)
+    escaped = re.sub(
+        r"&lt;a\s+id=&quot;([A-Za-z0-9_.:-]+)&quot;&gt;&lt;/a&gt;",
+        r'<a id="\1"></a>',
+        escaped,
+    )
     escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1" class="rr-inline-img" loading="lazy"/>', escaped)
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
     escaped = re.sub(r"\$([^$\n]+?)\$", r'<span class="rr-math">\1</span>', escaped)
@@ -196,13 +206,14 @@ def inline_md(text: str, refs_by_id: dict | None = None, cited_ids: set[str] | N
             if cited_ids is not None and key not in cited_ids:
                 cited_ids.add(key)
                 id_attr = f' id="citeref-{html.escape(key)}"'
+            href_id = html.escape(key) if key.startswith("ref-") else f"ref-{html.escape(key)}"
             rendered.append(
-                f'{prefix}<a class="rr-cite-link" href="#ref-{html.escape(key)}"{id_attr}{title_attr}>{label}</a>{suffix}'
+                f'{prefix}<a class="rr-cite-link" href="#{href_id}"{id_attr}{title_attr}>{label}</a>{suffix}'
             )
         return "(" + "; ".join(rendered) + ")"
 
     escaped = re.sub(r"\[([^\[\]]*@[A-Za-z0-9_.:-][^\[\]]*)\]", _replace_pandoc_cite, escaped)
-    escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
+    escaped = re.sub(r"\[([^\[\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
     return escaped
 
 
@@ -238,10 +249,11 @@ def md_to_html(md_text: str) -> str:
         csl_refs.extend(parsed)
         return "\n<!--CACTUS_REFS_BLOCK-->\n"
     body = re.sub(
-        r"(?ms)^---\s*\n(references:\s*\n.*?)\n---\s*$",
+        r"(?ms)^---\s*\n(references:\s*\n.*?)(?:\n---\s*$|\Z)",
         _extract_refs_block,
         body,
     )
+    explicit_ids = set(re.findall(r'<a\s+id="([A-Za-z0-9_.:-]+)"></a>', body))
     refs_by_id = {r["id"]: r for r in csl_refs if r.get("id")}
     cited_ids: set[str] = set()
     _inl = lambda t: inline_md(t, refs_by_id, cited_ids)
@@ -394,12 +406,19 @@ def md_to_html(md_text: str) -> str:
 
     flush_para(); close_list(); flush_table()
     if csl_refs:
-        refs_html = (
-            '<ol class="rr-refs-list">'
-            + "".join(format_csl_entry_html(r, has_backlink=(r["id"] in cited_ids)) for r in csl_refs)
-            + "</ol>"
-        )
-        out = [refs_html if chunk == "<!--CACTUS_REFS_BLOCK-->" else chunk for chunk in out]
+        unrendered_refs = [
+            r for r in csl_refs
+            if (r["id"] if r["id"].startswith("ref-") else f"ref-{r['id']}") not in explicit_ids
+        ]
+        if unrendered_refs:
+            refs_html = (
+                '<ol class="rr-refs-list">'
+                + "".join(format_csl_entry_html(r, has_backlink=(r["id"] in cited_ids)) for r in unrendered_refs)
+                + "</ol>"
+            )
+            out = [refs_html if chunk == "<!--CACTUS_REFS_BLOCK-->" else chunk for chunk in out]
+        else:
+            out = [chunk for chunk in out if chunk != "<!--CACTUS_REFS_BLOCK-->"]
     if footnotes:
         fn_items = "".join(
             f'<li id="fn-{html.escape(fid)}">{_inl(ftxt)} <a href="#fnref-{html.escape(fid)}" class="rr-fnback" title="Back to text">&uarr;</a></li>'

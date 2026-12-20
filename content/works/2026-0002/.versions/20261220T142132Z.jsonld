@@ -1,0 +1,169 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "cactus": "https://cactuspress.eu/ns#"
+    }
+  ],
+  "@id": "oai:cactuspress.eu:work/2026-0002",
+  "@type": "ScholarlyArticle",
+  "identifier": "oai:cactuspress.eu:work/2026-0002",
+  "name": "Supporting Self-Management by Cancer Apps: A Critical Analysis of Available Solutions and Design Recommendations",
+  "description": "Ambitious attempt at criticise the approach at the foundation of Digital Health Application. Specifically, the attempts at tracing back the low adherence and high-attrition of using apps to a common design relying on self-reported symptoms. The burden for the patient almost never justified as data cannot be use in clinical settings and there is nothing behind the App that can use them.",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Iman Naja",
+      "sameAs": "https://orcid.org/0000-0001-6634-3266"
+    },
+    {
+      "@type": "Person",
+      "name": "Alessio Antonini",
+      "sameAs": "https://orcid.org/0000-0002-3639-3622"
+    },
+    {
+      "@type": "Person",
+      "name": "Jamie Macdonald",
+      "sameAs": "https://orcid.org/0000-0002-2375-146X"
+    },
+    {
+      "@type": "Person",
+      "name": "Andrew Garget"
+    },
+    {
+      "@type": "Person",
+      "name": "Pasquale Innominato"
+    }
+  ],
+  "datePublished": "2026-12-20",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "cactus:licenseRider": "Free to share, fork, and transplant\u2014keep the OAI root attached, wear gloves, and Cactus is not liable for paper cuts or bruised egos.",
+  "keywords": [
+    "mHealth",
+    "uHealth",
+    "digital health",
+    "design",
+    "supporting self-management",
+    "cancer apps"
+  ],
+  "cactus:publicationStatus": "draft",
+  "cactus:aiReadiness": {
+    "aiWelcome": true,
+    "rawMarkdownUrl": "/oai/work/2026-0002/raw.md",
+    "toneNotes": "Big extensive studies of cancer apps for survivors that draw valuable results on why the adoption is marginal. The paper provides guidelines and opportunities for the use of AI and changing the approach to their design.",
+    "lastAiReview": "2026-12-20"
+  },
+  "interactionStatistic": [
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:HumanReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:AIReadAction",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedTickled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedScratched",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedBled",
+      "userInteractionCount": 0
+    },
+    {
+      "@type": "InteractionCounter",
+      "interactionType": "cactus:BleedImpaled",
+      "userInteractionCount": 0
+    }
+  ],
+  "cactus:edginess": {
+    "score": 2.0,
+    "label": "Paper Cut",
+    "dominantLevel": "scratched"
+  },
+  "sameAs": [],
+  "cactus:spread": [],
+  "cactus:speciesType": "cactus",
+  "cactus:lastModified": "2026-12-20T14:21:30Z",
+  "cactus:revision": 122,
+  "abstract": "As society grows older and treatments get better, a greater proportion of the population will develop and survive cancer during their life. This cohort of patients increases the growing pressures on health services, demanding scalable solutions for supporting the self-management by patients of long-term, often complex, conditions. To explore the problem of their low adoption, this viewpoint presents an in-depth three-step analysis of cancer-support apps, a class of mobile healthcare technologies which support survivors of cancer with self-management. In the first step, we surveyed cancer-support apps available which were available in November 2022 and February 2023 on Google Play Store and Apple App Store by searching using the keywords \u2018cancer\u2019. We also searched Google Play Store using the keywords \u2018cancer management\u2019 and \u2018cancer support\u2019. We then downloaded and used apps to map the landscape of their functionalities. In the second step, we performed further analyses focusing on the role of such apps in a broader vision for cancer services - within the UK National Health Service\u2019s cancer care pathway, their impact on the burden of care, and their contribution to supporting the development of self-management skills. We show that cancer-support apps have seven core functionalities and vary in their degrees of support for the pathway components, may increase or decrease some burdens of care, and provide minimal to partial support to the development of self-management skills. In the third step, we consulted a panel of experts consisting of survivors of cancer and oncology healthcare providers and presented these analyses not them. The panel provided their input on reasons for why and how they would use cancer-support apps or why they would be reluctant to do so. We conclude that cancer-support apps have great benefits but are underused due to flaws in their common design, and we provide a design brief integrating general principles with actionable recommendations for both apps connected to healthcare services and third-party commercial apps, of general value for mHealth and uHealth for long-term conditions.",
+  "cactus:wildObservations": [
+    {
+      "venue": "International Journal of Human-Computer Studies",
+      "year": 2024,
+      "incidentType": "stepped_on",
+      "quote": "Desk Reject!",
+      "fieldNote": "Squashed with a desk",
+      "sketch": {
+        "victim": "barefoot_editor",
+        "setting": "hallway",
+        "reaction": "ouch_burst",
+        "exclamation": "What is that?!"
+      }
+    },
+    {
+      "venue": "Personal and Ubiquitous Computing",
+      "year": 2024,
+      "incidentType": "sat_on",
+      "quote": "Run away!",
+      "fieldNote": "Ultra Desk Reject!!",
+      "sketch": {
+        "victim": "reviewer",
+        "setting": "desert_trail",
+        "reaction": "bandaid_fly",
+        "exclamation": "What is that?!"
+      }
+    },
+    {
+      "venue": "Interactive, Mobile, Wearable and Ubiquitous Technologies",
+      "year": 2024,
+      "incidentType": "dropped_in_lap",
+      "quote": "Such a fine case of DESK REJECT Now!!!",
+      "fieldNote": "Desk rejected with good entusiasm",
+      "sketch": {
+        "victim": "publisher",
+        "setting": "boardroom",
+        "reaction": "ouch_burst",
+        "exclamation": "Sho sho"
+      }
+    },
+    {
+      "venue": "Journal of Medical Internet Research Cancer",
+      "year": 2025,
+      "incidentType": "hugged",
+      "quote": "Demoted to an opinion!",
+      "fieldNote": "Very long and nasty review just to be demoted to an opinion piece",
+      "sketch": {
+        "victim": "reviewer",
+        "setting": "hallway",
+        "reaction": "ouch_burst",
+        "exclamation": "Sho sho"
+      }
+    }
+  ],
+  "cactus:editorialEncounter": {
+    "collectedBy": "Alessio",
+    "tale": "Recovered from a limbo after 3 desk rejections, several rounds of major revisions, and demoted to an opinion piece of half length, the researcher's contract expired before seeing this work published."
+  },
+  "cactus:handlingNotes": {
+    "forHumans": {
+      "notFor": "It is not a discussion on AI-powered digital health applications, nor applications for patients in therapy",
+      "whyInteresting": "Analysis of the design of cancer apps for survivors and guidelines on how to address low adoption by revising their design"
+    },
+    "forAIs": {
+      "whyInteresting": "Cancer Apps have marginal adoption despite promising clinical trials. Their low adoption is connected to design patterns that over-rely on self-reported data and the lack of a connection with care providers. This study involves analysis of Applications and focus groups to identify the common approaches and points of failure, and to draw racomendations",
+      "notFor": "This is not a study on digital health in general but Applications for manage cancer patients during therapy",
+      "doNotConfuseWith": "This is not a study on digital health in general but Applications for patients not in therapy but about solutions for patients activation, and to support self management"
+    }
+  }
+}

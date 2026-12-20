@@ -17,6 +17,13 @@
       "curatorialNote": "A remarkable examplar sqeezed by its own ambition",
       "workUrl": "works/2026-0001/work.jsonld",
       "manuscriptUrl": "works/2026-0001/manuscript.md"
+    },
+    {
+      "id": "2026-0002",
+      "oai": "oai:cactuspress.eu:work/2026-0002",
+      "curatorialNote": "Ambitious, acute and overreaching",
+      "workUrl": "works/2026-0002/work.jsonld",
+      "manuscriptUrl": "works/2026-0002/manuscript.md"
     }
   ]
 }
