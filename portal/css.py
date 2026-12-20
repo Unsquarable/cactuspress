@@ -559,13 +559,14 @@ body.market-page footer.site-footer {{
 }}
 .upper-shelf-wrap .plant-label {{
   width: 138px;
-  height: 40px;
+  height: 44px;
   margin-top: -10px;
   margin-bottom: 8px;
-  padding: 0.2rem 0.35rem;
+  padding: 0.35rem 0.45rem;
 }}
 .upper-shelf-wrap .plant-label .label-title {{
   font-size: calc(var(--tag-size, 0.9rem) * 0.8);
+  -webkit-line-clamp: 2;
 }}
 .upper-shelf-props {{
   display: none;
@@ -627,8 +628,12 @@ body.market-page footer.site-footer {{
 }}
 .stall-panel.two-tier .table-browse-wrap .plant-label {{
   width: 174px;
-  height: 48px;
+  height: 52px;
   margin-top: -14px;
+  padding: 0.4rem 0.55rem;
+}}
+.stall-panel.two-tier .table-browse-wrap .plant-label .label-title {{
+  -webkit-line-clamp: 2;
 }}
 .stall-panel.two-tier .table-legs {{
   height: 52px;
@@ -984,11 +989,13 @@ body.market-page footer.site-footer {{
   filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.95)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
 }}
 .plant-label {{
-  width: 192px;
-  height: 58px;
+  width: 196px;
+  height: 66px;
   margin-top: -16px;
   margin-bottom: 6px;
-  padding: 0.3rem 0.5rem;
+  padding: 0.5rem 0.65rem;
+  box-sizing: border-box;
+  overflow: hidden;
   background: #FFFFFF;
   border: 2.5px solid var(--ink);
   box-shadow: 3px 3px 0 var(--ink);
@@ -1004,11 +1011,16 @@ body.market-page footer.site-footer {{
 }}
 .plant-label:hover {{ background: #FFF7D6; }}
 .plant-label .label-title {{
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: var(--tag-size, 0.76rem);
-  line-height: 1.22;
+  font-size: var(--tag-size, 0.74rem);
+  line-height: 1.24;
   letter-spacing: -0.01em;
   color: var(--ink);
 }}
